@@ -61,7 +61,7 @@
     "host": {
       "title": "Main PC",
       "listening": "Ready for the tills at {{address}}",
-      "notListening": "The tills cannot connect to this PC: {{reason}}. Restart DZBuild POS; if it continues, check the firewall below.",
+      "notListening": "The tills cannot connect to this PC: {{reason}}. Restart AHT POS; if it continues, check the firewall below.",
       "tills": "Tills connected: {{online}} / {{total}}",
       "addTill": "Add a till",
       "addressHelp": "Give this address to the tills that do not find this PC on their own.",
@@ -69,7 +69,7 @@
     },
     "pairing": {
       "title": "Add a till",
-      "howTo": "On the new PC, open DZBuild POS, choose \"Join the main PC\", then type this code.",
+      "howTo": "On the new PC, open AHT POS, choose \"Join the main PC\", then type this code.",
       "code": "Pairing code",
       "expiresIn": "Valid for {{time}}",
       "expired": "This code has expired. Ask for a new one.",
@@ -162,7 +162,7 @@
       "addressHelp": "Shown on the main PC, in Settings › Network (e.g. 192.168.1.10).",
       "check": "Check",
       "shop": "Shop: {{name}}",
-      "versionMismatch": "The main PC runs another version of DZBuild POS. Put both PCs on the same version.",
+      "versionMismatch": "The main PC runs another version of AHT POS. Put both PCs on the same version.",
       "code": "Pairing code (6 digits)",
       "name": "Name of this till",
       "series": "Till series",
@@ -191,7 +191,7 @@
       "retry": "Try again",
       "rejoin": "Join the main PC again",
       "rejoinHelp": "Ask the owner for a new code on the main PC: the operations still on this till are sent to it before the new copy.",
-      "promoteDzbuild": "The DZBuild link does not follow: link the store again on this PC in Settings › DZBuild.",
+      "promoteDzbuild": "The AHT POS Cloud link does not follow: link the store again on this PC in Settings › AHT POS Cloud.",
       "lastContact": "Last contact: {{time}}",
       "clock": "Clock difference with the main PC: {{seconds}} s",
       "promote": "Make this till the main PC",
@@ -203,7 +203,7 @@
       "leaveBody": "This till's copy is put away in its backups and the PC restarts like a new one.",
       "leaveConfirm": "Leave the network",
       "pin": "Owner's PIN",
-      "restarting": "DZBuild POS restarts in a moment."
+      "restarting": "AHT POS restarts in a moment."
     },
     "setup": {
       "choiceTitle": "How will this PC be used?",
@@ -280,17 +280,17 @@
     }
   },
   "loopback": {
-    "title": "DZBuild POS",
-    "done": "Signed in. Go back to DZBuild POS to finish linking.",
-    "failed": "The sign-in did not complete. Go back to DZBuild POS to try again.",
+    "title": "AHT POS",
+    "done": "Signed in. Return to AHT POS.",
+    "failed": "The sign-in did not complete. Return to AHT POS.",
     "close": "You can close this tab."
   },
-  "section": "DZBuild link",
-  "intro": "Linking is optional, and DZBuild POS stays free with or without it. Linked to your DZBuild account, your shop gets its own website and online store on dzbuild.com: your catalogue and stock are published there, and online orders reach the till. The till, stock, documents and backups keep working without the link and without internet.",
-  "till": "This till sells with the main PC “{{host}}”: the DZBuild link and its settings are managed on the main PC.",
+  "section": "Network sync",
+  "intro": "Till synchronization works over the local network. The cloud store service is not enabled in this AHT POS build.",
+  "till": "This till sells with the main PC “{{host}}”: the AHT POS Cloud link and its settings are managed on the main PC.",
   "nudge": {
-    "body": "No online store yet? A DZBuild account is free.",
-    "signup": "Create a DZBuild account"
+    "body": "No online store yet? A AHT POS Cloud account is free.",
+    "signup": "Create a AHT POS Cloud account"
   },
   "link": {
     "title": "Link the store",
@@ -299,10 +299,10 @@
     "what": {
       "catalogue": "The products you choose are published online with their photos, sizes and colours.",
       "stock": "The shop's stock and the online store's stay the same.",
-      "sales": "Your in-store sales and closures show in your DZBuild dashboard.",
+      "sales": "Your in-store sales and closures show in your AHT POS Cloud dashboard.",
       "orders": "Online orders reach the till to be prepared."
     },
-    "never": "The till never asks for your DZBuild password: you sign in on dzbuild.com.",
+    "never": "The till never asks for your AHT POS Cloud password: you sign in on AHT POS cloud service.",
     "browser": "Link the store",
     "phone": "Link with a phone",
     "ownerOnly": "Owner only",
@@ -321,10 +321,10 @@
     "online": "In sync",
     "offline": "Offline: everything is kept and will be sent when internet is back",
     "relink_required": "Link again",
-    "revoked": "Link cancelled on DZBuild",
+    "revoked": "Link cancelled on AHT POS Cloud",
     "unlinked": "Not linked",
-    "relink_requiredHelp": "DZBuild asks you to sign in again. Nothing is lost: what was waiting still waits. Link the same store again below.",
-    "revokedHelp": "This till was removed on DZBuild. Nothing is lost: what was waiting still waits. Link the same store again below.",
+    "relink_requiredHelp": "AHT POS Cloud asks you to sign in again. Nothing is lost: what was waiting still waits. Link the same store again below.",
+    "revokedHelp": "This till was removed on AHT POS Cloud. Nothing is lost: what was waiting still waits. Link the same store again below.",
     "lastSync": "last sync {{at}}",
     "openStore": "Open the online store",
     "syncNow": "Sync now",
@@ -358,7 +358,7 @@
     "orders.claim": "Order claims",
     "devices": "Connected devices",
     "oauth.device": "Linking with a phone",
-    "me": "DZBuild account",
+    "me": "AHT POS Cloud account",
     "store": "Store profile",
     "devices.heartbeat": "Device presence",
     "devices.delete": "Device removal",
@@ -392,11 +392,11 @@
   "notices": {
     "title": "Good to know",
     "dismiss": "Got it",
-    "cloud_not_ready": "{{subject}}: not available yet at DZBuild. Everything is kept; the till tries again every day.",
-    "cloud_plan_cap": "Your DZBuild plan limits online products: the next ones stay as drafts ({{drafted}}).",
-    "cloud_plan_cap_kind": "{{subject}}: your DZBuild plan does not include it. Nothing is lost; the till tries again every day.",
-    "cloud_plan_cap_event": "Your DZBuild plan does not let the till take {{event}}: change your plan on DZBuild.",
-    "online_price_changed": "The price of “{{product}}” was changed on DZBuild: the till keeps its own. Change it in the product if needed.",
+    "cloud_not_ready": "{{subject}}: not available yet at AHT POS Cloud. Everything is kept; the till tries again every day.",
+    "cloud_plan_cap": "Your AHT POS Cloud plan limits online products: the next ones stay as drafts ({{drafted}}).",
+    "cloud_plan_cap_kind": "{{subject}}: your AHT POS Cloud plan does not include it. Nothing is lost; the till tries again every day.",
+    "cloud_plan_cap_event": "Your AHT POS Cloud plan does not let the till take {{event}}: change your plan on AHT POS Cloud.",
+    "online_price_changed": "The price of “{{product}}” was changed on AHT POS Cloud: the till keeps its own. Change it in the product if needed.",
     "cloud_credential_kept": "The link is stopped, but its access key could not be erased from Windows Credential Manager. Link the same store again: the key will be replaced.",
     "cloud_conflict_online_wins": "“{{product}}” was changed online and at the till: the online change is kept.",
     "online_product_deleted": "“{{product}}” was deleted from the online store: it is no longer published.",
@@ -404,27 +404,27 @@
     "online_order_changed": "Order {{subject}} changed online after it was prepared: check it.",
     "online_order_cancelled": "Order {{subject}} was cancelled online.",
     "cloud_order_claimed_elsewhere": "Order {{subject}} is being prepared by another device.",
-    "online_order_fulfilled_claimed_elsewhere": "Order {{subject}} was sold or shipped here, but DZBuild gave it to another device: tell that device so it is not prepared twice.",
-    "online_order_returned_in_shop": "Return {{document}} is for an online order: it is not sent to DZBuild. Update the order on DZBuild.",
-    "cloud_refund_unmatched": "Credit note {{subject}} covers several delivery notes ({{deliveries}}): it is not sent to DZBuild. Record the refund on DZBuild.",
+    "online_order_fulfilled_claimed_elsewhere": "Order {{subject}} was sold or shipped here, but AHT POS Cloud gave it to another device: tell that device so it is not prepared twice.",
+    "online_order_returned_in_shop": "Return {{document}} is for an online order: it is not sent to AHT POS Cloud. Update the order on AHT POS Cloud.",
+    "cloud_refund_unmatched": "Credit note {{subject}} covers several delivery notes ({{deliveries}}): it is not sent to AHT POS Cloud. Record the refund on AHT POS Cloud.",
     "cloud_relink_required": "Link needed again: link the same store again.",
-    "cloud_revoked": "This till was removed from DZBuild.",
-    "cloud_request_invalid": "{{subject}}: DZBuild refused {{count}} upload(s), see below.",
-    "cloud_event_unreadable": "This version could not read a change sent by DZBuild, so it skipped it. Update DZBuild POS.",
-    "cloud_product_refused": "“{{subject}}” was edited on DZBuild but the till did not take the change: correct it on DZBuild. Reason: {{reason}}",
-    "cloud_variant_refused": "DZBuild did not accept {{count}} variant(s) of “{{product}}”. Reason: {{reason}}",
-    "cloud_order_refused": "Order {{subject}} from DZBuild could not be recorded at the till: check it on DZBuild. Reason: {{reason}}",
-    "cloud_event_refused": "DZBuild sent {{event}} that the till could not take. Reason: {{reason}}",
-    "stock_double_applied": "DZBuild also deducted the stock of an in-store sale: the stock of its products will be sent again."
+    "cloud_revoked": "This till was removed from AHT POS Cloud.",
+    "cloud_request_invalid": "{{subject}}: AHT POS Cloud refused {{count}} upload(s), see below.",
+    "cloud_event_unreadable": "This version could not read a change sent by AHT POS Cloud, so it skipped it. Update AHT POS.",
+    "cloud_product_refused": "“{{subject}}” was edited on AHT POS Cloud but the till did not take the change: correct it on AHT POS Cloud. Reason: {{reason}}",
+    "cloud_variant_refused": "AHT POS Cloud did not accept {{count}} variant(s) of “{{product}}”. Reason: {{reason}}",
+    "cloud_order_refused": "Order {{subject}} from AHT POS Cloud could not be recorded at the till: check it on AHT POS Cloud. Reason: {{reason}}",
+    "cloud_event_refused": "AHT POS Cloud sent {{event}} that the till could not take. Reason: {{reason}}",
+    "stock_double_applied": "AHT POS Cloud also deducted the stock of an in-store sale: the stock of its products will be sent again."
   },
   "failed": {
     "title": "Refused uploads",
-    "help": "DZBuild refused these uploads. Fix the record shown if needed, then try again.",
+    "help": "AHT POS Cloud refused these uploads. Fix the record shown if needed, then try again.",
     "retry": "Try again"
   },
   "features": {
     "title": "What is synced",
-    "enabled": "Sync with DZBuild",
+    "enabled": "Sync with AHT POS Cloud",
     "stockPush": "Send the shop's stock",
     "stockPull": "Receive stock corrections made online",
     "pricesPull": "Take prices changed online",
@@ -432,9 +432,9 @@
     "images": "Send product photos",
     "sales": "Send in-store sales to the dashboard",
     "orders": "Receive online orders at the till",
-    "flags": "Warn about buyers DZBuild flags",
+    "flags": "Warn about buyers AHT POS Cloud flags",
     "flagsNote": "The phone number itself is not kept on this PC, only a scrambled code made from it.",
-    "customers": "Send customers to DZBuild",
+    "customers": "Send customers to AHT POS Cloud",
     "customersNote": "Personal data (law 18-07): turn on only if your customers are informed.",
     "receiptQr": "Print the online store QR on receipts",
     "publishMode": "Published products",
@@ -472,10 +472,10 @@
   },
   "devices": {
     "title": "Connected devices",
-    "help": "The tills linked to this store. Remove a lost device from DZBuild.",
+    "help": "The tills linked to this store. Remove a lost device from AHT POS Cloud.",
     "show": "Show devices",
     "thisTill": "this till",
-    "manage": "Manage on DZBuild"
+    "manage": "Manage on AHT POS Cloud"
   },
   "unlink": {
     "button": "Unlink",
@@ -483,34 +483,38 @@
     "body": "The till stops sending and receiving. Your data stays on this PC, but the waiting uploads ({{pending}}) are dropped: they will not go out, even if you link the store again.",
     "pin": "Your PIN",
     "confirm": "Unlink",
-    "done": "Store unlinked. DZBuild cancelled this till's access.",
-    "doneOffline": "Store unlinked on this till. Also remove the device on DZBuild when internet is back."
+    "done": "Store unlinked. AHT POS Cloud cancelled this till's access.",
+    "doneOffline": "Store unlinked on this till. Also remove the device on AHT POS Cloud when internet is back."
   },
   "dot": {
-    "synced": "DZBuild: in sync",
-    "syncedWaiting_zero": "DZBuild: in sync",
-    "syncedWaiting_one": "DZBuild: in sync, {{count}} waiting",
-    "syncedWaiting_two": "DZBuild: in sync, {{count}} waiting",
-    "syncedWaiting_few": "DZBuild: in sync, {{count}} waiting",
-    "syncedWaiting_many": "DZBuild: in sync, {{count}} waiting",
-    "syncedWaiting_other": "DZBuild: in sync, {{count}} waiting",
-    "offline_zero": "DZBuild: offline",
-    "offline_one": "DZBuild: offline, {{count}} waiting",
-    "offline_two": "DZBuild: offline, {{count}} waiting",
-    "offline_few": "DZBuild: offline, {{count}} waiting",
-    "offline_many": "DZBuild: offline, {{count}} waiting",
-    "offline_other": "DZBuild: offline, {{count}} waiting",
-    "failed_zero": "DZBuild: no upload refused",
-    "failed_one": "DZBuild: {{count}} upload refused",
-    "failed_two": "DZBuild: {{count}} uploads refused",
-    "failed_few": "DZBuild: {{count}} uploads refused",
-    "failed_many": "DZBuild: {{count}} uploads refused",
-    "failed_other": "DZBuild: {{count}} uploads refused",
-    "relink": "DZBuild: link again"
+    "synced": "AHT POS Cloud: in sync",
+    "syncedWaiting_zero": "AHT POS Cloud: in sync",
+    "syncedWaiting_one": "AHT POS Cloud: in sync, {{count}} waiting",
+    "syncedWaiting_two": "AHT POS Cloud: in sync, {{count}} waiting",
+    "syncedWaiting_few": "AHT POS Cloud: in sync, {{count}} waiting",
+    "syncedWaiting_many": "AHT POS Cloud: in sync, {{count}} waiting",
+    "syncedWaiting_other": "AHT POS Cloud: in sync, {{count}} waiting",
+    "offline_zero": "AHT POS Cloud: offline",
+    "offline_one": "AHT POS Cloud: offline, {{count}} waiting",
+    "offline_two": "AHT POS Cloud: offline, {{count}} waiting",
+    "offline_few": "AHT POS Cloud: offline, {{count}} waiting",
+    "offline_many": "AHT POS Cloud: offline, {{count}} waiting",
+    "offline_other": "AHT POS Cloud: offline, {{count}} waiting",
+    "failed_zero": "AHT POS Cloud: no upload refused",
+    "failed_one": "AHT POS Cloud: {{count}} upload refused",
+    "failed_two": "AHT POS Cloud: {{count}} uploads refused",
+    "failed_few": "AHT POS Cloud: {{count}} uploads refused",
+    "failed_many": "AHT POS Cloud: {{count}} uploads refused",
+    "failed_other": "AHT POS Cloud: {{count}} uploads refused",
+    "relink": "AHT POS Cloud: link again"
   },
   "orders": {
     "list": "Orders",
-    "filters": { "open": "To handle", "mine": "Mine", "done": "Done" },
+    "filters": {
+      "open": "To handle",
+      "mine": "Mine",
+      "done": "Done"
+    },
     "empty": "No order here.",
     "pick": "Pick an order.",
     "noName": "Buyer without a name",
@@ -561,7 +565,7 @@
     "change": "Change: {{amount}}",
     "sold": "Order paid: receipt {{number}}.",
     "refuseTitle": "Refuse order {{number}}?",
-    "refuseBody": "The order is cancelled on DZBuild and the buyer is told by the online store.",
+    "refuseBody": "The order is cancelled on AHT POS Cloud and the buyer is told by the online store.",
     "refuseNote": "Details (optional)",
     "reasons": {
       "out_of_stock": "Out of stock",
@@ -579,8 +583,8 @@
   },
   "flag": {
     "title": "Flagged buyer",
-    "banned": "DZBuild flagged this number. Confirm by phone before preparing.",
-    "risky": "DZBuild rates this number as risky. Confirm by phone before preparing."
+    "banned": "AHT POS Cloud flagged this number. Confirm by phone before preparing.",
+    "risky": "AHT POS Cloud rates this number as risky. Confirm by phone before preparing."
   },
-  "demo": "The demo shop never links to DZBuild: its catalogue would reach your real online store. Leave the demo to link your shop."
+  "demo": "The demo shop never links to AHT POS Cloud: its catalogue would reach your real online store. Leave the demo to link your shop."
 }

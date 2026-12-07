@@ -61,7 +61,7 @@
     "host": {
       "title": "Poste principal",
       "listening": "Prêt pour les postes de caisse à l'adresse {{address}}",
-      "notListening": "Les postes de caisse ne peuvent pas se connecter à ce PC : {{reason}}. Redémarrez DZBuild POS ; si cela continue, vérifiez le pare-feu ci-dessous.",
+      "notListening": "Les postes de caisse ne peuvent pas se connecter à ce PC : {{reason}}. Redémarrez AHT POS ; si cela continue, vérifiez le pare-feu ci-dessous.",
       "tills": "Postes de caisse connectés : {{online}} / {{total}}",
       "addTill": "Ajouter un poste de caisse",
       "addressHelp": "Donnez cette adresse aux postes de caisse qui ne trouvent pas ce PC tout seuls.",
@@ -69,7 +69,7 @@
     },
     "pairing": {
       "title": "Ajouter un poste de caisse",
-      "howTo": "Sur le nouveau PC, ouvrez DZBuild POS, choisissez « Rejoindre le poste principal », puis tapez ce code.",
+      "howTo": "Sur le nouveau PC, ouvrez AHT POS, choisissez « Rejoindre le poste principal », puis tapez ce code.",
       "code": "Code d'appairage",
       "expiresIn": "Valable encore {{time}}",
       "expired": "Ce code a expiré. Demandez-en un nouveau.",
@@ -162,7 +162,7 @@
       "addressHelp": "Affichée sur le poste principal, dans Réglages › Réseau (ex. 192.168.1.10).",
       "check": "Vérifier",
       "shop": "Boutique : {{name}}",
-      "versionMismatch": "Le poste principal n'a pas la même version de DZBuild POS. Mettez les deux PC à la même version.",
+      "versionMismatch": "Le poste principal n'a pas la même version de AHT POS. Mettez les deux PC à la même version.",
       "code": "Code d'appairage (6 chiffres)",
       "name": "Nom de ce poste",
       "series": "Série du poste",
@@ -191,7 +191,7 @@
       "retry": "Réessayer",
       "rejoin": "Rejoindre à nouveau le poste principal",
       "rejoinHelp": "Demandez un nouveau code au propriétaire sur le poste principal : les opérations encore sur ce poste lui seront envoyées avant la nouvelle copie.",
-      "promoteDzbuild": "La liaison DZBuild ne suit pas : liez à nouveau la boutique sur ce poste dans Réglages › DZBuild.",
+      "promoteDzbuild": "La liaison AHT POS Cloud ne suit pas : liez à nouveau la boutique sur ce poste dans Réglages › AHT POS Cloud.",
       "lastContact": "Dernier contact : {{time}}",
       "clock": "Écart d'heure avec le poste principal : {{seconds}} s",
       "promote": "Faire de ce poste le poste principal",
@@ -203,7 +203,7 @@
       "leaveBody": "La copie de ce poste sera rangée dans ses sauvegardes et le PC redémarrera comme un PC neuf.",
       "leaveConfirm": "Quitter le réseau",
       "pin": "Code PIN du propriétaire",
-      "restarting": "DZBuild POS redémarre dans un instant."
+      "restarting": "AHT POS redémarre dans un instant."
     },
     "setup": {
       "choiceTitle": "Comment utiliser ce PC ?",
@@ -280,17 +280,17 @@
     }
   },
   "loopback": {
-    "title": "DZBuild POS",
-    "done": "Connexion réussie. Revenez à DZBuild POS pour terminer la liaison.",
-    "failed": "La connexion n'a pas abouti. Revenez à DZBuild POS pour réessayer.",
+    "title": "AHT POS",
+    "done": "Connexion réussie. Revenez à AHT POS.",
+    "failed": "La connexion n'a pas abouti. Revenez à AHT POS.",
     "close": "Vous pouvez fermer cet onglet."
   },
-  "section": "Liaison DZBuild",
-  "intro": "La liaison est facultative, et DZBuild POS reste gratuit avec ou sans elle. Liée à votre compte DZBuild, votre boutique a son site et sa boutique en ligne sur dzbuild.com : votre catalogue et votre stock y sont publiés, et les commandes en ligne arrivent à la caisse. La caisse, le stock, les documents et les sauvegardes fonctionnent sans elle et sans internet.",
-  "till": "Ce poste de caisse vend avec le poste principal « {{host}} » : la liaison DZBuild et ses réglages se gèrent sur le poste principal.",
+  "section": "Synchronisation réseau",
+  "intro": "La synchronisation des postes fonctionne sur le réseau local. Le service de boutique cloud n'est pas activé dans cette version d'AHT POS.",
+  "till": "Ce poste de caisse vend avec le poste principal « {{host}} » : la liaison AHT POS Cloud et ses réglages se gèrent sur le poste principal.",
   "nudge": {
-    "body": "Pas encore de boutique en ligne ? Un compte DZBuild est gratuit.",
-    "signup": "Créer un compte DZBuild"
+    "body": "Pas encore de boutique en ligne ? Un compte AHT POS Cloud est gratuit.",
+    "signup": "Créer un compte AHT POS Cloud"
   },
   "link": {
     "title": "Lier la boutique",
@@ -299,10 +299,10 @@
     "what": {
       "catalogue": "Les produits que vous choisissez sont publiés en ligne, avec leurs photos, tailles et couleurs.",
       "stock": "Le stock du magasin et de la boutique en ligne reste le même.",
-      "sales": "Vos ventes du magasin et vos clôtures apparaissent dans votre tableau de bord DZBuild.",
+      "sales": "Vos ventes du magasin et vos clôtures apparaissent dans votre tableau de bord AHT POS Cloud.",
       "orders": "Les commandes en ligne arrivent à la caisse pour être préparées."
     },
-    "never": "La caisse ne demande jamais votre mot de passe DZBuild : vous vous connectez sur dzbuild.com.",
+    "never": "La caisse ne demande jamais votre mot de passe AHT POS Cloud : vous vous connectez sur AHT POS cloud service.",
     "browser": "Lier la boutique",
     "phone": "Lier avec un téléphone",
     "ownerOnly": "Réservé au propriétaire",
@@ -321,10 +321,10 @@
     "online": "Synchronisée",
     "offline": "Hors ligne : tout est gardé et sera envoyé au retour d'internet",
     "relink_required": "Liaison à refaire",
-    "revoked": "Liaison annulée sur DZBuild",
+    "revoked": "Liaison annulée sur AHT POS Cloud",
     "unlinked": "Non liée",
-    "relink_requiredHelp": "DZBuild demande de vous reconnecter. Rien n'est perdu : ce qui attendait attend toujours. Liez à nouveau la même boutique ci-dessous.",
-    "revokedHelp": "Cette caisse a été retirée sur DZBuild. Rien n'est perdu : ce qui attendait attend toujours. Liez à nouveau la même boutique ci-dessous.",
+    "relink_requiredHelp": "AHT POS Cloud demande de vous reconnecter. Rien n'est perdu : ce qui attendait attend toujours. Liez à nouveau la même boutique ci-dessous.",
+    "revokedHelp": "Cette caisse a été retirée sur AHT POS Cloud. Rien n'est perdu : ce qui attendait attend toujours. Liez à nouveau la même boutique ci-dessous.",
     "lastSync": "dernière synchronisation {{at}}",
     "openStore": "Voir la boutique en ligne",
     "syncNow": "Synchroniser maintenant",
@@ -358,7 +358,7 @@
     "orders.claim": "Prise en charge des commandes",
     "devices": "Appareils connectés",
     "oauth.device": "Liaison avec un téléphone",
-    "me": "Compte DZBuild",
+    "me": "Compte AHT POS Cloud",
     "store": "Profil de la boutique",
     "devices.heartbeat": "Présence des appareils",
     "devices.delete": "Retrait des appareils",
@@ -392,11 +392,11 @@
   "notices": {
     "title": "À savoir",
     "dismiss": "Compris",
-    "cloud_not_ready": "{{subject}} : pas encore disponible chez DZBuild. Tout est gardé ; la caisse réessaie chaque jour.",
-    "cloud_plan_cap": "Votre formule DZBuild limite les produits en ligne : les suivants restent en brouillon ({{drafted}}).",
-    "cloud_plan_cap_kind": "{{subject}} : votre formule DZBuild ne le permet pas. Rien n'est perdu ; la caisse réessaie chaque jour.",
-    "cloud_plan_cap_event": "Votre formule DZBuild ne permet pas à la caisse de reprendre {{event}} : changez de formule sur DZBuild.",
-    "online_price_changed": "Le prix de « {{product}} » a été changé sur DZBuild : la caisse garde le sien. Changez-le dans la fiche produit si besoin.",
+    "cloud_not_ready": "{{subject}} : pas encore disponible chez AHT POS Cloud. Tout est gardé ; la caisse réessaie chaque jour.",
+    "cloud_plan_cap": "Votre formule AHT POS Cloud limite les produits en ligne : les suivants restent en brouillon ({{drafted}}).",
+    "cloud_plan_cap_kind": "{{subject}} : votre formule AHT POS Cloud ne le permet pas. Rien n'est perdu ; la caisse réessaie chaque jour.",
+    "cloud_plan_cap_event": "Votre formule AHT POS Cloud ne permet pas à la caisse de reprendre {{event}} : changez de formule sur AHT POS Cloud.",
+    "online_price_changed": "Le prix de « {{product}} » a été changé sur AHT POS Cloud : la caisse garde le sien. Changez-le dans la fiche produit si besoin.",
     "cloud_credential_kept": "La liaison est arrêtée, mais sa clé d'accès n'a pas pu être effacée du Gestionnaire d'identification de Windows. Liez à nouveau la même boutique : la clé sera remplacée.",
     "cloud_conflict_online_wins": "« {{product}} » a été modifié en ligne et à la caisse : la modification en ligne est gardée.",
     "online_product_deleted": "« {{product}} » a été supprimé de la boutique en ligne : il n'est plus publié.",
@@ -404,27 +404,27 @@
     "online_order_changed": "La commande {{subject}} a changé en ligne après sa préparation : vérifiez-la.",
     "online_order_cancelled": "La commande {{subject}} a été annulée en ligne.",
     "cloud_order_claimed_elsewhere": "La commande {{subject}} est préparée par un autre appareil.",
-    "online_order_fulfilled_claimed_elsewhere": "La commande {{subject}} a été vendue ou expédiée ici, mais DZBuild l'a confiée à un autre appareil : prévenez-le pour qu'elle ne soit pas préparée deux fois.",
-    "online_order_returned_in_shop": "Le retour {{document}} concerne une commande en ligne : il n'est pas envoyé à DZBuild. Mettez la commande à jour sur DZBuild.",
-    "cloud_refund_unmatched": "L'avoir {{subject}} porte sur plusieurs bons de livraison ({{deliveries}}) : il n'est pas envoyé à DZBuild. Enregistrez le remboursement sur DZBuild.",
+    "online_order_fulfilled_claimed_elsewhere": "La commande {{subject}} a été vendue ou expédiée ici, mais AHT POS Cloud l'a confiée à un autre appareil : prévenez-le pour qu'elle ne soit pas préparée deux fois.",
+    "online_order_returned_in_shop": "Le retour {{document}} concerne une commande en ligne : il n'est pas envoyé à AHT POS Cloud. Mettez la commande à jour sur AHT POS Cloud.",
+    "cloud_refund_unmatched": "L'avoir {{subject}} porte sur plusieurs bons de livraison ({{deliveries}}) : il n'est pas envoyé à AHT POS Cloud. Enregistrez le remboursement sur AHT POS Cloud.",
     "cloud_relink_required": "Liaison à refaire : liez à nouveau la même boutique.",
-    "cloud_revoked": "Cette caisse a été retirée depuis DZBuild.",
-    "cloud_request_invalid": "{{subject}} : {{count}} envoi(s) refusé(s) par DZBuild, voir ci-dessous.",
-    "cloud_event_unreadable": "Cette version n'a pas pu lire une modification envoyée par DZBuild et l'a ignorée. Mettez DZBuild POS à jour.",
-    "cloud_product_refused": "« {{subject}} » a été modifié sur DZBuild mais la caisse ne l'a pas repris : corrigez-le sur DZBuild. Motif : {{reason}}",
-    "cloud_variant_refused": "DZBuild n'a pas accepté {{count}} déclinaison(s) de « {{product}} ». Motif : {{reason}}",
-    "cloud_order_refused": "La commande {{subject}} reçue de DZBuild n'a pas pu être enregistrée à la caisse : vérifiez-la sur DZBuild. Motif : {{reason}}",
-    "cloud_event_refused": "DZBuild a envoyé {{event}} que la caisse n'a pas pu reprendre. Motif : {{reason}}",
-    "stock_double_applied": "DZBuild a aussi déduit le stock d'une vente du magasin : le stock de ses produits sera renvoyé."
+    "cloud_revoked": "Cette caisse a été retirée depuis AHT POS Cloud.",
+    "cloud_request_invalid": "{{subject}} : {{count}} envoi(s) refusé(s) par AHT POS Cloud, voir ci-dessous.",
+    "cloud_event_unreadable": "Cette version n'a pas pu lire une modification envoyée par AHT POS Cloud et l'a ignorée. Mettez AHT POS à jour.",
+    "cloud_product_refused": "« {{subject}} » a été modifié sur AHT POS Cloud mais la caisse ne l'a pas repris : corrigez-le sur AHT POS Cloud. Motif : {{reason}}",
+    "cloud_variant_refused": "AHT POS Cloud n'a pas accepté {{count}} déclinaison(s) de « {{product}} ». Motif : {{reason}}",
+    "cloud_order_refused": "La commande {{subject}} reçue de AHT POS Cloud n'a pas pu être enregistrée à la caisse : vérifiez-la sur AHT POS Cloud. Motif : {{reason}}",
+    "cloud_event_refused": "AHT POS Cloud a envoyé {{event}} que la caisse n'a pas pu reprendre. Motif : {{reason}}",
+    "stock_double_applied": "AHT POS Cloud a aussi déduit le stock d'une vente du magasin : le stock de ses produits sera renvoyé."
   },
   "failed": {
     "title": "Envois refusés",
-    "help": "DZBuild a refusé ces envois. Corrigez la fiche indiquée si besoin, puis réessayez.",
+    "help": "AHT POS Cloud a refusé ces envois. Corrigez la fiche indiquée si besoin, puis réessayez.",
     "retry": "Réessayer"
   },
   "features": {
     "title": "Ce qui est synchronisé",
-    "enabled": "Synchroniser avec DZBuild",
+    "enabled": "Synchroniser avec AHT POS Cloud",
     "stockPush": "Envoyer le stock du magasin",
     "stockPull": "Recevoir les corrections de stock faites en ligne",
     "pricesPull": "Reprendre les prix changés en ligne",
@@ -432,9 +432,9 @@
     "images": "Envoyer les photos des produits",
     "sales": "Envoyer les ventes du magasin au tableau de bord",
     "orders": "Recevoir les commandes en ligne à la caisse",
-    "flags": "Signaler les acheteurs signalés par DZBuild",
+    "flags": "Signaler les acheteurs signalés par AHT POS Cloud",
     "flagsNote": "Le numéro lui-même n'est pas gardé sur ce PC, seulement un code brouillé tiré de lui.",
-    "customers": "Envoyer les clients à DZBuild",
+    "customers": "Envoyer les clients à AHT POS Cloud",
     "customersNote": "Données personnelles (loi 18-07) : n'activez que si vos clients en sont informés.",
     "receiptQr": "Imprimer le QR de la boutique en ligne sur les tickets",
     "publishMode": "Produits publiés",
@@ -472,10 +472,10 @@
   },
   "devices": {
     "title": "Appareils connectés",
-    "help": "Les caisses liées à cette boutique. Retirez un appareil perdu depuis DZBuild.",
+    "help": "Les caisses liées à cette boutique. Retirez un appareil perdu depuis AHT POS Cloud.",
     "show": "Afficher les appareils",
     "thisTill": "cette caisse",
-    "manage": "Gérer sur DZBuild"
+    "manage": "Gérer sur AHT POS Cloud"
   },
   "unlink": {
     "button": "Délier",
@@ -483,34 +483,38 @@
     "body": "La caisse arrête d'envoyer et de recevoir. Vos données restent sur ce PC, mais les envois en attente ({{pending}}) sont abandonnés : ils ne partiront pas, même si vous liez à nouveau la boutique.",
     "pin": "Votre code PIN",
     "confirm": "Délier",
-    "done": "Boutique déliée. DZBuild a annulé l'accès de cette caisse.",
-    "doneOffline": "Boutique déliée sur cette caisse. Retirez aussi l'appareil sur DZBuild quand internet revient."
+    "done": "Boutique déliée. AHT POS Cloud a annulé l'accès de cette caisse.",
+    "doneOffline": "Boutique déliée sur cette caisse. Retirez aussi l'appareil sur AHT POS Cloud quand internet revient."
   },
   "dot": {
-    "synced": "DZBuild : synchronisé",
-    "syncedWaiting_zero": "DZBuild : synchronisé",
-    "syncedWaiting_one": "DZBuild : synchronisé, {{count}} en attente",
-    "syncedWaiting_two": "DZBuild : synchronisé, {{count}} en attente",
-    "syncedWaiting_few": "DZBuild : synchronisé, {{count}} en attente",
-    "syncedWaiting_many": "DZBuild : synchronisé, {{count}} en attente",
-    "syncedWaiting_other": "DZBuild : synchronisé, {{count}} en attente",
-    "offline_zero": "DZBuild : hors ligne",
-    "offline_one": "DZBuild : hors ligne, {{count}} en attente",
-    "offline_two": "DZBuild : hors ligne, {{count}} en attente",
-    "offline_few": "DZBuild : hors ligne, {{count}} en attente",
-    "offline_many": "DZBuild : hors ligne, {{count}} en attente",
-    "offline_other": "DZBuild : hors ligne, {{count}} en attente",
-    "failed_zero": "DZBuild : aucun envoi refusé",
-    "failed_one": "DZBuild : {{count}} envoi(s) refusé(s)",
-    "failed_two": "DZBuild : {{count}} envoi(s) refusé(s)",
-    "failed_few": "DZBuild : {{count}} envoi(s) refusé(s)",
-    "failed_many": "DZBuild : {{count}} envoi(s) refusé(s)",
-    "failed_other": "DZBuild : {{count}} envoi(s) refusé(s)",
-    "relink": "DZBuild : liaison à refaire"
+    "synced": "AHT POS Cloud : synchronisé",
+    "syncedWaiting_zero": "AHT POS Cloud : synchronisé",
+    "syncedWaiting_one": "AHT POS Cloud : synchronisé, {{count}} en attente",
+    "syncedWaiting_two": "AHT POS Cloud : synchronisé, {{count}} en attente",
+    "syncedWaiting_few": "AHT POS Cloud : synchronisé, {{count}} en attente",
+    "syncedWaiting_many": "AHT POS Cloud : synchronisé, {{count}} en attente",
+    "syncedWaiting_other": "AHT POS Cloud : synchronisé, {{count}} en attente",
+    "offline_zero": "AHT POS Cloud : hors ligne",
+    "offline_one": "AHT POS Cloud : hors ligne, {{count}} en attente",
+    "offline_two": "AHT POS Cloud : hors ligne, {{count}} en attente",
+    "offline_few": "AHT POS Cloud : hors ligne, {{count}} en attente",
+    "offline_many": "AHT POS Cloud : hors ligne, {{count}} en attente",
+    "offline_other": "AHT POS Cloud : hors ligne, {{count}} en attente",
+    "failed_zero": "AHT POS Cloud : aucun envoi refusé",
+    "failed_one": "AHT POS Cloud : {{count}} envoi(s) refusé(s)",
+    "failed_two": "AHT POS Cloud : {{count}} envoi(s) refusé(s)",
+    "failed_few": "AHT POS Cloud : {{count}} envoi(s) refusé(s)",
+    "failed_many": "AHT POS Cloud : {{count}} envoi(s) refusé(s)",
+    "failed_other": "AHT POS Cloud : {{count}} envoi(s) refusé(s)",
+    "relink": "AHT POS Cloud : liaison à refaire"
   },
   "orders": {
     "list": "Commandes",
-    "filters": { "open": "À traiter", "mine": "Les miennes", "done": "Terminées" },
+    "filters": {
+      "open": "À traiter",
+      "mine": "Les miennes",
+      "done": "Terminées"
+    },
     "empty": "Aucune commande ici.",
     "pick": "Choisissez une commande.",
     "noName": "Acheteur sans nom",
@@ -561,7 +565,7 @@
     "change": "À rendre : {{amount}}",
     "sold": "Commande encaissée : ticket {{number}}.",
     "refuseTitle": "Refuser la commande {{number}} ?",
-    "refuseBody": "La commande sera annulée sur DZBuild et l'acheteur prévenu par la boutique en ligne.",
+    "refuseBody": "La commande sera annulée sur AHT POS Cloud et l'acheteur prévenu par la boutique en ligne.",
     "refuseNote": "Précision (facultative)",
     "reasons": {
       "out_of_stock": "Rupture de stock",
@@ -579,8 +583,8 @@
   },
   "flag": {
     "title": "Acheteur signalé",
-    "banned": "DZBuild a signalé ce numéro. Confirmez par téléphone avant de préparer.",
-    "risky": "DZBuild estime ce numéro à risque. Confirmez par téléphone avant de préparer."
+    "banned": "AHT POS Cloud a signalé ce numéro. Confirmez par téléphone avant de préparer.",
+    "risky": "AHT POS Cloud estime ce numéro à risque. Confirmez par téléphone avant de préparer."
   },
-  "demo": "La boutique de démonstration ne se relie pas à DZBuild : son catalogue partirait dans votre vraie boutique en ligne. Quittez la démo pour lier votre boutique."
+  "demo": "La boutique de démonstration ne se relie pas à AHT POS Cloud : son catalogue partirait dans votre vraie boutique en ligne. Quittez la démo pour lier votre boutique."
 }

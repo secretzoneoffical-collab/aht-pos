@@ -61,7 +61,7 @@
     "host": {
       "title": "الجهاز الرئيسي",
       "listening": "جاهز لأجهزة البيع على العنوان {{address}}",
-      "notListening": "لا تستطيع أجهزة البيع الاتصال بهذا الجهاز: {{reason}}. أعد تشغيل DZBuild POS، وإن استمر الأمر تحقق من جدار الحماية أدناه.",
+      "notListening": "لا تستطيع أجهزة البيع الاتصال بهذا الجهاز: {{reason}}. أعد تشغيل AHT POS، وإن استمر الأمر تحقق من جدار الحماية أدناه.",
       "tills": "أجهزة البيع المتصلة: {{online}} / {{total}}",
       "addTill": "إضافة جهاز بيع",
       "addressHelp": "أعطِ هذا العنوان لأجهزة البيع التي لا تجد هذا الجهاز وحدها.",
@@ -69,7 +69,7 @@
     },
     "pairing": {
       "title": "إضافة جهاز بيع",
-      "howTo": "على الجهاز الجديد، افتح DZBuild POS واختر «الانضمام إلى الجهاز الرئيسي» ثم اكتب هذا الرمز.",
+      "howTo": "على الجهاز الجديد، افتح AHT POS واختر «الانضمام إلى الجهاز الرئيسي» ثم اكتب هذا الرمز.",
       "code": "رمز الربط",
       "expiresIn": "صالح لمدة {{time}}",
       "expired": "انتهت صلاحية هذا الرمز. اطلب رمزاً جديداً.",
@@ -162,7 +162,7 @@
       "addressHelp": "معروض على الجهاز الرئيسي في الإعدادات › الشبكة (مثال: 192.168.1.10).",
       "check": "تحقق",
       "shop": "المحل: {{name}}",
-      "versionMismatch": "الجهاز الرئيسي بإصدار آخر من DZBuild POS. اجعل الجهازين بنفس الإصدار.",
+      "versionMismatch": "الجهاز الرئيسي بإصدار آخر من AHT POS. اجعل الجهازين بنفس الإصدار.",
       "code": "رمز الربط (6 أرقام)",
       "name": "اسم هذا الجهاز",
       "series": "سلسلة الجهاز",
@@ -191,7 +191,7 @@
       "retry": "إعادة المحاولة",
       "rejoin": "الانضمام إلى الجهاز الرئيسي من جديد",
       "rejoinHelp": "اطلب من المالك رمزاً جديداً على الجهاز الرئيسي: تُرسل إليه العمليات الباقية على هذا الجهاز قبل النسخة الجديدة.",
-      "promoteDzbuild": "لا ينتقل الربط مع DZBuild: اربط المتجر من جديد على هذا الجهاز في الإعدادات › DZBuild.",
+      "promoteDzbuild": "لا ينتقل الربط مع AHT POS Cloud: اربط المتجر من جديد على هذا الجهاز في الإعدادات › AHT POS Cloud.",
       "lastContact": "آخر اتصال: {{time}}",
       "clock": "فرق الساعة مع الجهاز الرئيسي: {{seconds}} ث",
       "promote": "جعل هذا الجهاز الجهاز الرئيسي",
@@ -203,7 +203,7 @@
       "leaveBody": "تُحفظ نسخة هذا الجهاز في نسخه الاحتياطية ويُعاد تشغيله كجهاز جديد.",
       "leaveConfirm": "مغادرة الشبكة",
       "pin": "الرمز السري للمالك",
-      "restarting": "سيُعاد تشغيل DZBuild POS بعد لحظة."
+      "restarting": "سيُعاد تشغيل AHT POS بعد لحظة."
     },
     "setup": {
       "choiceTitle": "كيف سيُستعمل هذا الجهاز؟",
@@ -280,17 +280,17 @@
     }
   },
   "loopback": {
-    "title": "DZBuild POS",
-    "done": "تمّ تسجيل الدخول. عُد إلى DZBuild POS لإتمام الربط.",
-    "failed": "لم يتمّ تسجيل الدخول. عُد إلى DZBuild POS لتحاول مرة أخرى.",
+    "title": "AHT POS",
+    "done": "تم تسجيل الدخول. عُد إلى AHT POS.",
+    "failed": "لم يكتمل تسجيل الدخول. عُد إلى AHT POS.",
     "close": "يمكنك إغلاق هذه الصفحة."
   },
-  "section": "الربط مع DZBuild",
-  "intro": "الربط اختياري، ويبقى DZBuild POS مجانياً بالربط أو بدونه. عند ربط محلك بحسابك في DZBuild يصبح لديك موقع ومتجر إلكتروني على dzbuild.com: تُنشر فيه منتجاتك ومخزونك، وتصل الطلبيات الإلكترونية إلى الصندوق. الصندوق والمخزون والوثائق والنسخ الاحتياطية تعمل بدون الربط وبدون إنترنت.",
-  "till": "جهاز البيع هذا يعمل مع الجهاز الرئيسي «{{host}}»: يُدار الربط مع DZBuild وإعداداته على الجهاز الرئيسي.",
+  "section": "مزامنة الشبكة",
+  "intro": "مزامنة الأجهزة تتم عبر الشبكة المحلية. خدمة المتجر السحابي غير مفعّلة في نسخة AHT POS الحالية.",
+  "till": "جهاز البيع هذا يعمل مع الجهاز الرئيسي «{{host}}»: يُدار الربط مع AHT POS Cloud وإعداداته على الجهاز الرئيسي.",
   "nudge": {
-    "body": "ليس لديك متجر إلكتروني بعد؟ حساب DZBuild مجاني.",
-    "signup": "إنشاء حساب DZBuild"
+    "body": "ليس لديك متجر إلكتروني بعد؟ حساب AHT POS Cloud مجاني.",
+    "signup": "إنشاء حساب AHT POS Cloud"
   },
   "link": {
     "title": "ربط المتجر",
@@ -299,10 +299,10 @@
     "what": {
       "catalogue": "تُنشر المنتجات التي تختارها على الإنترنت مع صورها ومقاساتها وألوانها.",
       "stock": "يبقى مخزون المحلّ ومخزون المتجر الإلكتروني متطابقين.",
-      "sales": "تظهر مبيعات المحلّ وإقفالات الصندوق في لوحة تحكّم DZBuild.",
+      "sales": "تظهر مبيعات المحلّ وإقفالات الصندوق في لوحة تحكّم AHT POS Cloud.",
       "orders": "تصل الطلبيات الإلكترونية إلى الصندوق لتحضيرها."
     },
-    "never": "لا يطلب الصندوق أبداً كلمة مرور DZBuild: تسجّل الدخول على dzbuild.com.",
+    "never": "لا يطلب الصندوق أبداً كلمة مرور AHT POS Cloud: تسجّل الدخول على AHT POS cloud service.",
     "browser": "ربط المتجر",
     "phone": "الربط بالهاتف",
     "ownerOnly": "خاص بالمالك",
@@ -321,10 +321,10 @@
     "online": "متزامن",
     "offline": "غير متصل: كلّ شيء محفوظ وسيُرسل عند عودة الإنترنت",
     "relink_required": "يجب إعادة الربط",
-    "revoked": "أُلغي الربط من جهة DZBuild",
+    "revoked": "أُلغي الربط من جهة AHT POS Cloud",
     "unlinked": "غير مربوط",
-    "relink_requiredHelp": "يطلب DZBuild إعادة تسجيل الدخول. لم يضِع شيء: ما كان ينتظر ما زال ينتظر. اربط المتجر نفسه من جديد أدناه.",
-    "revokedHelp": "سُحب جهاز البيع هذا من DZBuild. لم يضِع شيء: ما كان ينتظر ما زال ينتظر. اربط المتجر نفسه من جديد أدناه.",
+    "relink_requiredHelp": "يطلب AHT POS Cloud إعادة تسجيل الدخول. لم يضِع شيء: ما كان ينتظر ما زال ينتظر. اربط المتجر نفسه من جديد أدناه.",
+    "revokedHelp": "سُحب جهاز البيع هذا من AHT POS Cloud. لم يضِع شيء: ما كان ينتظر ما زال ينتظر. اربط المتجر نفسه من جديد أدناه.",
     "lastSync": "آخر مزامنة {{at}}",
     "openStore": "عرض المتجر الإلكتروني",
     "syncNow": "زامن الآن",
@@ -358,7 +358,7 @@
     "orders.claim": "التكفّل بالطلبيات",
     "devices": "الأجهزة المتصلة",
     "oauth.device": "الربط بالهاتف",
-    "me": "حساب DZBuild",
+    "me": "حساب AHT POS Cloud",
     "store": "ملف المتجر",
     "devices.heartbeat": "حضور الأجهزة",
     "devices.delete": "سحب الأجهزة",
@@ -392,11 +392,11 @@
   "notices": {
     "title": "للعلم",
     "dismiss": "فهمت",
-    "cloud_not_ready": "{{subject}}: غير متوفر بعد لدى DZBuild. كلّ شيء محفوظ؛ يعيد الصندوق المحاولة كلّ يوم.",
-    "cloud_plan_cap": "باقة DZBuild الخاصة بك تحدّ عدد المنتجات على الإنترنت: تبقى المنتجات الزائدة مسودة ({{drafted}}).",
-    "cloud_plan_cap_kind": "{{subject}}: باقة DZBuild الخاصة بك لا تشمل ذلك. لم يضِع شيء؛ يعيد الصندوق المحاولة كل يوم.",
-    "cloud_plan_cap_event": "باقة DZBuild الخاصة بك لا تسمح للصندوق بأخذ ما أرسله DZBuild ({{event}}): غيّر باقتك على DZBuild.",
-    "online_price_changed": "تغيّر سعر «{{product}}» على DZBuild: يحتفظ الصندوق بسعره. غيّره في بطاقة المنتج عند الحاجة.",
+    "cloud_not_ready": "{{subject}}: غير متوفر بعد لدى AHT POS Cloud. كلّ شيء محفوظ؛ يعيد الصندوق المحاولة كلّ يوم.",
+    "cloud_plan_cap": "باقة AHT POS Cloud الخاصة بك تحدّ عدد المنتجات على الإنترنت: تبقى المنتجات الزائدة مسودة ({{drafted}}).",
+    "cloud_plan_cap_kind": "{{subject}}: باقة AHT POS Cloud الخاصة بك لا تشمل ذلك. لم يضِع شيء؛ يعيد الصندوق المحاولة كل يوم.",
+    "cloud_plan_cap_event": "باقة AHT POS Cloud الخاصة بك لا تسمح للصندوق بأخذ ما أرسله AHT POS Cloud ({{event}}): غيّر باقتك على AHT POS Cloud.",
+    "online_price_changed": "تغيّر سعر «{{product}}» على AHT POS Cloud: يحتفظ الصندوق بسعره. غيّره في بطاقة المنتج عند الحاجة.",
     "cloud_credential_kept": "توقّف الربط، لكن تعذّر حذف مفتاح الدخول الخاص به من مدير بيانات الاعتماد في Windows. اربط المتجر نفسه من جديد: سيُستبدل المفتاح.",
     "cloud_conflict_online_wins": "عُدّل «{{product}}» على الإنترنت وفي الصندوق معاً: احتُفظ بتعديل الإنترنت.",
     "online_product_deleted": "حُذف «{{product}}» من المتجر الإلكتروني: لم يعد منشوراً.",
@@ -404,27 +404,27 @@
     "online_order_changed": "تغيّرت الطلبية {{subject}} على الإنترنت بعد تحضيرها: راجعها.",
     "online_order_cancelled": "أُلغيت الطلبية {{subject}} على الإنترنت.",
     "cloud_order_claimed_elsewhere": "الطلبية {{subject}} يحضّرها جهاز آخر.",
-    "online_order_fulfilled_claimed_elsewhere": "بيعت الطلبية {{subject}} أو شُحنت هنا، لكن DZBuild أسندها إلى جهاز آخر: نبّهه حتى لا تُحضَّر مرتين.",
-    "online_order_returned_in_shop": "يخصّ الإرجاع {{document}} طلبية إلكترونية: لا يُرسل إلى DZBuild. حدّث الطلبية على DZBuild.",
-    "cloud_refund_unmatched": "يخصّ الإشعار الدائن {{subject}} عدّة وصولات تسليم ({{deliveries}}): لا يُرسل إلى DZBuild. سجّل استرداد المبلغ على DZBuild.",
+    "online_order_fulfilled_claimed_elsewhere": "بيعت الطلبية {{subject}} أو شُحنت هنا، لكن AHT POS Cloud أسندها إلى جهاز آخر: نبّهه حتى لا تُحضَّر مرتين.",
+    "online_order_returned_in_shop": "يخصّ الإرجاع {{document}} طلبية إلكترونية: لا يُرسل إلى AHT POS Cloud. حدّث الطلبية على AHT POS Cloud.",
+    "cloud_refund_unmatched": "يخصّ الإشعار الدائن {{subject}} عدّة وصولات تسليم ({{deliveries}}): لا يُرسل إلى AHT POS Cloud. سجّل استرداد المبلغ على AHT POS Cloud.",
     "cloud_relink_required": "يجب إعادة الربط: اربط المتجر نفسه من جديد.",
-    "cloud_revoked": "سُحب هذا الصندوق من DZBuild.",
-    "cloud_request_invalid": "{{subject}}: رفض DZBuild \u200f{{count}} إرسال، انظر أدناه.",
-    "cloud_event_unreadable": "تعذّر على هذا الإصدار قراءة تغيير أرسله DZBuild فتجاوزه. حدّث DZBuild POS.",
-    "cloud_product_refused": "عُدّل «{{subject}}» على DZBuild لكن الصندوق لم يأخذ التعديل: صحّحه على DZBuild. السبب: {{reason}}",
-    "cloud_variant_refused": "لم يقبل DZBuild \u200f{{count}} من متغيرات «{{product}}». السبب: {{reason}}",
-    "cloud_order_refused": "تعذّر تسجيل الطلبية {{subject}} الواردة من DZBuild في الصندوق: تحقّق منها على DZBuild. السبب: {{reason}}",
-    "cloud_event_refused": "لم يتمكّن الصندوق من أخذ ما أرسله DZBuild ({{event}}). السبب: {{reason}}",
-    "stock_double_applied": "خصم DZBuild أيضاً مخزون بيع تمّ في المحلّ: سيُعاد إرسال مخزون منتجاته."
+    "cloud_revoked": "سُحب هذا الصندوق من AHT POS Cloud.",
+    "cloud_request_invalid": "{{subject}}: رفض AHT POS Cloud ‏{{count}} إرسال، انظر أدناه.",
+    "cloud_event_unreadable": "تعذّر على هذا الإصدار قراءة تغيير أرسله AHT POS Cloud فتجاوزه. حدّث AHT POS.",
+    "cloud_product_refused": "عُدّل «{{subject}}» على AHT POS Cloud لكن الصندوق لم يأخذ التعديل: صحّحه على AHT POS Cloud. السبب: {{reason}}",
+    "cloud_variant_refused": "لم يقبل AHT POS Cloud ‏{{count}} من متغيرات «{{product}}». السبب: {{reason}}",
+    "cloud_order_refused": "تعذّر تسجيل الطلبية {{subject}} الواردة من AHT POS Cloud في الصندوق: تحقّق منها على AHT POS Cloud. السبب: {{reason}}",
+    "cloud_event_refused": "لم يتمكّن الصندوق من أخذ ما أرسله AHT POS Cloud ({{event}}). السبب: {{reason}}",
+    "stock_double_applied": "خصم AHT POS Cloud أيضاً مخزون بيع تمّ في المحلّ: سيُعاد إرسال مخزون منتجاته."
   },
   "failed": {
     "title": "إرسالات مرفوضة",
-    "help": "رفض DZBuild هذه الإرسالات. صحّح البطاقة المذكورة عند الحاجة ثم أعد المحاولة.",
+    "help": "رفض AHT POS Cloud هذه الإرسالات. صحّح البطاقة المذكورة عند الحاجة ثم أعد المحاولة.",
     "retry": "أعد المحاولة"
   },
   "features": {
     "title": "ما تتمّ مزامنته",
-    "enabled": "المزامنة مع DZBuild",
+    "enabled": "المزامنة مع AHT POS Cloud",
     "stockPush": "إرسال مخزون المحلّ",
     "stockPull": "استقبال تصحيحات المخزون المُجراة على الإنترنت",
     "pricesPull": "اعتماد الأسعار المعدّلة على الإنترنت",
@@ -432,9 +432,9 @@
     "images": "إرسال صور المنتجات",
     "sales": "إرسال مبيعات المحلّ إلى لوحة التحكّم",
     "orders": "استقبال الطلبيات الإلكترونية في الصندوق",
-    "flags": "التنبيه إلى المشترين المُبلَّغ عنهم في DZBuild",
+    "flags": "التنبيه إلى المشترين المُبلَّغ عنهم في AHT POS Cloud",
     "flagsNote": "لا يُحفظ رقم الهاتف نفسه على هذا الجهاز، بل رمز مشفّر مأخوذ منه فقط.",
-    "customers": "إرسال الزبائن إلى DZBuild",
+    "customers": "إرسال الزبائن إلى AHT POS Cloud",
     "customersNote": "بيانات شخصية (القانون 18-07): لا تفعّله إلا إذا كان زبائنك على علم.",
     "receiptQr": "طباعة رمز QR للمتجر الإلكتروني على التذاكر",
     "publishMode": "المنتجات المنشورة",
@@ -472,10 +472,10 @@
   },
   "devices": {
     "title": "الأجهزة المتصلة",
-    "help": "الصناديق المربوطة بهذا المتجر. اسحب جهازاً مفقوداً من DZBuild.",
+    "help": "الصناديق المربوطة بهذا المتجر. اسحب جهازاً مفقوداً من AHT POS Cloud.",
     "show": "عرض الأجهزة",
     "thisTill": "هذا الصندوق",
-    "manage": "الإدارة على DZBuild"
+    "manage": "الإدارة على AHT POS Cloud"
   },
   "unlink": {
     "button": "إلغاء الربط",
@@ -483,34 +483,38 @@
     "body": "يتوقّف الصندوق عن الإرسال والاستقبال. تبقى بياناتك على هذا الحاسوب، لكن الإرسالات المنتظرة ({{pending}}) تُلغى: لن تُرسل حتى لو ربطت المتجر من جديد.",
     "pin": "رمزك السري",
     "confirm": "إلغاء الربط",
-    "done": "أُلغي ربط المتجر. ألغى DZBuild وصول هذا الجهاز.",
-    "doneOffline": "أُلغي الربط على هذا الصندوق. اسحب الجهاز أيضاً من DZBuild عند عودة الإنترنت."
+    "done": "أُلغي ربط المتجر. ألغى AHT POS Cloud وصول هذا الجهاز.",
+    "doneOffline": "أُلغي الربط على هذا الصندوق. اسحب الجهاز أيضاً من AHT POS Cloud عند عودة الإنترنت."
   },
   "dot": {
-    "synced": "DZBuild: متزامن",
-    "syncedWaiting_zero": "DZBuild: متزامن",
-    "syncedWaiting_one": "DZBuild: متزامن، إرسال واحد في الانتظار",
-    "syncedWaiting_two": "DZBuild: متزامن، إرسالان في الانتظار",
-    "syncedWaiting_few": "DZBuild: متزامن، {{count}} إرسالات في الانتظار",
-    "syncedWaiting_many": "DZBuild: متزامن، {{count}} إرسالاً في الانتظار",
-    "syncedWaiting_other": "DZBuild: متزامن، {{count}} إرسال في الانتظار",
-    "offline_zero": "DZBuild: غير متصل",
-    "offline_one": "DZBuild: غير متصل، إرسال واحد في الانتظار",
-    "offline_two": "DZBuild: غير متصل، إرسالان في الانتظار",
-    "offline_few": "DZBuild: غير متصل، {{count}} إرسالات في الانتظار",
-    "offline_many": "DZBuild: غير متصل، {{count}} إرسالاً في الانتظار",
-    "offline_other": "DZBuild: غير متصل، {{count}} إرسال في الانتظار",
-    "failed_zero": "DZBuild: لا إرسال مرفوض",
-    "failed_one": "DZBuild: إرسال واحد مرفوض",
-    "failed_two": "DZBuild: إرسالان مرفوضان",
-    "failed_few": "DZBuild: {{count}} إرسالات مرفوضة",
-    "failed_many": "DZBuild: {{count}} إرسالاً مرفوضاً",
-    "failed_other": "DZBuild: {{count}} إرسال مرفوض",
-    "relink": "DZBuild: يجب إعادة الربط"
+    "synced": "AHT POS Cloud: متزامن",
+    "syncedWaiting_zero": "AHT POS Cloud: متزامن",
+    "syncedWaiting_one": "AHT POS Cloud: متزامن، إرسال واحد في الانتظار",
+    "syncedWaiting_two": "AHT POS Cloud: متزامن، إرسالان في الانتظار",
+    "syncedWaiting_few": "AHT POS Cloud: متزامن، {{count}} إرسالات في الانتظار",
+    "syncedWaiting_many": "AHT POS Cloud: متزامن، {{count}} إرسالاً في الانتظار",
+    "syncedWaiting_other": "AHT POS Cloud: متزامن، {{count}} إرسال في الانتظار",
+    "offline_zero": "AHT POS Cloud: غير متصل",
+    "offline_one": "AHT POS Cloud: غير متصل، إرسال واحد في الانتظار",
+    "offline_two": "AHT POS Cloud: غير متصل، إرسالان في الانتظار",
+    "offline_few": "AHT POS Cloud: غير متصل، {{count}} إرسالات في الانتظار",
+    "offline_many": "AHT POS Cloud: غير متصل، {{count}} إرسالاً في الانتظار",
+    "offline_other": "AHT POS Cloud: غير متصل، {{count}} إرسال في الانتظار",
+    "failed_zero": "AHT POS Cloud: لا إرسال مرفوض",
+    "failed_one": "AHT POS Cloud: إرسال واحد مرفوض",
+    "failed_two": "AHT POS Cloud: إرسالان مرفوضان",
+    "failed_few": "AHT POS Cloud: {{count}} إرسالات مرفوضة",
+    "failed_many": "AHT POS Cloud: {{count}} إرسالاً مرفوضاً",
+    "failed_other": "AHT POS Cloud: {{count}} إرسال مرفوض",
+    "relink": "AHT POS Cloud: يجب إعادة الربط"
   },
   "orders": {
     "list": "الطلبيات",
-    "filters": { "open": "للمعالجة", "mine": "طلبياتي", "done": "منتهية" },
+    "filters": {
+      "open": "للمعالجة",
+      "mine": "طلبياتي",
+      "done": "منتهية"
+    },
     "empty": "لا توجد طلبيات هنا.",
     "pick": "اختر طلبية.",
     "noName": "مشترٍ بلا اسم",
@@ -561,7 +565,7 @@
     "change": "الباقي: {{amount}}",
     "sold": "حُصّلت الطلبية: التذكرة {{number}}.",
     "refuseTitle": "رفض الطلبية {{number}}؟",
-    "refuseBody": "ستُلغى الطلبية على DZBuild ويُبلَّغ المشتري عبر المتجر الإلكتروني.",
+    "refuseBody": "ستُلغى الطلبية على AHT POS Cloud ويُبلَّغ المشتري عبر المتجر الإلكتروني.",
     "refuseNote": "توضيح (اختياري)",
     "reasons": {
       "out_of_stock": "نفاد المخزون",
@@ -579,8 +583,8 @@
   },
   "flag": {
     "title": "مشترٍ مُبلَّغ عنه",
-    "banned": "أبلغ DZBuild عن هذا الرقم. تأكّد بالهاتف قبل التحضير.",
-    "risky": "يعتبر DZBuild هذا الرقم خطِراً. تأكّد بالهاتف قبل التحضير."
+    "banned": "أبلغ AHT POS Cloud عن هذا الرقم. تأكّد بالهاتف قبل التحضير.",
+    "risky": "يعتبر AHT POS Cloud هذا الرقم خطِراً. تأكّد بالهاتف قبل التحضير."
   },
-  "demo": "المتجر التجريبي لا يُربط مع DZBuild: سيذهب كتالوجه إلى متجرك الإلكتروني الحقيقي. اخرج من العرض التجريبي لربط محلك."
+  "demo": "المتجر التجريبي لا يُربط مع AHT POS Cloud: سيذهب كتالوجه إلى متجرك الإلكتروني الحقيقي. اخرج من العرض التجريبي لربط محلك."
 }
