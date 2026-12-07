@@ -12,6 +12,7 @@
   "backup_invalid": "This backup is damaged and cannot be used. Choose another one.",
   "memory_database": "This action needs the shop's data file on this PC. Restart DZBuild POS.",
   "restore_needs_attention": "A restore was interrupted, so DZBuild POS did not open the data. Do not change anything in the data folder: open it and contact DZBuild support.",
+  "report_country_unsupported": "This tax report belongs to Algerian regulations and is unavailable for the active country profile.",
   "record_not_found": "This item no longer exists. Refresh the page.",
   "user_not_found": "This user no longer exists. Refresh the page.",
   "role_not_found": "This role no longer exists. Refresh the page.",
