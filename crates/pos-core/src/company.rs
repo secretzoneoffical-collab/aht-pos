@@ -422,7 +422,7 @@ fn clean(input: CompanyInput, pack: &Pack) -> Result<CompanyInput, AppError> {
         capital: input.capital,
         address: opt(input.address, "address")?,
         wilaya,
-        phone: opt(input.phone, "phone")?,
+        phone: crate::party::clean_phone(input.phone.as_deref(), "phone")?,
         email,
         rc: opt(input.rc, "rc")?,
         nif,
