@@ -33,6 +33,7 @@ describe("fiscal screen", () => {
     Object.assign(navigator, { clipboard: { writeText } });
     const asked: unknown[] = [];
     mockCommands({
+      datapack_get: () => ({ id: "dz-2026.1" }),
       fiscal_g50: (args) => {
         asked.push(args);
         return g50;
@@ -55,6 +56,7 @@ describe("fiscal screen", () => {
   it("exports the fiscal archive with its progress and shows the manifest", async () => {
     let finish: (value: unknown) => void = () => {};
     mockCommands({
+      datapack_get: () => ({ id: "dz-2026.1" }),
       fiscal_g50: () => g50,
       fiscal_export_archive: () =>
         new Promise((resolve) => {
@@ -130,6 +132,7 @@ describe("fiscal screen", () => {
 
   it("reports an altered archive file", async () => {
     mockCommands({
+      datapack_get: () => ({ id: "dz-2026.1" }),
       fiscal_g50: () => g50,
       fiscal_verify_archive: () => ({ manifestSha256: "9f", badFiles: ["documents.csv"] }),
     });
