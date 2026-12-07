@@ -5184,6 +5184,7 @@ export type OwnerType = "customer_order" | "service_ticket";
 
 export type Pack = {
 	id: string,
+	countryCode: string,
 	version: number,
 	validFrom: string,
 	notes: string[],
