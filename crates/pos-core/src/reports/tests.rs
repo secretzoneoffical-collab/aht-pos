@@ -1491,3 +1491,16 @@ fn purchases_by_product_average_the_cost_over_the_receipts() {
         vec![Cell::int(80_000), Cell::int(7_501)]
     );
 }
+
+
+#[test]
+fn only_algerian_statutory_report_kinds_are_country_restricted() {
+    assert!(ReportKind::G50.is_algerian_statutory());
+    assert!(ReportKind::IfuTurnover.is_algerian_statutory());
+    assert!(ReportKind::G9Suppliers.is_algerian_statutory());
+    assert!(ReportKind::StampDutyStatement.is_algerian_statutory());
+    assert!(ReportKind::VatDeductible.is_algerian_statutory());
+    assert!(!ReportKind::VatByRate.is_algerian_statutory());
+    assert!(!ReportKind::SalesRegister.is_algerian_statutory());
+    assert!(!ReportKind::PurchasesRegister.is_algerian_statutory());
+}
