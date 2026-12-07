@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="AHT POS">
+  <rect width="512" height="512" rx="112" fill="#101D35"/>
+  <path d="M84 338 173 128h55l89 210h-58l-17-43h-84l-17 43H84Zm91-88h50l-25-65-25 65Z" fill="#FFFFFF"/>
+  <path d="M320 128h52v78h62v-78h52v210h-52v-83h-62v83h-52V128Z" fill="#25C7E8"/>
+  <rect x="84" y="374" width="402" height="10" rx="5" fill="#25C7E8"/>
+  <text x="286" y="433" fill="#FFFFFF" font-family="Arial,sans-serif" font-size="38" font-weight="700" text-anchor="middle" letter-spacing="8">POS</text>
+</svg>

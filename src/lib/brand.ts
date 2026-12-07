@@ -1,4 +1,4 @@
-import markUrl from "../../assets/brand/dzbuild-pos-mark.svg";
+import markUrl from "../../assets/brand/aht-pos-mark.svg";
 
-/** The DZBuild POS mark (yellow circle, smiling bag, torn receipt). */
+/** AHT POS brand mark. */
 export { markUrl };

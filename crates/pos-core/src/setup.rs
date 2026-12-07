@@ -161,7 +161,7 @@ mod tests {
             tax_regime: TaxRegime::Ifu,
             price_mode: PriceMode::Ttc,
             wilaya: Some("16".into()),
-            phone: Some("0555 12 34 56".into()),
+            phone: Some("010 1234 5678".into()),
             owner_name: "Amine Benali".into(),
             owner_pin: "2580".into(),
         }

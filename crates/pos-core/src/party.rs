@@ -1,5 +1,5 @@
-//! Field checks shared by customers and suppliers (CRM-001, PUR-001, CFG-004): Algerian phone
-//! numbers, NIF/NIS lengths from the data pack, the 18-digit NIN, e-mail, wilaya, days.
+//! Field checks shared by customers and suppliers (CRM-001, PUR-001, CFG-004): Egyptian phone
+//! numbers, tax-ID lengths from the data pack, national IDs, e-mail, governorate and dates.
 
 use crate::company::is_valid_nif;
 use crate::datapack::Pack;
@@ -39,37 +39,33 @@ pub fn clean_name(value: &str) -> Result<String, AppError> {
     Ok(name.to_owned())
 }
 
-/// Mobile `0[5-7]` + 8 digits (10 digits) or landline `0[1-4,9]` + 7 digits (9 digits).
+/// Egyptian mobile numbers: 010/011/012/015 + 8 digits (11 digits total).
+/// Egyptian landlines: area prefixes 02/03/04/05/06/08/09 + 7 or 8 subscriber digits.
 pub fn is_valid_phone(digits: &str) -> bool {
     let b = digits.as_bytes();
     if !digits.bytes().all(|d| d.is_ascii_digit()) || b.first() != Some(&b'0') {
         return false;
     }
-    matches!(
-        (b.len(), b.get(1)),
-        (10, Some(b'5' | b'6' | b'7')) | (9, Some(b'1'..=b'4' | b'9'))
-    )
+    if b.len() == 11 {
+        return matches!(b.get(1..3), Some(b"10" | b"11" | b"12" | b"15"));
+    }
+    (9..=10).contains(&b.len())
+        && matches!(b.get(1..2), Some(b"2" | b"3" | b"4" | b"5" | b"6" | b"8" | b"9"))
 }
 
-/// `+213 555-12-34-56`, `00213…`, `٠٥٥٥…` → `0555123456`; `None` when blank.
+/// `+20 10 1234 5678`, `002011…`, `٠١٠…` → `01012345678`; `None` when blank.
 pub fn clean_phone(value: Option<&str>, field: &str) -> Result<Option<String>, AppError> {
-    let Some(raw) = trimmed(value) else {
-        return Ok(None);
-    };
-    let mut digits: String = western_digits(&raw)
-        .chars()
+    let Some(raw) = trimmed(value) else { return Ok(None); };
+    let mut digits: String = western_digits(&raw).chars()
         .filter(|c| !matches!(c, ' ' | '-' | '.' | '/' | '(' | ')' | '\u{a0}'))
         .collect();
-    if let Some(rest) = digits.strip_prefix("+213") {
+    if let Some(rest) = digits.strip_prefix("+20") {
         digits = format!("0{rest}");
-    } else if let Some(rest) = digits.strip_prefix("00213") {
+    } else if let Some(rest) = digits.strip_prefix("0020") {
         digits = format!("0{rest}");
     }
-    if is_valid_phone(&digits) {
-        Ok(Some(digits))
-    } else {
-        Err(AppError::validation(field, "phone_invalid"))
-    }
+    if is_valid_phone(&digits) { Ok(Some(digits)) }
+    else { Err(AppError::validation(field, "phone_invalid")) }
 }
 
 /// NIF or NIS: digits only (spaces dropped), a length of the data pack (`nif_lengths`).
@@ -163,23 +159,18 @@ mod tests {
     }
 
     #[test]
-    fn algerian_phones_are_normalised() {
+    fn egyptian_phones_are_normalised() {
         let ok = |raw: &str| clean_phone(Some(raw), "phone").unwrap();
-        assert_eq!(ok("0555 12 34 56").as_deref(), Some("0555123456"));
-        assert_eq!(ok("+213 555-12-34-56").as_deref(), Some("0555123456"));
-        assert_eq!(ok("00213661234567").as_deref(), Some("0661234567"));
-        assert_eq!(
-            ok("٠٧٧٠١٢٣٤٥٦").as_deref(),
-            Some("0770123456"),
-            "Arabic-Indic digits"
-        );
-        assert_eq!(
-            ok("021 23 45 67").as_deref(),
-            Some("021234567"),
-            "a landline"
-        );
+        assert_eq!(ok("010 1234 5678").as_deref(), Some("01012345678"));
+        assert_eq!(ok("+20 10 1234 5678").as_deref(), Some("01012345678"));
+        assert_eq!(ok("00201112345678").as_deref(), Some("01112345678"));
+        assert_eq!(ok("01212345678").as_deref(), Some("01212345678"));
+        assert_eq!(ok("01512345678").as_deref(), Some("01512345678"));
+        assert_eq!(ok("٠١٠١٢٣٤٥٦٧٨").as_deref(), Some("01012345678"));
+        assert!(is_valid_phone("0212345678"), "Cairo landline");
+        assert!(is_valid_phone("031234567"), "Alexandria landline");
         assert_eq!(ok("  ").as_deref(), None);
-        for bad in ["0555 12 34", "1555123456", "05551234567", "0555-ABC-123"] {
+        for bad in ["0555123456", "0101234567", "010123456789", "01912345678", "010-ABC-5678"] {
             assert_eq!(
                 clean_phone(Some(bad), "phone").unwrap_err(),
                 AppError::validation("phone", "phone_invalid"),
