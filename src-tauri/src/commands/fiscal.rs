@@ -57,6 +57,9 @@ pub struct ArchiveDone {
 
 pub(crate) fn g50_of(st: &AppState, month: String) -> Result<G50, AppError> {
     st.require(Permission::ReportsTax)?;
+    if !st.datapack.is_algerian() {
+        return Err(AppError::conflict("report_country_unsupported"));
+    }
     let (from, to) = month_range(&month)?;
     let pack = st.datapack.clone();
     st.db.read(move |c| g50(c, &pack, &from, &to))
