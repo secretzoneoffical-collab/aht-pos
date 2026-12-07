@@ -1,5 +1,5 @@
 {
-  "title": "إعداد DZBuild POS",
+  "title": "إعداد AHT POS",
   "progress": "الخطوة {{step}} من {{total}}",
   "steps": {
     "language": "اللغة",
@@ -24,8 +24,8 @@
     "priceMode": "تُدخل الأسعار",
     "priceTtc": "بكل الرسوم (TTC)",
     "priceHt": "خارج الرسوم (HT)",
-    "wilaya": "الولاية",
-    "wilayaNone": "الاختيار لاحقاً",
+    "wilaya": "المحافظة",
+    "wilayaNone": "اختر المحافظة",
     "phone": "الهاتف",
     "optional": "(اختياري)"
   },
@@ -45,10 +45,13 @@
   },
   "skip": "تجاوز",
   "finish": "إنهاء وفتح البرنامج",
-  "free": { "note": "DZBuild POS مجاني دائماً. تحب موقعاً لمحلك أيضاً؟", "link": "dzbuild.com/register" },
+  "free": {
+    "note": "DZBuild POS مجاني دائماً. تحب موقعاً لمحلك أيضاً؟",
+    "link": "dzbuild.com/register"
+  },
   "first": {
     "demo": "التجربة بمتجر تجريبي",
-    "import": "نقل محلي من جهاز آخر (ملف \u2066.dzpos\u2069)",
+    "import": "نقل محلي من جهاز آخر (ملف ⁦.dzpos⁩)",
     "tour": "مشاهدة الجولة (دقيقتان)",
     "openingDemo": "جارٍ فتح العرض التجريبي…",
     "restoring": "جارٍ استرجاع متجرك…",

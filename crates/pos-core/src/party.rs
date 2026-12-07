@@ -47,10 +47,10 @@ pub fn is_valid_phone(digits: &str) -> bool {
         return false;
     }
     if b.len() == 11 {
-        return matches!(b.get(1..3), Some(b"10" | b"11" | b"12" | b"15"));
+        return ["010", "011", "012", "015"].iter().any(|prefix| digits.starts_with(prefix));
     }
     (9..=10).contains(&b.len())
-        && matches!(b.get(1..2), Some(b"2" | b"3" | b"4" | b"5" | b"6" | b"8" | b"9"))
+        && ["02", "03", "04", "05", "06", "08", "09"].iter().any(|prefix| digits.starts_with(prefix))
 }
 
 /// `+20 10 1234 5678`, `002011…`, `٠١٠…` → `01012345678`; `None` when blank.

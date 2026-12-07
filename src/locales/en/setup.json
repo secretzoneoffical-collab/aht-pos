@@ -1,5 +1,5 @@
 {
-  "title": "Set up DZBuild POS",
+  "title": "Set up AHT POS",
   "progress": "Step {{step}} of {{total}}",
   "steps": {
     "language": "Language",
@@ -24,8 +24,8 @@
     "priceMode": "Prices are typed",
     "priceTtc": "All taxes included (TTC)",
     "priceHt": "Before tax (HT)",
-    "wilaya": "Wilaya",
-    "wilayaNone": "Choose later",
+    "wilaya": "Governorate",
+    "wilayaNone": "Select a governorate",
     "phone": "Phone",
     "optional": "(optional)"
   },

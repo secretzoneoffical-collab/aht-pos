@@ -1,5 +1,5 @@
 {
-  "title": "Installation de DZBuild POS",
+  "title": "Configurer AHT POS",
   "progress": "Étape {{step}} sur {{total}}",
   "steps": {
     "language": "Langue",
@@ -24,8 +24,8 @@
     "priceMode": "Les prix sont saisis",
     "priceTtc": "Toutes taxes comprises (TTC)",
     "priceHt": "Hors taxes (HT)",
-    "wilaya": "Wilaya",
-    "wilayaNone": "Choisir plus tard",
+    "wilaya": "Gouvernorat",
+    "wilayaNone": "Choisir un gouvernorat",
     "phone": "Téléphone",
     "optional": "(facultatif)"
   },
