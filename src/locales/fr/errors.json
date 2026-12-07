@@ -12,6 +12,7 @@
   "backup_invalid": "Cette sauvegarde est endommagée et inutilisable. Choisissez-en une autre.",
   "memory_database": "Cette action a besoin du fichier des données de la boutique sur ce PC. Redémarrez DZBuild POS.",
   "restore_needs_attention": "Une restauration a été interrompue : DZBuild POS n'a donc pas ouvert les données. Ne changez rien dans le dossier des données : ouvrez-le et contactez le support DZBuild.",
+  "report_country_unsupported": "Ce rapport fiscal relève de la réglementation algérienne et n'est pas disponible pour le profil de pays actif.",
   "record_not_found": "Cet élément n'existe plus. Actualisez la page.",
   "user_not_found": "Cet utilisateur n'existe plus. Actualisez la page.",
   "role_not_found": "Ce rôle n'existe plus. Actualisez la page.",
