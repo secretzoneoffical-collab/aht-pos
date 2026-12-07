@@ -306,10 +306,8 @@ function ShopFormView({
           <h2 className="text-xl font-bold">{t("settings:shop.legal")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {textField("nif", "settings:shop.nif", { dir: "ltr", inputMode: "numeric" })}
-            {textField("nis", "settings:shop.nis", { dir: "ltr", inputMode: "numeric" })}
             {textField("nin", "settings:shop.nin", { dir: "ltr", inputMode: "numeric" })}
             {textField("rc", "settings:shop.rc", { dir: "ltr" })}
-            {textField("ai", "settings:shop.ai", { dir: "ltr" })}
             {textField("rib", "settings:shop.rib", { dir: "ltr" })}
           </div>
         </Card>

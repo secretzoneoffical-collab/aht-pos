@@ -285,9 +285,7 @@ export function CustomerForm({
           {reseller ? <p className="text-sm text-ink-2">{t("customers:form.requiredForReseller")}</p> : null}
           <div className="grid gap-4 md:grid-cols-2">
             {text("nif", "customers:fields.nif", { dir: "ltr" })}
-            {text("nis", "customers:fields.nis", { dir: "ltr" })}
             {text("rc", "customers:fields.rc", { dir: "ltr" })}
-            {text("ai", "customers:fields.ai", { dir: "ltr" })}
             {text("nin", "customers:fields.nin", { dir: "ltr" })}
           </div>
         </section>
