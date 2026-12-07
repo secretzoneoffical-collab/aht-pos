@@ -89,7 +89,7 @@ describe("Settings › Shop", () => {
     expect(saved).toHaveLength(0);
     await user.clear(nif);
     await user.type(nif, "123 456 789");
-    await user.type(screen.getByLabelText("Capital social (DA)"), "1 000 000,50");
+    await user.type(screen.getByLabelText("Capital social (EGP)"), "1 000 000,50");
     await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0]).toMatchObject({
@@ -121,7 +121,7 @@ describe("Settings › Shop", () => {
     await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0]).toMatchObject({
-      input: { nif: "123456789", phone: "01012345678" },
+      input: { nif: "123456789", phone: "010 1234 5678" },
     });
   });
 
