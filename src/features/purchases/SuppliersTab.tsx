@@ -18,12 +18,12 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { toAsciiDigits } from "@/lib/digits";
-import { useDatapack } from "@/lib/ipc/app";
+
 import { useSession } from "@/lib/ipc/auth";
 import { errorKey, toAppError } from "@/lib/ipc/client";
 import { supplierQuery, useCreateSupplier, useSupplierSearch, useUpdateSupplier } from "@/lib/ipc/suppliers";
 import type { ExportTarget, Supplier, SupplierHit, SupplierInput } from "@/lib/ipc/types";
-import { localizedName } from "@/lib/names";
+import { EGYPT_GOVERNORATES } from "@/lib/egypt-governorates";
 import { useDebounced } from "@/lib/use-debounced";
 import { useErrorText } from "@/lib/use-error-text";
 import { useLang } from "@/lib/use-language";
@@ -134,7 +134,7 @@ export function SupplierForm({
   const { t, i18n } = useTranslation();
   const lang = useLang();
   const errorText = useErrorText();
-  const wilayas = useDatapack().data?.wilayas ?? [];
+  const wilayas = EGYPT_GOVERNORATES;
   const create = useCreateSupplier();
   const update = useUpdateSupplier();
   const [failure, setFailure] = useState<unknown>(null);
@@ -318,7 +318,7 @@ export function SuppliersTab() {
   const lang = useLang();
   const navigate = useNavigate();
   const manages = useSession().data?.permissions.includes("suppliers.manage") ?? false;
-  const wilayas = useDatapack().data?.wilayas;
+  const wilayas = EGYPT_GOVERNORATES;
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<Filter[]>([]);
   const [creating, setCreating] = useState(false);
@@ -355,8 +355,10 @@ export function SuppliersTab() {
           header: () => t("customers:fields.wilaya"),
           cell: (c) => {
             const code = c.getValue();
-            const wilaya = code ? wilayas?.find((w) => w.code === code) : undefined;
-            return wilaya ? `${wilaya.code} ${localizedName(wilaya, lang)}` : code;
+            const governorate = code ? wilayas.find((w) => w.code === code) : undefined;
+            return governorate
+              ? `${governorate.code} ${lang === "ar" ? governorate.nameAr : lang === "fr" ? governorate.nameFr : governorate.nameEn}`
+              : code;
           },
         }),
         col.accessor("balance", {

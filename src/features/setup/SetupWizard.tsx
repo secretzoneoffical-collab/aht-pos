@@ -12,7 +12,7 @@ import { SCALE_ACTIVITIES } from "@/features/packs/modules";
 import { markUrl } from "@/lib/brand";
 import { toAsciiDigits } from "@/lib/digits";
 import { LANGS, currentLang, setLanguage } from "@/lib/i18n";
-import { useDatapack, useOpenLink } from "@/lib/ipc/app";
+import { useOpenLink } from "@/lib/ipc/app";
 import { useHardwareConfig, useSaveHardware } from "@/lib/ipc/hardware";
 import { useCompleteFirstRun, useFinishSetup } from "@/lib/ipc/setup";
 import type {
@@ -23,7 +23,7 @@ import type {
   ShopActivity,
   TaxRegime,
 } from "@/lib/ipc/types";
-import { localizedName } from "@/lib/names";
+import { EGYPT_GOVERNORATES } from "@/lib/egypt-governorates";
 import { pinErrors } from "@/lib/pin";
 import { useErrorText, useFieldError } from "@/lib/use-error-text";
 import { useLang } from "@/lib/use-language";
@@ -86,7 +86,7 @@ export function SetupWizard() {
     if (wanted !== currentLang()) void setLanguage(wanted);
   }, []);
   const errorText = useErrorText();
-  const wilayas = useDatapack().data?.wilayas ?? [];
+  const wilayas = EGYPT_GOVERNORATES;
   const complete = useCompleteFirstRun();
   const finish = useFinishSetup();
   const saveHardware = useSaveHardware();
@@ -335,7 +335,7 @@ export function SetupWizard() {
                   >
                     <option value="">{t("setup:shop.wilayaNone")}</option>
                     {wilayas.map((w) => (
-                      <option key={w.code} value={w.code}>{`${w.code} ${localizedName(w, lang)}`}</option>
+                      <option key={w.code} value={w.code}>{`${w.code} ${lang === "ar" ? w.nameAr : lang === "fr" ? w.nameFr : w.nameEn}`} </option>
                     ))}
                   </NativeSelect>
                 </Field>

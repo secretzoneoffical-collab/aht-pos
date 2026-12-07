@@ -14,15 +14,14 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { toAsciiDigits } from "@/lib/digits";
 import { formatAmountInput, formatPercentInput, parsePercentBp } from "@/lib/format";
 import { LANGS, isLang } from "@/lib/i18n";
-import { useDatapack } from "@/lib/ipc/app";
 import { useSession } from "@/lib/ipc/auth";
 import { usePriceLevels } from "@/lib/ipc/catalog";
 import { errorKey, toAppError } from "@/lib/ipc/client";
 import { useCreateCustomer, useUpdateCustomer } from "@/lib/ipc/customers";
 import type { Customer, CustomerInput, CustomerType } from "@/lib/ipc/types";
-import { localizedName } from "@/lib/names";
 import { parseAmount } from "@/lib/numeric";
 import { useErrorText } from "@/lib/use-error-text";
+import { EGYPT_GOVERNORATES } from "@/lib/egypt-governorates";
 import { useLang } from "@/lib/use-language";
 
 const CUSTOMER_TYPES = [
@@ -163,7 +162,7 @@ export function CustomerForm({
   const lang = useLang();
   const errorText = useErrorText();
   const seesCredit = useSession().data?.permissions.includes("credit.view") ?? false;
-  const wilayas = useDatapack().data?.wilayas ?? [];
+  const wilayas = EGYPT_GOVERNORATES;
   const levels = (usePriceLevels().data ?? []).filter(
     (l) => !l.isDefault && (!l.archived || l.id === customer?.priceLevelId),
   );
@@ -271,7 +270,7 @@ export function CustomerForm({
                 <option value="">{t("setup:shop.wilayaNone")}</option>
                 {wilayas.map((w) => (
                   <option key={w.code} value={w.code}>
-                    {`${w.code} ${localizedName(w, lang)}`}
+                    {`${w.code} ${lang === "ar" ? w.nameAr : lang === "fr" ? w.nameFr : w.nameEn}`} 
                   </option>
                 ))}
               </NativeSelect>
