@@ -14,16 +14,12 @@ fn default_country_code() -> String {
     "DZ".into()
 }
 
-fn is_default_country_code(code: &String) -> bool {
-    code == "DZ"
-}
-
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Pack {
     pub id: String,
     /// ISO 3166-1 alpha-2 country code. Legacy signed Algerian packs default to DZ.
-    #[serde(default = "default_country_code", skip_serializing_if = "is_default_country_code")]
+    #[serde(default = "default_country_code")]
     pub country_code: String,
     pub version: u32,
     pub valid_from: String,
