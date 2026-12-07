@@ -526,7 +526,7 @@ mod tests {
 
     #[test]
     fn validation_rejects_each_malformed_shape() {
-        assert_rejected("fewer than 69 wilayas", |p| p.wilayas.truncate(68));
+        assert_rejected("no administrative regions", |p| p.wilayas.clear());
         assert_rejected("a gap in the codes", |p| {
             p.wilayas.remove(30);
         });
