@@ -6,10 +6,10 @@ resolver = "3"
 version = "1.2.0"
 edition = "2024"
 rust-version = "1.95"
-authors = ["DZBuild"]
+authors = ["AHT Technology"]
 license = "GPL-3.0-or-later"
-repository = "https://github.com/DZBuild-com/dzbuild-pos"
-homepage = "https://dzbuild.com/pos"
+repository = "https://github.com/secretzoneoffical-collab/aht-pos"
+homepage = "https://github.com/secretzoneoffical-collab/aht-pos"
 publish = false
 
 [workspace.dependencies]
