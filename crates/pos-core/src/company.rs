@@ -609,12 +609,12 @@ mod tests {
         input.wilaya = Some("16".into());
         input.email = Some(" contact@elamel.dz ".into());
         input.capital = Some(Money(100_000_000));
-        input.phone = Some("   ".into());
+        input.phone = Some("+20 10 1234 5678".into());
         let company = save_input(&db, input).unwrap();
         assert_eq!(company.name_fr, "Supérette El Amel");
         assert_eq!(company.nif.as_deref(), Some("123456789"));
         assert_eq!(company.email.as_deref(), Some("contact@elamel.dz"));
-        assert_eq!(company.phone, None);
+        assert_eq!(company.phone.as_deref(), Some("01012345678"));
         assert_eq!(
             (
                 company.tax_regime,
@@ -663,6 +663,10 @@ mod tests {
         assert_eq!(
             error_of(&db, with(|c| c.email = Some("not-an-email".into()))),
             ("email".into(), "email_invalid".into())
+        );
+        assert_eq!(
+            error_of(&db, with(|c| c.phone = Some("012345".into()))),
+            ("phone".into(), "phone_invalid".into())
         );
         assert_eq!(
             error_of(&db, with(|c| c.wilaya = Some("99".into()))),
