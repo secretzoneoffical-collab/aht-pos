@@ -8,7 +8,6 @@
     "users": "Users and roles",
     "hardware": "Hardware",
     "backups": "Backups",
-    "dzbuild": "AHT POS Cloud",
     "updates": "Updates",
     "audit": "Action log",
     "about": "About",
@@ -849,7 +848,7 @@
     "free": "AHT POS is open source under GPL-3.0-or-later. The update service is not configured yet.",
     "lastCrash": "Last crash: {{at}}",
     "openDiagnostics": "Open the diagnostic",
-    "attribution": "AHT POS is an independent derivative of AHT POS and is not affiliated with or endorsed by AHT POS Cloud."
+    "attribution": "AHT POS is an independent derivative of DZBuild POS and is not affiliated with or endorsed by DZBuild."
   },
   "data": {
     "exportAllTitle": "Your data belongs to you",

@@ -8,7 +8,6 @@
     "users": "المستخدمون والأدوار",
     "hardware": "العتاد",
     "backups": "النسخ الاحتياطية",
-    "dzbuild": "AHT POS Cloud",
     "updates": "التحديثات",
     "audit": "سجل العمليات",
     "about": "حول البرنامج",
@@ -849,7 +848,7 @@
     "free": "AHT POS برنامج مفتوح المصدر بموجب GPL-3.0-or-later. خدمة التحديثات لم تُجهز بعد.",
     "lastCrash": "آخر عطل: {{at}}",
     "openDiagnostics": "فتح التشخيص",
-    "attribution": "AHT POS نسخة مستقلة مشتقة من AHT POS، وليست تابعة أو معتمدة من AHT POS Cloud."
+    "attribution": "AHT POS نسخة مستقلة مشتقة من DZBuild POS، وليست تابعة أو معتمدة من DZBuild."
   },
   "data": {
     "exportAllTitle": "بياناتك ملك لك",

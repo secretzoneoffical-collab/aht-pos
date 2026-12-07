@@ -8,7 +8,6 @@
     "users": "Utilisateurs et rôles",
     "hardware": "Matériel",
     "backups": "Sauvegardes",
-    "dzbuild": "AHT POS Cloud",
     "updates": "Mises à jour",
     "audit": "Journal des opérations",
     "about": "À propos",
@@ -849,7 +848,7 @@
     "free": "AHT POS est un logiciel libre sous GPL-3.0-or-later. Le service de mise à jour n'est pas encore configuré.",
     "lastCrash": "Dernier plantage : {{at}}",
     "openDiagnostics": "Ouvrir le diagnostic",
-    "attribution": "AHT POS est une version dérivée indépendante de AHT POS, sans affiliation ni approbation de AHT POS Cloud."
+    "attribution": "AHT POS est une version dérivée indépendante de DZBuild POS, sans affiliation ni approbation de DZBuild."
   },
   "data": {
     "exportAllTitle": "Vos données vous appartiennent",
