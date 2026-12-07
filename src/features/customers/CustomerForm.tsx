@@ -87,7 +87,7 @@ const SERVER_FIELDS: Partial<Record<string, Name>> = {
 };
 
 /** A reseller's invoices carry these (CRM-006, CIDTA 183 ter): the backend requires them. */
-const RESELLER_REQUIRED: readonly Name[] = ["nif", "rc", "ai", "address"];
+const RESELLER_REQUIRED: readonly Name[] = ["nif", "rc", "address"];
 
 function toValues(c: Customer | null, lang: ReturnType<typeof useLang>): Values {
   return {
@@ -146,7 +146,7 @@ function toInput(v: Values, before: Customer | null): CustomerInput {
 
 /**
  * Creates or edits a customer (CRM-001/006). The backend checks and cleans every field (phones
- * typed with Arabic digits or +213, NIF lengths from the data pack, a reseller's NIF/RC/AI and
+ * typed with Arabic digits or +20, a 9-digit Egyptian tax registration number, a reseller's tax ID/RC and
  * address) and names the field it refuses: the error shows under that field. The credit limit is
  * kridi data: without `credit.view` it is neither shown nor changed (the backend keeps it).
  */

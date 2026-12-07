@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ImageUp, Trash2 } from "lucide-react";
-import { type ComponentProps, useMemo, useState } from "react";
+import { type ComponentProps, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -14,7 +14,6 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { toAsciiDigits } from "@/lib/digits";
 import { formatAmountInput, parseEGP } from "@/lib/format";
 import { type Lang, LANGS } from "@/lib/i18n";
-import { useDatapack } from "@/lib/ipc/app";
 import { useCompany, useSetCompanyLogo, useUpdateCompany } from "@/lib/ipc/company";
 import { HostOnlyNote } from "@/features/network/HostOnlyNote";
 import { useTillLink } from "@/lib/ipc/lan";
@@ -38,12 +37,12 @@ function idDigits(value: string): string {
   return toAsciiDigits(value).replace(/\s/g, "");
 }
 
-/** The form schema; `nifLengths` comes from the data pack (15, or 18 for a secondary establishment). */
-export function shopSchema(nifLengths: readonly number[]) {
+/** Egyptian tax registration number (9 digits) and national ID (14 digits). */
+export function shopSchema() {
   const idNumber = (message: string) =>
     z.string().refine((v) => {
       const digits = idDigits(v);
-      return digits === "" || (/^\d+$/.test(digits) && nifLengths.includes(digits.length));
+      return digits === "" || /^\d{9}$/.test(digits);
     }, message);
   return z
     .object({
@@ -58,12 +57,12 @@ export function shopSchema(nifLengths: readonly number[]) {
       email: z.string().refine((v) => v.trim() === "" || EMAIL.test(v.trim()), "validation:emailFormat"),
       rc: text,
       nif: idNumber("validation:nifFormat"),
-      // The NIS follows the NIF's digit rule (same lengths from the data pack).
-      nis: idNumber("validation:nisFormat"),
-      // The owner's national ID (a natural person's shop): 18 digits, or empty.
+      // Retained only for compatibility with old imported records; no longer shown in Egypt forms.
+      nis: z.string(),
+      // The owner's Egyptian national ID (14 digits), or empty.
       nin: z.string().refine((v) => {
         const digits = idDigits(v);
-        return digits === "" || /^\d{18}$/.test(digits);
+        return digits === "" || /^\d{14}$/.test(digits);
       }, "validation:ninFormat"),
       ai: text,
       rib: text,
@@ -192,8 +191,7 @@ export function ShopSettings() {
   const company = useCompany();
   const nin = useSetting("company.nin");
   const social = useSetting("company.social");
-  const datapack = useDatapack();
-  if ([company, nin, social, datapack].some((q) => q.isPending)) return <Splash inline />;
+  if ([company, nin, social].some((q) => q.isPending)) return <Splash inline />;
   const extras = extrasOf(nin.data, social.data);
   const initial = toForm(company.data, lang, extras);
   return (
@@ -203,7 +201,6 @@ export function ShopSettings() {
       initial={initial}
       extras={extras}
       hasLogo={company.data?.hasLogo ?? false}
-      nifLengths={datapack.data?.nifLengths ?? []}
     />
   );
 }
@@ -212,13 +209,11 @@ function ShopFormView({
   initial,
   extras,
   hasLogo,
-  nifLengths,
 }: {
   initial: ShopForm;
   /** What the backend holds: a setting is saved only when it changed (each save is audited). */
   extras: ShopExtras;
   hasLogo: boolean;
-  nifLengths: readonly number[];
 }) {
   const { t } = useTranslation();
   const lang = useLang();
@@ -227,7 +222,7 @@ function ShopFormView({
   const setSetting = useSetSetting();
   // The shop's identity is the main PC's; on a till it is read-only.
   const till = useTillLink();
-  const schema = useMemo(() => shopSchema(nifLengths), [nifLengths]);
+  const schema = shopSchema();
   const {
     register,
     handleSubmit,

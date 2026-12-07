@@ -444,7 +444,6 @@ fn clean(conn: &Connection, pack: &Pack, input: CustomerInput) -> Result<Custome
         for (field, value) in [
             ("nif", &cleaned.nif),
             ("rc", &cleaned.rc),
-            ("ai", &cleaned.ai),
             ("address", &cleaned.address),
         ] {
             if value.is_none() {
@@ -849,9 +848,8 @@ mod tests {
             create_with(&shop, reseller.clone()).unwrap_err(),
             AppError::validation("nif", "required")
         );
-        reseller.nif = Some("000116001234567".into());
+        reseller.nif = Some("123456789".into());
         reseller.rc = Some("16/00-1234567B21".into());
-        reseller.ai = Some("16012345678".into());
         reseller.address = Some("Cité 1200 logements, Bab Ezzouar".into());
         reseller.ids_verified_at = Some("2026-09-20".into());
         assert_eq!(

@@ -605,14 +605,14 @@ mod tests {
     fn save_normalises_and_audits() {
         let db = Db::open_memory().unwrap();
         let mut input = CompanyInput::named(Lang::Fr, "  Supérette El Amel ");
-        input.nif = Some("0001 1600 1234 567".into());
+        input.nif = Some("123 456 789".into());
         input.wilaya = Some("16".into());
         input.email = Some(" contact@elamel.dz ".into());
         input.capital = Some(Money(100_000_000));
         input.phone = Some("   ".into());
         let company = save_input(&db, input).unwrap();
         assert_eq!(company.name_fr, "Supérette El Amel");
-        assert_eq!(company.nif.as_deref(), Some("000116001234567"));
+        assert_eq!(company.nif.as_deref(), Some("123456789"));
         assert_eq!(company.email.as_deref(), Some("contact@elamel.dz"));
         assert_eq!(company.phone, None);
         assert_eq!(
