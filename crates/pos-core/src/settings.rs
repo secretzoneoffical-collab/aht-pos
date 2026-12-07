@@ -428,7 +428,7 @@ pub const REGISTRY: &[SettingDef] = &[
         default: || json!(""),
         validate: |v| {
             v.as_str().is_some_and(|n| {
-                n.is_empty() || (n.len() == 18 && n.bytes().all(|b| b.is_ascii_digit()))
+                n.is_empty() || (n.len() == 14 && n.bytes().all(|b| b.is_ascii_digit()))
             })
         },
     },
@@ -1278,7 +1278,7 @@ mod tests {
         );
         assert!(set("stock.expired_lots", json!("maybe")).is_err());
         assert!(set("products.internal_ean_prefix", json!("613")).is_err());
-        set("company.nin", json!("109876543210987654")).unwrap();
+        set("company.nin", json!("29801011234567")).unwrap();
         assert!(set("company.nin", json!("12345")).is_err());
         set(
             "company.social",
