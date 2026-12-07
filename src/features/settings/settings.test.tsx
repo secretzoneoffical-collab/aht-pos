@@ -67,7 +67,7 @@ describe("Settings › Shop", () => {
     expect(screen.queryByRole("button", { name: "Enregistrer la boutique" })).not.toBeInTheDocument();
   });
 
-  it("validates the NIF, then saves the capital in centimes", async () => {
+  it("validates the Egyptian tax registration number, then saves the capital in piastres", async () => {
     const saved: unknown[] = [];
     mockCommands({
       ...settingsHandlers,

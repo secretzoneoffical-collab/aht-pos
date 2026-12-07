@@ -439,7 +439,7 @@ fn clean(conn: &Connection, pack: &Pack, input: CustomerInput) -> Result<Custome
             "vat_exempt_ref_required",
         ));
     }
-    // CRM-006: a reseller is identified (CIDTA 183 ter).
+    // Egypt: reseller records require the tax registration number, commercial register and address.
     if cleaned.customer_type == CustomerType::Reseller {
         for (field, value) in [
             ("nif", &cleaned.nif),

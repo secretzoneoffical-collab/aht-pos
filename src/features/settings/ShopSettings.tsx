@@ -32,7 +32,7 @@ export const SOCIAL_NETWORKS = ["facebook", "instagram", "tiktok", "website"] as
 type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** NIF/NIS as the backend checks them: ASCII digits (Arabic-Indic ones converted), spaces dropped. */
+/** Egyptian tax registration and national ID digits: Arabic-Indic digits are converted and spaces are removed. */
 function idDigits(value: string): string {
   return toAsciiDigits(value).replace(/\s/g, "");
 }
@@ -144,7 +144,7 @@ export function toForm(
   };
 }
 
-/** Form values → the command input; NIF, NIS and phone are sent with Western digits. */
+/** Form values → command input; the Egyptian tax number and phone are sent with Western digits. */
 export function toInput(v: ShopForm): CompanyInput {
   const opt = (value: string) => (value.trim() === "" ? null : value.trim());
   return {

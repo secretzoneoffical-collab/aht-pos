@@ -397,7 +397,7 @@ fn clean(input: CompanyInput, pack: &Pack) -> Result<CompanyInput, AppError> {
     {
         return Err(AppError::validation("nif", "nif_invalid"));
     }
-    // The NIS follows the NIF's digit rule (CFG-004): same lengths from the data pack.
+    // Legacy NIS values are retained for imported records; the Egypt forms no longer expose this field.
     let nis = opt(input.nis, "nis")?
         .map(|n| n.chars().filter(|c| !c.is_whitespace()).collect::<String>());
     if nis
