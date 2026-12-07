@@ -228,6 +228,9 @@ impl Pack {
     /// rate within 0.01-100 % and a positive nisab. The 2026 values themselves are pinned by the
     /// tests below, not here.
     pub fn validate(&self) -> Result<(), AppError> {
+        if self.country_code.len() != 2 || !self.country_code.bytes().all(|b| b.is_ascii_uppercase()) {
+            return Err(invalid("country code"));
+        }
         if !(1..=99).contains(&self.wilayas.len()) {
             return Err(invalid("wilaya count"));
         }
@@ -359,6 +362,7 @@ mod tests {
     fn bundled_pack_is_valid() {
         let pack = bundled().unwrap();
         assert_eq!(pack.id, "dz-2026.1");
+        assert_eq!(pack.country_code, "DZ");
         assert!(pack.is_algerian());
         let mut other_country = pack.clone();
         other_country.id = "eg-2026.1".into();
