@@ -1,22 +1,16 @@
 import {
-  BookOpen,
-  ExternalLink,
   FileText,
   FolderOpen,
-  Link2,
-  type LucideIcon,
   Stethoscope,
-  Store,
 } from "lucide-react";
-import { Fragment, type ReactNode } from "react";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
 import { Splash } from "@/components/splash";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ltrIn } from "@/features/updates/ready";
 import { markUrl } from "@/lib/brand";
-import { useAppInfo, useOpenFolder, useOpenLink } from "@/lib/ipc/app";
+import { useAppInfo, useOpenFolder } from "@/lib/ipc/app";
 import { useLastCrash, useSupportContact } from "@/lib/ipc/diagnostics";
 import type { Session } from "@/lib/ipc/types";
 import { useErrorText } from "@/lib/use-error-text";
@@ -51,6 +45,7 @@ export function AboutSettings({ session }: { session: Session }) {
           <h2 className="text-2xl font-bold">{info.data.name}</h2>
         </div>
         <p className="text-ink-2">{t("settings:about.tagline")}</p>
+        <p className="text-xs text-ink-2">{t("settings:about.attribution")}</p>
         <p className="font-medium">{t("settings:about.free")}</p>
         <dl className="grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
           {rows.map(([key, value]) => (
@@ -92,67 +87,7 @@ export function AboutSettings({ session }: { session: Session }) {
           </p>
         ) : null}
       </Card>
-      <GrowCard session={session} />
       <SupportCard session={session} editable={false} />
     </div>
-  );
-}
-
-/** The free edition's only word about DZBuild: three quiet rows, each opened on request (a
- * website, the shop's link, the blog). Never a popup, never in the way. The browser opens through
- * `app_open_link`: the webview names a fixed link, never a URL. */
-function GrowCard({ session }: { session: Session }) {
-  const { t } = useTranslation();
-  const errorText = useErrorText();
-  const openLink = useOpenLink();
-  // Settings › DZBuild is for `settings.dzbuild` holders only (the route sends others to About).
-  const canLink = session.permissions.includes("settings.dzbuild");
-  const external = (kind: "dzbuild_register" | "dzbuild_blog", label: string) => (
-    <Button variant="outline" disabled={openLink.isPending} onClick={() => openLink.mutate(kind)}>
-      <ExternalLink aria-hidden className="rtl:-scale-x-100" />
-      {label}
-    </Button>
-  );
-  return (
-    <Card aria-labelledby="grow-title">
-      <h2 id="grow-title" className="text-xl font-bold">
-        {t("settings:about.grow.title")}
-      </h2>
-      <ul className="flex flex-col divide-y divide-line">
-        <GrowRow icon={Store} text={t("settings:about.grow.website.text")}>
-          {external("dzbuild_register", t("settings:about.grow.website.action"))}
-        </GrowRow>
-        {canLink ? (
-          <GrowRow icon={Link2} text={t("settings:about.grow.link.text")}>
-            <Button asChild variant="outline">
-              <Link to="/settings/dzbuild">{t("settings:about.grow.link.action")}</Link>
-            </Button>
-          </GrowRow>
-        ) : null}
-        <GrowRow icon={BookOpen} text={t("settings:about.grow.blog.text")}>
-          {external("dzbuild_blog", t("settings:about.grow.blog.action"))}
-        </GrowRow>
-      </ul>
-      {openLink.error ? (
-        <p role="alert" className="text-danger">
-          {errorText(openLink.error)}
-        </p>
-      ) : null}
-    </Card>
-  );
-}
-
-function GrowRow({ icon: Icon, text, children }: { icon: LucideIcon; text: string; children: ReactNode }) {
-  return (
-    <li className="flex flex-wrap items-center gap-3 py-3 first:pt-0 last:pb-0">
-      <span
-        aria-hidden
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-brand text-brand-ink"
-      >
-        <Icon className="size-5" />
-      </span>
-      <p className="min-w-0 grow basis-60">{text}</p>
-      {children}
-    </li>
   );
 }

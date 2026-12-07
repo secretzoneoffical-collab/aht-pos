@@ -25,7 +25,7 @@
     "nameFr": "Name in French",
     "nameEn": "Name in English",
     "legalForm": "Legal form",
-    "capital": "Share capital (DA)",
+    "capital": "Share capital (EGP)",
     "contact": "Address and contact",
     "address": "Address",
     "email": "Email",
@@ -174,7 +174,12 @@
     "done": "Backup created.",
     "empty": "No backup yet. Make the first one now.",
     "openFolder": "Open the backups folder",
-    "columns": { "date": "Date", "kind": "Type", "size": "Size", "actions": "Actions" },
+    "columns": {
+      "date": "Date",
+      "kind": "Type",
+      "size": "Size",
+      "actions": "Actions"
+    },
     "kinds": {
       "auto": "Automatic",
       "manual": "Manual",
@@ -388,7 +393,9 @@
       "details": "Details"
     },
     "actions": {
-      "setup": { "completed": "First setup completed" },
+      "setup": {
+        "completed": "First setup completed"
+      },
       "auth": {
         "login": "Logged in",
         "login_failed": "Wrong PIN",
@@ -396,8 +403,13 @@
         "override": "Manager approval",
         "override_failed": "Manager approval refused"
       },
-      "company": { "updated": "Shop information changed", "logo_changed": "Shop logo changed" },
-      "settings": { "updated": "Setting changed" },
+      "company": {
+        "updated": "Shop information changed",
+        "logo_changed": "Shop logo changed"
+      },
+      "settings": {
+        "updated": "Setting changed"
+      },
       "user": {
         "created": "User created",
         "updated": "User changed",
@@ -421,12 +433,27 @@
         "mirrored": "Second copy made",
         "mirror_failed": "Second copy failed"
       },
-      "local": { "updated": "This PC's setting changed" },
-      "app": { "updated": "New version started" },
-      "clock": { "moved_back": "PC clock set back" },
-      "diagnostics": { "exported": "Diagnostic exported" },
-      "update": { "downloaded": "Update downloaded", "install_started": "Update installation started" },
-      "demo": { "entered": "Demo shop opened", "left": "Demo left", "erased": "Demo erased" },
+      "local": {
+        "updated": "This PC's setting changed"
+      },
+      "app": {
+        "updated": "New version started"
+      },
+      "clock": {
+        "moved_back": "PC clock set back"
+      },
+      "diagnostics": {
+        "exported": "Diagnostic exported"
+      },
+      "update": {
+        "downloaded": "Update downloaded",
+        "install_started": "Update installation started"
+      },
+      "demo": {
+        "entered": "Demo shop opened",
+        "left": "Demo left",
+        "erased": "Demo erased"
+      },
       "license": {
         "activated": "Licence activated",
         "expired": "Trial ended",
@@ -438,8 +465,14 @@
         "unclean_shutdown": "Restart after an unexpected stop (power cut)",
         "integrity_checked": "Shop data checked for damage"
       },
-      "unit": { "created": "Unit created", "updated": "Unit changed" },
-      "tax_rate": { "synced": "VAT rates updated from the regulatory data", "updated": "VAT rate changed" },
+      "unit": {
+        "created": "Unit created",
+        "updated": "Unit changed"
+      },
+      "tax_rate": {
+        "synced": "VAT rates updated from the regulatory data",
+        "updated": "VAT rate changed"
+      },
       "price_level": {
         "created": "Price level created",
         "updated": "Price level changed",
@@ -465,7 +498,9 @@
         "regulation_set": "Product regulated price changed",
         "modifiers_set": "Product modifiers changed"
       },
-      "stock_location": { "created": "Stock location created" },
+      "stock_location": {
+        "created": "Stock location created"
+      },
       "stock": {
         "adjusted": "Stock adjusted",
         "levels_rebuilt": "Stock recalculated from the movements",
@@ -483,12 +518,25 @@
         "draft_saved": "Document draft saved",
         "converted": "Document converted"
       },
-      "quote": { "validated": "Quote validated" },
-      "proforma": { "validated": "Proforma invoice validated" },
-      "delivery_note": { "validated": "Delivery note validated" },
-      "invoice": { "validated": "Invoice validated", "from_ticket": "Invoice made from a receipt" },
-      "credit_note": { "created": "Credit note issued" },
-      "fiscal": { "archive_exported": "Fiscal archive exported" },
+      "quote": {
+        "validated": "Quote validated"
+      },
+      "proforma": {
+        "validated": "Proforma invoice validated"
+      },
+      "delivery_note": {
+        "validated": "Delivery note validated"
+      },
+      "invoice": {
+        "validated": "Invoice validated",
+        "from_ticket": "Invoice made from a receipt"
+      },
+      "credit_note": {
+        "created": "Credit note issued"
+      },
+      "fiscal": {
+        "archive_exported": "Fiscal archive exported"
+      },
       "cloud": {
         "linked": "DZBuild store linked",
         "unlinked": "DZBuild store unlinked",
@@ -544,10 +592,18 @@
         "cancelled": "Sale abandoned",
         "qty_reduced": "Line quantity reduced"
       },
-      "return": { "created": "Goods returned" },
-      "hardware": { "updated": "Hardware settings changed" },
-      "drawer": { "opened": "Cash drawer opened without a sale" },
-      "ledger": { "balances_rebuilt": "Account balances recalculated" },
+      "return": {
+        "created": "Goods returned"
+      },
+      "hardware": {
+        "updated": "Hardware settings changed"
+      },
+      "drawer": {
+        "opened": "Cash drawer opened without a sale"
+      },
+      "ledger": {
+        "balances_rebuilt": "Account balances recalculated"
+      },
       "customer": {
         "created": "Customer created",
         "updated": "Customer updated",
@@ -594,7 +650,10 @@
       "supplier_return": {
         "validated": "Goods returned to supplier"
       },
-      "expense": { "recorded": "Expense recorded", "reversed": "Expense reversed" },
+      "expense": {
+        "recorded": "Expense recorded",
+        "reversed": "Expense reversed"
+      },
       "expense_category": {
         "created": "Expense category created",
         "updated": "Expense category updated",
@@ -604,13 +663,17 @@
         "applied": "Import applied",
         "undone": "Import undone"
       },
-      "data": { "exported": "Data exported" },
+      "data": {
+        "exported": "Data exported"
+      },
       "labels": {
         "printed": "Labels printed",
         "dismissed": "Labels marked up to date",
         "barcodes_assigned": "In-store barcodes assigned"
       },
-      "scale": { "item_set": "Scale settings of a product" },
+      "scale": {
+        "item_set": "Scale settings of a product"
+      },
       "recovery": {
         "set_aside": "Damaged data files set aside",
         "fresh_start": "New shop created although backups existed"
@@ -784,17 +847,9 @@
     "openLogs": "Open the technical logs",
     "tagline": "DZBuild POS works without internet and keeps your data on this PC.",
     "free": "DZBuild POS is free: no licence, no key, no subscription. Updates are free too.",
-    "grow": {
-      "title": "Grow with DZBuild",
-      "website": { "text": "Create your website and sell to all of Algeria.", "action": "Create my website" },
-      "link": {
-        "text": "Link this shop to your DZBuild account to publish your catalogue and receive online orders.",
-        "action": "Open the DZBuild link"
-      },
-      "blog": { "text": "Tips and guides for shop owners.", "action": "Read the blog" }
-    },
     "lastCrash": "Last crash: {{at}}",
-    "openDiagnostics": "Open the diagnostic"
+    "openDiagnostics": "Open the diagnostic",
+    "attribution": "AHT POS is an independent derivative of DZBuild POS and is not affiliated with or endorsed by DZBuild."
   },
   "data": {
     "exportAllTitle": "Your data belongs to you",

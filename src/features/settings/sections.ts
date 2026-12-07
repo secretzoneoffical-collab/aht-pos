@@ -4,7 +4,6 @@ import {
   Download,
   FileText,
   FolderInput,
-  Globe,
   Info,
   Keyboard,
   Lock,
@@ -93,7 +92,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
     icon: DatabaseBackup,
     permission: "settings.data",
   },
-  { path: "dzbuild", labelKey: "settings:sections.dzbuild", icon: Globe, permission: "settings.dzbuild" },
   { path: "updates", labelKey: "settings:sections.updates", icon: Download, permission: "settings.data" },
   {
     path: "diagnostics",

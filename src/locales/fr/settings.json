@@ -25,7 +25,7 @@
     "nameFr": "Nom en français",
     "nameEn": "Nom en anglais",
     "legalForm": "Forme juridique",
-    "capital": "Capital social (DA)",
+    "capital": "Capital social (EGP)",
     "contact": "Adresse et contact",
     "address": "Adresse",
     "email": "E-mail",
@@ -174,7 +174,12 @@
     "done": "Sauvegarde créée.",
     "empty": "Aucune sauvegarde pour le moment. Faites la première maintenant.",
     "openFolder": "Ouvrir le dossier des sauvegardes",
-    "columns": { "date": "Date", "kind": "Type", "size": "Taille", "actions": "Actions" },
+    "columns": {
+      "date": "Date",
+      "kind": "Type",
+      "size": "Taille",
+      "actions": "Actions"
+    },
     "kinds": {
       "auto": "Automatique",
       "manual": "Manuelle",
@@ -388,7 +393,9 @@
       "details": "Détails"
     },
     "actions": {
-      "setup": { "completed": "Installation terminée" },
+      "setup": {
+        "completed": "Installation terminée"
+      },
       "auth": {
         "login": "Connexion",
         "login_failed": "Code PIN erroné",
@@ -400,7 +407,9 @@
         "updated": "Informations de la boutique modifiées",
         "logo_changed": "Logo de la boutique modifié"
       },
-      "settings": { "updated": "Réglage modifié" },
+      "settings": {
+        "updated": "Réglage modifié"
+      },
       "user": {
         "created": "Utilisateur créé",
         "updated": "Utilisateur modifié",
@@ -424,10 +433,18 @@
         "mirrored": "Copie de secours faite",
         "mirror_failed": "Copie de secours échouée"
       },
-      "local": { "updated": "Réglage de ce poste modifié" },
-      "app": { "updated": "Nouvelle version démarrée" },
-      "clock": { "moved_back": "Horloge du PC reculée" },
-      "diagnostics": { "exported": "Diagnostic exporté" },
+      "local": {
+        "updated": "Réglage de ce poste modifié"
+      },
+      "app": {
+        "updated": "Nouvelle version démarrée"
+      },
+      "clock": {
+        "moved_back": "Horloge du PC reculée"
+      },
+      "diagnostics": {
+        "exported": "Diagnostic exporté"
+      },
       "update": {
         "downloaded": "Mise à jour téléchargée",
         "install_started": "Installation d'une mise à jour"
@@ -448,7 +465,10 @@
         "unclean_shutdown": "Redémarrage après un arrêt brutal (coupure de courant)",
         "integrity_checked": "Données de la boutique vérifiées (recherche de dommages)"
       },
-      "unit": { "created": "Unité créée", "updated": "Unité modifiée" },
+      "unit": {
+        "created": "Unité créée",
+        "updated": "Unité modifiée"
+      },
       "tax_rate": {
         "synced": "Taux de TVA mis à jour depuis les données réglementaires",
         "updated": "Taux de TVA modifié"
@@ -478,7 +498,9 @@
         "regulation_set": "Prix réglementé du produit modifié",
         "modifiers_set": "Options du produit modifiées"
       },
-      "stock_location": { "created": "Emplacement de stock créé" },
+      "stock_location": {
+        "created": "Emplacement de stock créé"
+      },
       "stock": {
         "adjusted": "Stock ajusté",
         "levels_rebuilt": "Stock recalculé depuis les mouvements",
@@ -496,12 +518,25 @@
         "draft_saved": "Brouillon de document enregistré",
         "converted": "Document transformé"
       },
-      "quote": { "validated": "Devis validé" },
-      "proforma": { "validated": "Facture proforma validée" },
-      "delivery_note": { "validated": "Bon de livraison validé" },
-      "invoice": { "validated": "Facture validée", "from_ticket": "Facture établie sur ticket" },
-      "credit_note": { "created": "Avoir établi" },
-      "fiscal": { "archive_exported": "Archive fiscale exportée" },
+      "quote": {
+        "validated": "Devis validé"
+      },
+      "proforma": {
+        "validated": "Facture proforma validée"
+      },
+      "delivery_note": {
+        "validated": "Bon de livraison validé"
+      },
+      "invoice": {
+        "validated": "Facture validée",
+        "from_ticket": "Facture établie sur ticket"
+      },
+      "credit_note": {
+        "created": "Avoir établi"
+      },
+      "fiscal": {
+        "archive_exported": "Archive fiscale exportée"
+      },
       "cloud": {
         "linked": "Boutique DZBuild liée",
         "unlinked": "Boutique DZBuild déliée",
@@ -557,10 +592,18 @@
         "cancelled": "Vente abandonnée",
         "qty_reduced": "Quantité d'une ligne réduite"
       },
-      "return": { "created": "Retour de marchandise" },
-      "hardware": { "updated": "Réglages du matériel modifiés" },
-      "drawer": { "opened": "Tiroir-caisse ouvert sans vente" },
-      "ledger": { "balances_rebuilt": "Soldes des comptes recalculés" },
+      "return": {
+        "created": "Retour de marchandise"
+      },
+      "hardware": {
+        "updated": "Réglages du matériel modifiés"
+      },
+      "drawer": {
+        "opened": "Tiroir-caisse ouvert sans vente"
+      },
+      "ledger": {
+        "balances_rebuilt": "Soldes des comptes recalculés"
+      },
       "customer": {
         "created": "Client créé",
         "updated": "Client modifié",
@@ -607,7 +650,10 @@
       "supplier_return": {
         "validated": "Retour au fournisseur"
       },
-      "expense": { "recorded": "Dépense enregistrée", "reversed": "Dépense annulée" },
+      "expense": {
+        "recorded": "Dépense enregistrée",
+        "reversed": "Dépense annulée"
+      },
       "expense_category": {
         "created": "Catégorie de dépense créée",
         "updated": "Catégorie de dépense modifiée",
@@ -617,13 +663,17 @@
         "applied": "Import appliqué",
         "undone": "Import annulé"
       },
-      "data": { "exported": "Données exportées" },
+      "data": {
+        "exported": "Données exportées"
+      },
       "labels": {
         "printed": "Étiquettes imprimées",
         "dismissed": "Étiquettes marquées à jour",
         "barcodes_assigned": "Codes-barres internes attribués"
       },
-      "scale": { "item_set": "Réglage balance d'un article" },
+      "scale": {
+        "item_set": "Réglage balance d'un article"
+      },
       "recovery": {
         "set_aside": "Fichiers de données endommagés mis de côté",
         "fresh_start": "Nouvelle boutique créée malgré des sauvegardes existantes"
@@ -797,17 +847,9 @@
     "openLogs": "Ouvrir les journaux techniques",
     "tagline": "DZBuild POS fonctionne sans internet et garde vos données sur ce PC.",
     "free": "DZBuild POS est gratuit : pas de licence, pas de clé, pas d'abonnement. Les mises à jour sont gratuites aussi.",
-    "grow": {
-      "title": "Développez votre commerce avec DZBuild",
-      "website": { "text": "Créez votre site et vendez dans toute l'Algérie.", "action": "Créer mon site" },
-      "link": {
-        "text": "Liez ce magasin à votre compte DZBuild pour publier votre catalogue et recevoir les commandes en ligne.",
-        "action": "Ouvrir la liaison DZBuild"
-      },
-      "blog": { "text": "Conseils et guides pour les commerçants.", "action": "Lire le blog" }
-    },
     "lastCrash": "Dernier plantage : {{at}}",
-    "openDiagnostics": "Ouvrir le diagnostic"
+    "openDiagnostics": "Ouvrir le diagnostic",
+    "attribution": "AHT POS est une version dérivée indépendante de DZBuild POS, sans affiliation ni approbation de DZBuild."
   },
   "data": {
     "exportAllTitle": "Vos données vous appartiennent",

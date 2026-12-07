@@ -12,15 +12,15 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { toAsciiDigits } from "@/lib/digits";
-import { formatAmountInput, parseDZD } from "@/lib/format";
+import { formatAmountInput, parseEGP } from "@/lib/format";
 import { type Lang, LANGS } from "@/lib/i18n";
 import { useDatapack } from "@/lib/ipc/app";
 import { useCompany, useSetCompanyLogo, useUpdateCompany } from "@/lib/ipc/company";
 import { HostOnlyNote } from "@/features/network/HostOnlyNote";
 import { useTillLink } from "@/lib/ipc/lan";
 import { useSetSetting, useSetting } from "@/lib/ipc/settings";
-import type { Company, CompanyInput, Wilaya } from "@/lib/ipc/types";
-import { localizedName } from "@/lib/names";
+import type { Company, CompanyInput } from "@/lib/ipc/types";
+import { EGYPT_GOVERNORATES } from "@/lib/egypt-governorates";
 import { useErrorText } from "@/lib/use-error-text";
 import { useLang } from "@/lib/use-language";
 import { cn } from "@/lib/utils";
@@ -51,7 +51,7 @@ export function shopSchema(nifLengths: readonly number[]) {
       nameFr: name,
       nameEn: name,
       legalForm: text,
-      capital: z.string().refine((v) => v.trim() === "" || parseDZD(v) !== null, "validation:amountFormat"),
+      capital: z.string().refine((v) => v.trim() === "" || parseEGP(v) !== null, "validation:amountFormat"),
       address: text,
       wilaya: z.string(),
       phone: text,
@@ -153,7 +153,7 @@ export function toInput(v: ShopForm): CompanyInput {
     nameFr: v.nameFr.trim(),
     nameEn: v.nameEn.trim(),
     legalForm: opt(v.legalForm),
-    capital: v.capital.trim() === "" ? null : parseDZD(v.capital),
+    capital: v.capital.trim() === "" ? null : parseEGP(v.capital),
     address: opt(v.address),
     wilaya: opt(v.wilaya),
     phone: opt(toAsciiDigits(v.phone)),
@@ -203,7 +203,6 @@ export function ShopSettings() {
       initial={initial}
       extras={extras}
       hasLogo={company.data?.hasLogo ?? false}
-      wilayas={datapack.data?.wilayas ?? []}
       nifLengths={datapack.data?.nifLengths ?? []}
     />
   );
@@ -213,14 +212,12 @@ function ShopFormView({
   initial,
   extras,
   hasLogo,
-  wilayas,
   nifLengths,
 }: {
   initial: ShopForm;
   /** What the backend holds: a setting is saved only when it changed (each save is audited). */
   extras: ShopExtras;
   hasLogo: boolean;
-  wilayas: Wilaya[];
   nifLengths: readonly number[];
 }) {
   const { t } = useTranslation();
@@ -285,9 +282,9 @@ function ShopFormView({
             <Field id="shop-wilaya" label={t("setup:shop.wilaya")}>
               <NativeSelect id="shop-wilaya" {...register("wilaya")}>
                 <option value="">{t("setup:shop.wilayaNone")}</option>
-                {wilayas.map((w) => (
+                {EGYPT_GOVERNORATES.map((w) => (
                   <option key={w.code} value={w.code}>
-                    {`${w.code} ${localizedName(w, lang)}`}
+                    {`${w.code} ${lang === "ar" ? w.nameAr : lang === "fr" ? w.nameFr : w.nameEn}`} 
                   </option>
                 ))}
               </NativeSelect>
