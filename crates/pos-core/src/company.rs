@@ -410,10 +410,7 @@ fn clean(input: CompanyInput, pack: &Pack) -> Result<CompanyInput, AppError> {
     if email.as_deref().is_some_and(|e| !is_plausible_email(e)) {
         return Err(AppError::validation("email", "email_invalid"));
     }
-    let wilaya = opt(input.wilaya, "wilaya")?;
-    if wilaya.as_deref().is_some_and(|w| pack.wilaya(w).is_none()) {
-        return Err(AppError::validation("wilaya", "wilaya_invalid"));
-    }
+    let wilaya = crate::party::clean_wilaya(input.wilaya.as_deref(), "wilaya", pack)?;
     if input.capital.is_some_and(Money::is_negative) {
         return Err(AppError::validation("capital", "amount_invalid"));
     }

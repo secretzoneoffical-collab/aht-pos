@@ -123,17 +123,18 @@ pub fn clean_email(value: Option<&str>, field: &str) -> Result<Option<String>, A
     }
 }
 
-/// A wilaya code of the data pack (`"16"`).
+/// An Egyptian governorate code (`"01"` through `"27"`).
 pub fn clean_wilaya(
     value: Option<&str>,
     field: &str,
-    pack: &Pack,
+    _pack: &Pack,
 ) -> Result<Option<String>, AppError> {
     let Some(code) = trimmed(value) else {
         return Ok(None);
     };
     let code = western_digits(&code);
-    if pack.wilaya(&code).is_some() {
+    let valid = code.parse::<u8>().is_ok_and(|n| (1..=27).contains(&n) && code == format!("{n:02}"));
+    if valid {
         Ok(Some(code))
     } else {
         Err(AppError::validation(field, "wilaya_invalid"))
@@ -207,6 +208,7 @@ mod tests {
                 .as_deref(),
             Some("16")
         );
+        assert!(clean_wilaya(Some("28"), "wilaya", &pack).is_err());
         assert!(clean_wilaya(Some("99"), "wilaya", &pack).is_err());
         assert_eq!(
             clean_day(Some("2026-09-28"), "idsVerifiedAt")
