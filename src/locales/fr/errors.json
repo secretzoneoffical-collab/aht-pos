@@ -41,7 +41,7 @@
   "nif_invalid": "Le NIF doit contenir 15 chiffres (18 pour un établissement secondaire).",
   "nis_invalid": "Le NIS doit contenir 15 ou 18 chiffres.",
   "email_invalid": "Cette adresse e-mail n'est pas valide. Vérifiez-la.",
-  "wilaya_invalid": "Choisissez une wilaya dans la liste.",
+  "wilaya_invalid": "Choisissez un gouvernorat dans la liste.",
   "amount_invalid": "Saisissez un montant positif, par exemple 1 000 000,00.",
   "discount_limit_invalid": "La remise doit être comprise entre 0 et 100 %.",
   "username_invalid": "L'identifiant doit contenir 2 à 32 caractères, sans espace.",

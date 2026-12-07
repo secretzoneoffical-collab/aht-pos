@@ -41,7 +41,7 @@
   "nif_invalid": "The NIF must have 15 digits (18 for a secondary establishment).",
   "nis_invalid": "The NIS must have 15 or 18 digits.",
   "email_invalid": "This email address is not valid. Check it.",
-  "wilaya_invalid": "Choose a wilaya from the list.",
+  "wilaya_invalid": "Choose a governorate from the list.",
   "amount_invalid": "Enter a positive amount, for example 1 000 000,00.",
   "discount_limit_invalid": "The discount must be between 0 and 100 %.",
   "username_invalid": "The login name needs 2 to 32 characters without spaces.",
