@@ -321,6 +321,12 @@ impl Pack {
     pub fn wilaya(&self, code: &str) -> Option<&Wilaya> {
         self.wilayas.iter().find(|w| w.code == code)
     }
+
+    /// Whether this pack carries the original Algerian regulatory profile. Pack IDs are
+    /// country-prefixed (`dz-...`, `eg-...`); legacy signed packs therefore remain compatible.
+    pub fn is_algerian(&self) -> bool {
+        self.id.starts_with("dz-")
+    }
 }
 
 pub fn parse(json: &str) -> Result<Pack, AppError> {
