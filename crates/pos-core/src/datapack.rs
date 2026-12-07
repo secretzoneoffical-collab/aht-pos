@@ -348,6 +348,10 @@ mod tests {
     fn bundled_pack_is_valid() {
         let pack = bundled().unwrap();
         assert_eq!(pack.id, "dz-2026.1");
+        assert!(pack.is_algerian());
+        let mut other_country = pack.clone();
+        other_country.id = "eg-2026.1".into();
+        assert!(!other_country.is_algerian());
         assert_eq!(pack.wilayas.len(), 69);
         let rates: Vec<i32> = pack.vat.rates.iter().map(|r| r.rate_bp).collect();
         assert_eq!(rates, [1_900, 900, 0]);
