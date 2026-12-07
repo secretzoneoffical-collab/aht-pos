@@ -28,7 +28,7 @@ export function FiscalPage({ session }: { session: Session }) {
   const { t } = useTranslation("fiscal");
   const id = useId();
   const { data: datapack } = useDatapack();
-  const algerianPack = datapack?.id.startsWith("dz-") ?? false;
+  const algerianPack = datapack?.countryCode === "DZ";
   const visibleTabs = algerianPack ? TABS : TABS.filter((key) => key !== "g50");
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
