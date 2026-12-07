@@ -207,7 +207,7 @@ fn invalid(what: &str) -> AppError {
 
 impl Pack {
     /// Structural checks only, so that a new Loi de Finances needs a new JSON file and no code:
-    /// at least 69 wilayas with sequential codes and three names, at least one VAT rate with
+    /// 1-99 administrative regions with sequential codes and three names, at least one VAT rate with
     /// unique codes, every rate within 0-100 %, positive timbre amounts, ascending timbre
     /// brackets that end with an open one, at least one NIF length, a box for every G50 line
     /// (`G50_KEYS`) and an exempt block of "9" or "19", a positive cash deduction limit and at
@@ -217,7 +217,7 @@ impl Pack {
     /// rate within 0.01-100 % and a positive nisab. The 2026 values themselves are pinned by the
     /// tests below, not here.
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.wilayas.len() < 69 {
+        if !(1..=99).contains(&self.wilayas.len()) {
             return Err(invalid("wilaya count"));
         }
         if self.nif_lengths.is_empty() || self.nif_lengths.contains(&0) {
@@ -345,6 +345,18 @@ mod tests {
         assert_eq!(pack.wilayas.len(), 69);
         let rates: Vec<i32> = pack.vat.rates.iter().map(|r| r.rate_bp).collect();
         assert_eq!(rates, [1_900, 900, 0]);
+    }
+
+    #[test]
+    fn administrative_region_lists_can_match_the_country_size() {
+        let mut pack = bundled().unwrap();
+        pack.wilayas.truncate(27);
+        for (index, region) in pack.wilayas.iter_mut().enumerate() {
+            region.code = format!("{:02}", index + 1);
+        }
+        assert_eq!(pack.validate(), Ok(()));
+        pack.wilayas.clear();
+        assert_eq!(pack.validate().unwrap_err().code(), "datapack_invalid");
     }
 
     #[test]
