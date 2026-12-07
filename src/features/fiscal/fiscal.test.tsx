@@ -28,6 +28,16 @@ const g50 = {
 };
 
 describe("fiscal screen", () => {
+  it("does not expose the Algerian G50 tab for another country profile", async () => {
+    mockCommands({
+      datapack_get: () => ({ id: "eg-2026.1" }),
+      reports_catalog: () => [],
+    });
+    renderWithProviders(<FiscalPage session={ownerSession} />);
+    expect(await screen.findByRole("tab", { name: "Registres et états" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Déclaration G50" })).toBeNull();
+  });
+
   it("shows the G50 lines of a month and copies an amount the way the forms want it", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
