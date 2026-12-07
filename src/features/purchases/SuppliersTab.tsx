@@ -234,7 +234,7 @@ export function SupplierForm({
                 <option value="">{t("setup:shop.wilayaNone")}</option>
                 {wilayas.map((w) => (
                   <option key={w.code} value={w.code}>
-                    {`${w.code} ${localizedName(w, lang)}`}
+                    {`${w.code} ${lang === "ar" ? w.nameAr : lang === "fr" ? w.nameFr : w.nameEn}`}
                   </option>
                 ))}
               </NativeSelect>

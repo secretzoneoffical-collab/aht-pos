@@ -20,6 +20,7 @@ import { errorKey, toAppError } from "@/lib/ipc/client";
 import { useCreateCustomer, useUpdateCustomer } from "@/lib/ipc/customers";
 import type { Customer, CustomerInput, CustomerType } from "@/lib/ipc/types";
 import { parseAmount } from "@/lib/numeric";
+import { localizedName } from "@/lib/names";
 import { useErrorText } from "@/lib/use-error-text";
 import { EGYPT_GOVERNORATES } from "@/lib/egypt-governorates";
 import { useLang } from "@/lib/use-language";

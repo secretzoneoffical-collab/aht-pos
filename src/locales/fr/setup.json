@@ -46,8 +46,7 @@
   "skip": "Passer",
   "finish": "Terminer et ouvrir le logiciel",
   "free": {
-    "note": "DZBuild POS est gratuit pour toujours. Envie d'un site pour votre boutique aussi ?",
-    "link": "dzbuild.com/register"
+    "note": "AHT POS est un logiciel libre sous licence GPL-3.0-or-later."
   },
   "first": {
     "demo": "Découvrir avec une boutique de démonstration",

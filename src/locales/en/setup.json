@@ -46,8 +46,7 @@
   "skip": "Skip",
   "finish": "Finish and open the app",
   "free": {
-    "note": "DZBuild POS is free forever. Want a website for your shop too?",
-    "link": "dzbuild.com/register"
+    "note": "AHT POS is free and open source under the GPL-3.0-or-later licence."
   },
   "first": {
     "demo": "Try it with a demo shop",

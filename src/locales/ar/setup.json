@@ -46,8 +46,7 @@
   "skip": "تجاوز",
   "finish": "إنهاء وفتح البرنامج",
   "free": {
-    "note": "DZBuild POS مجاني دائماً. تحب موقعاً لمحلك أيضاً؟",
-    "link": "dzbuild.com/register"
+    "note": "AHT POS برنامج مجاني ومفتوح المصدر بموجب رخصة GPL-3.0-or-later."
   },
   "first": {
     "demo": "التجربة بمتجر تجريبي",
