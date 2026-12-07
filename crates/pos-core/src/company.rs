@@ -347,7 +347,7 @@ pub fn logo(conn: &Connection) -> Result<Option<Vec<u8>>, AppError> {
         .flatten())
 }
 
-/// NIF: digits only, with one of the data pack's lengths (`[15, 18]`; spaces removed before
+/// Egyptian tax registration number: exactly 9 digits; spaces removed before
 /// the check). The database has no NIF constraint, so a new pack can change the rule.
 pub fn is_valid_nif(nif: &str, lengths: &[u32]) -> bool {
     u32::try_from(nif.len()).is_ok_and(|len| lengths.contains(&len))
@@ -393,7 +393,7 @@ fn clean(input: CompanyInput, pack: &Pack) -> Result<CompanyInput, AppError> {
         .map(|n| n.chars().filter(|c| !c.is_whitespace()).collect::<String>());
     if nif
         .as_deref()
-        .is_some_and(|n| !is_valid_nif(n, &pack.nif_lengths))
+        .is_some_and(|n| !is_valid_nif(n, &[9]))
     {
         return Err(AppError::validation("nif", "nif_invalid"));
     }
@@ -696,21 +696,17 @@ mod tests {
     }
 
     #[test]
-    fn nif_is_15_or_18_digits_per_the_data_pack() {
-        let lengths = crate::datapack::bundled().unwrap().nif_lengths;
-        assert!(is_valid_nif("000116001234567", &lengths), "15 digits");
-        assert!(
-            is_valid_nif("000116001234567001", &lengths),
-            "18 digits: secondary establishment"
-        );
-        assert!(!is_valid_nif("00011600123456", &lengths), "14 digits");
-        assert!(!is_valid_nif("00011600123456A", &lengths), "a letter");
+    fn egyptian_tax_registration_number_is_nine_digits() {
+        assert!(is_valid_nif("123456789", &[9]), "9 digits");
+        assert!(!is_valid_nif("12345678", &[9]), "8 digits");
+        assert!(!is_valid_nif("1234567890", &[9]), "10 digits");
+        assert!(!is_valid_nif("12345678A", &[9]), "a letter");
         let db = Db::open_memory().unwrap();
         let mut input = CompanyInput::named(Lang::Fr, "Supérette El Amel");
-        input.nif = Some("0001 1600 1234 5670 01".into());
+        input.nif = Some("123 456 789".into());
         assert_eq!(
             save_input(&db, input).unwrap().nif.as_deref(),
-            Some("000116001234567001")
+            Some("123456789")
         );
     }
 
@@ -877,7 +873,7 @@ mod tests {
         let shop = crate::testkit::shop();
         let with_mode = |mode: PriceMode| {
             let mut input = CompanyInput::named(Lang::Fr, "Supérette El Amel");
-            input.nif = Some("000116001234567".into());
+            input.nif = Some("123456789".into());
             input.price_mode = mode;
             let pack = shop.pack.clone();
             shop.db

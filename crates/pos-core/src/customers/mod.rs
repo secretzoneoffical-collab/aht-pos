@@ -413,7 +413,7 @@ fn clean(conn: &Connection, pack: &Pack, input: CustomerInput) -> Result<Custome
         email: party::clean_email(input.email.as_deref(), "email")?,
         address: clean_opt(input.address.as_deref(), "address", TEXT_MAX)?,
         wilaya: party::clean_wilaya(input.wilaya.as_deref(), "wilaya", pack)?,
-        nif: party::clean_tax_id(input.nif.as_deref(), "nif", pack, "nif_invalid")?,
+        nif: party::clean_egypt_tax_id(input.nif.as_deref(), "nif")?,
         nis: party::clean_tax_id(input.nis.as_deref(), "nis", pack, "nis_invalid")?,
         rc: clean_opt(input.rc.as_deref(), "rc", 40)?,
         ai: clean_opt(input.ai.as_deref(), "ai", 40)?,

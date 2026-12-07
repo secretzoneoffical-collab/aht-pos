@@ -89,7 +89,18 @@ pub fn clean_tax_id(
     }
 }
 
-/// NIN (numéro d'identification national): 18 digits.
+/// Egyptian unified tax registration number: exactly 9 ASCII digits after normalization.
+pub fn clean_egypt_tax_id(value: Option<&str>, field: &str) -> Result<Option<String>, AppError> {
+    let Some(raw) = trimmed(value) else { return Ok(None); };
+    let digits: String = western_digits(&raw).chars().filter(|c| !c.is_whitespace()).collect();
+    if digits.len() == 9 && digits.bytes().all(|d| d.is_ascii_digit()) {
+        Ok(Some(digits))
+    } else {
+        Err(AppError::validation(field, "nif_invalid"))
+    }
+}
+
+/// Egyptian national ID: exactly 14 digits.
 pub fn clean_nin(value: Option<&str>, field: &str) -> Result<Option<String>, AppError> {
     let Some(raw) = trimmed(value) else {
         return Ok(None);
@@ -98,7 +109,7 @@ pub fn clean_nin(value: Option<&str>, field: &str) -> Result<Option<String>, App
         .chars()
         .filter(|c| !c.is_whitespace())
         .collect();
-    if digits.len() == 18 && digits.bytes().all(|d| d.is_ascii_digit()) {
+    if digits.len() == 14 && digits.bytes().all(|d| d.is_ascii_digit()) {
         Ok(Some(digits))
     } else {
         Err(AppError::validation(field, "nin_invalid"))
@@ -184,22 +195,22 @@ mod tests {
     fn tax_ids_emails_wilayas_and_days_are_checked() {
         let pack = pack();
         assert_eq!(
-            clean_tax_id(Some("0001 1600 1234 567"), "nif", &pack, "nif_invalid")
-                .unwrap()
-                .as_deref(),
-            Some("000116001234567")
+            clean_egypt_tax_id(Some("123 456 789"), "nif").unwrap().as_deref(),
+            Some("123456789")
         );
+        assert!(clean_egypt_tax_id(Some("000116001234567"), "nif").is_err());
         assert_eq!(
             clean_tax_id(Some("12345"), "nif", &pack, "nif_invalid").unwrap_err(),
             AppError::validation("nif", "nif_invalid")
         );
         assert_eq!(
-            clean_nin(Some("1098 7654 3210 9876 54"), "nin")
+            clean_nin(Some("29801011234567"), "nin")
                 .unwrap()
                 .as_deref(),
-            Some("109876543210987654")
+            Some("29801011234567")
         );
-        assert!(clean_nin(Some("12345678901234567"), "nin").is_err());
+        assert!(clean_nin(Some("1234567890123"), "nin").is_err());
+        assert!(clean_nin(Some("123456789012345"), "nin").is_err());
         assert!(clean_email(Some("karim@exemple.dz"), "email").is_ok());
         assert!(clean_email(Some("karim@"), "email").is_err());
         assert_eq!(
