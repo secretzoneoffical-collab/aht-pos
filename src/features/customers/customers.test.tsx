@@ -74,16 +74,16 @@ describe("customers", () => {
     fireEvent.change(screen.getByLabelText("Nom"), { target: { value: "Rachid Belkacem" } });
     fireEvent.change(screen.getByLabelText("Type de client"), { target: { value: "reseller" } });
     expect(await screen.findByText(/Obligatoire pour un revendeur/)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/^Téléphone/), { target: { value: "٠٥٥٠ ١٢ ٣٤ ٥٦" } });
+    fireEvent.change(screen.getByLabelText(/^Téléphone/), { target: { value: "٠١٠ ١٢٣٤ ٥٦٧٨" } });
     fireEvent.click(screen.getByRole("button", { name: "Enregistrer le client" }));
     await waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]).toMatchObject({
       name: "Rachid Belkacem",
       customerType: "reseller",
-      phone: "0550 12 34 56",
+      phone: "010 1234 5678",
     });
     expect(await screen.findByText("Remplissez ce champ.")).toBeInTheDocument();
-    expect(screen.getByLabelText("NIF")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText(/Numéro d'enregistrement fiscal unifié/)).toHaveAttribute("aria-invalid", "true");
   });
 
   function openFile(extra: Record<string, Handler>) {
