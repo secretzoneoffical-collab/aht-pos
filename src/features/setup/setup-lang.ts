@@ -2,7 +2,7 @@ import { type Lang, isLang } from "@/lib/i18n";
 
 /** This PC's language for the setup wizard, kept in the browser storage of this PC: a
  * convenience only (the shop's languages live in its database once it exists). */
-const KEY = "dzpos.setup.lang";
+const KEY = "ahtpos.setup.lang";
 
 /** The language chosen in the wizard on this PC before, if any (unreadable storage: none). */
 export function storedSetupLang(): Lang | null {

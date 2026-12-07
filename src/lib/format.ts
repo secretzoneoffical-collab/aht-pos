@@ -55,7 +55,7 @@ export function parsePercentBp(input: string): number | null {
 }
 
 /** Integer centimes → what an amount input shows: "1000000,50" (fr/ar), "1000000.50" (en). No grouping,
- * so `parseDZD` reads it back exactly. Components call this instead of building amount text. */
+ * so `parseEGP` reads it back exactly. Components call this instead of building amount text. */
 export function formatAmountInput(centimes: number, lang: Lang): string {
   if (!Number.isSafeInteger(centimes)) {
     throw new RangeError(`amount must be an integer number of centimes, got ${centimes}`);
