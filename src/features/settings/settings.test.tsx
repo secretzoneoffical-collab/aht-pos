@@ -63,7 +63,7 @@ describe("Settings › Shop", () => {
         "Lecture seule sur ce poste de caisse : faites-le sur le poste principal (Supérette El Amel).",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText("NIF (15 ou 18 chiffres)")).toBeDisabled();
+    expect(screen.getByLabelText("Numéro d'enregistrement fiscal unifié (9 chiffres)")).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Enregistrer la boutique" })).not.toBeInTheDocument();
   });
 
@@ -80,22 +80,22 @@ describe("Settings › Shop", () => {
     });
     const user = userEvent.setup();
     renderWithProviders(<ShopSettings />);
-    const nif = await screen.findByLabelText("NIF (15 ou 18 chiffres)");
+    const nif = await screen.findByLabelText("Numéro d'enregistrement fiscal unifié (9 chiffres)");
     await user.type(nif, "12345");
     await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
     expect(
-      await screen.findByText("Le NIF doit contenir 15 chiffres (18 pour un établissement secondaire)."),
+      await screen.findByText("Le numéro d'enregistrement fiscal doit contenir 9 chiffres."),
     ).toBeInTheDocument();
     expect(saved).toHaveLength(0);
     await user.clear(nif);
-    await user.type(nif, "0001 1600 1234 567");
+    await user.type(nif, "123 456 789");
     await user.type(screen.getByLabelText("Capital social (DA)"), "1 000 000,50");
     await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0]).toMatchObject({
       input: {
         nameFr: "Supérette El Amel",
-        nif: "000116001234567",
+        nif: "123456789",
         capital: 100_000_050,
         wilaya: "16",
         taxRegime: "ifu",
@@ -103,7 +103,7 @@ describe("Settings › Shop", () => {
     });
   });
 
-  it("reads Arabic-Indic digits and checks the NIS like the NIF", async () => {
+  it("reads Egyptian tax IDs and normalises Egyptian phone numbers", async () => {
     const saved: unknown[] = [];
     mockCommands({
       ...settingsHandlers,
@@ -116,19 +116,12 @@ describe("Settings › Shop", () => {
     });
     const user = userEvent.setup();
     renderWithProviders(<ShopSettings />);
-    await user.type(await screen.findByLabelText("NIF (15 ou 18 chiffres)"), "٠٠٠١ ١٦٠٠ ١٢٣٤ ٥٦٧");
-    const nis = screen.getByLabelText("NIS (15 ou 18 chiffres)");
-    await user.type(nis, "١٢٣");
-    await user.type(screen.getByLabelText("Téléphone"), "٠٥٥٥ ١٢ ٣٤ ٥٦");
-    await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
-    expect(await screen.findByText("Le NIS doit contenir 15 ou 18 chiffres.")).toBeInTheDocument();
-    expect(saved).toHaveLength(0);
-    await user.clear(nis);
-    await user.type(nis, "٠٩٨١ ١٦٠١ ٢٣٤٥ ٦٧٨");
+    await user.type(await screen.findByLabelText("Numéro d'enregistrement fiscal unifié (9 chiffres)"), "١٢٣ ٤٥٦ ٧٨٩");
+    await user.type(screen.getByLabelText("Téléphone"), "٠١٠ ١٢٣٤ ٥٦٧٨");
     await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
     await waitFor(() => expect(saved).toHaveLength(1));
     expect(saved[0]).toMatchObject({
-      input: { nif: "000116001234567", nis: "098116012345678", phone: "0555 12 34 56" },
+      input: { nif: "123456789", phone: "01012345678" },
     });
   });
 
@@ -175,20 +168,20 @@ describe("Settings › Shop", () => {
     });
     const user = userEvent.setup();
     renderWithProviders(<ShopSettings />);
-    const nin = await screen.findByLabelText("NIN (18 chiffres)");
+    const nin = await screen.findByLabelText("Numéro national (14 chiffres)");
     await user.type(nin, "1234");
     await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
-    expect(await screen.findByText("Le NIN doit contenir 18 chiffres.")).toBeInTheDocument();
+    expect(await screen.findByText("Le numéro national doit contenir 14 chiffres.")).toBeInTheDocument();
     expect(saved).toHaveLength(0);
     await user.clear(nin);
-    await user.type(nin, "١٠٩٨ ٧٦٥٤ ٣٢١٠ ٩٨٧٦ ٥٤");
+    await user.type(nin, "٢٩٨٠ ١٠١١ ٢٣٤٥ ٦٧");
     await user.type(screen.getByLabelText("Facebook"), "elamel.dz");
     // the activity is never written here: Settings › Activité et modules applies its template
     expect(screen.queryByLabelText("Modèle d'activité")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Enregistrer la boutique" }));
     await waitFor(() =>
       expect(saved).toEqual([
-        { key: "company.nin", value: "109876543210987654" },
+        { key: "company.nin", value: "29801011234567" },
         { key: "company.social", value: { facebook: "elamel.dz" } },
       ]),
     );
