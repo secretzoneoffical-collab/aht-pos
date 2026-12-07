@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useDatapack } from "@/lib/ipc/app";
 import type { Session } from "@/lib/ipc/types";
 import { cn } from "@/lib/utils";
 import { ArchiveExport } from "./ArchiveExport";
@@ -26,9 +27,12 @@ export function previousMonth(now: Date = new Date()): string {
 export function FiscalPage({ session }: { session: Session }) {
   const { t } = useTranslation("fiscal");
   const id = useId();
+  const { data: datapack } = useDatapack();
+  const algerianPack = datapack?.id.startsWith("dz-") ?? false;
+  const visibleTabs = algerianPack ? TABS : TABS.filter((key) => key !== "g50");
   const [params, setParams] = useSearchParams();
   const requested = params.get("tab");
-  const tab: Tab = TABS.find((k) => k === requested) ?? "g50";
+  const tab: Tab = visibleTabs.find((k) => k === requested) ?? (algerianPack ? "g50" : "registers");
   const [month, setMonth] = useState(() => previousMonth());
   const exportsArchive = session.permissions.includes("settings.data");
 
@@ -36,7 +40,7 @@ export function FiscalPage({ session }: { session: Session }) {
     <div className="flex flex-col gap-4">
       <h1 className="text-3xl font-bold">{t("title")}</h1>
       <div role="tablist" aria-label={t("title")} className="flex flex-wrap gap-2 border-b border-line pb-2">
-        {TABS.map((k) => (
+        {visibleTabs.map((k) => (
           <button
             key={k}
             type="button"
