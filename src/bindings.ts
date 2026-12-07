@@ -3437,14 +3437,7 @@ export type ExportedCustomer = {
  *  The only pages the app opens in the browser: the webview names one of these, never a URL.
  *  (`LinkKind` already names the links between documents.)
  */
-export type ExternalLink = "webview2_download" | "dzbuild_site" | "download_page" | 
-/**
- *  A DZBuild account (and the shop's website) for a shop without one: Settings › About, the
- *  setup wizard's last step.
- */
-"dzbuild_register" | 
-/**  DZBuild's tips and guides for shop owners (Settings › About). */
-"dzbuild_blog";
+export type ExternalLink = "webview2_download" | "download_page";
 
 export type FailedItem = {
 	id: string,

@@ -152,9 +152,6 @@ const DisplaySettings = lazy(() =>
 const DocumentsSettings = lazy(() =>
   withTexts(import("@/features/settings/DocumentsSettings")).then((m) => ({ default: m.DocumentsSettings })),
 );
-const DzbuildSettings = lazy(() =>
-  withTexts(import("@/features/settings/DzbuildSettings")).then((m) => ({ default: m.DzbuildSettings })),
-);
 const ExpenseCategoriesSettings = lazy(() =>
   withTexts(import("@/features/settings/ExpenseCategoriesSettings")).then((m) => ({
     default: m.ExpenseCategoriesSettings,
@@ -380,10 +377,6 @@ export function AppRoutes({ session }: { session: Session }) {
             <Route path="network" element={guard("settings.data", <NetworkSettings session={session} />)} />
             <Route path="display" element={guard("settings.hardware", <DisplaySettings />)} />
             <Route path="backups" element={guard("settings.data", <BackupsSettings session={session} />)} />
-            <Route
-              path="dzbuild"
-              element={guard("settings.dzbuild", <DzbuildSettings session={session} />)}
-            />
             <Route path="updates" element={guard("settings.data", <UpdatesSettings session={session} />)} />
             <Route
               path="diagnostics"
