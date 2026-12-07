@@ -49,7 +49,7 @@ pub struct AppPaths {
 }
 
 impl AppPaths {
-    /// `%APPDATA%\dev.dzbuild.pos\{pos.db, backups, logs, hardware.json, media, local.json}`
+    /// `%APPDATA%\com.ahttechnology.pos\{pos.db, backups, logs, hardware.json, media, local.json}`
     /// (spec §13), the real shop.
     pub fn new(data_dir: &Path) -> AppPaths {
         AppPaths::for_profile(data_dir, false)
@@ -323,7 +323,7 @@ pub struct AppState {
     pub backups: BackupWatch,
     /// Prints receipts after the commit; failures reach the window as `print-failed`.
     pub printer: PrintQueue,
-    /// The optional DZBuild link (M7); `None` when the bundled configuration is invalid.
+    /// Reserved for a future AHT cloud integration. Disabled in the Egypt migration build.
     pub cloud: Option<crate::cloud::CloudRuntime>,
     /// Files opened for an import, in memory for the user who opened them.
     pub staging: Staging,
@@ -643,7 +643,8 @@ impl AppState {
         }
         let hw = Arc::new(pos_hw::Registry::open(&paths.hardware_config));
         let printer = PrintQueue::start(db.clone(), hw.clone(), notify);
-        let cloud = crate::cloud::CloudRuntime::open(&db, &terminal, paths);
+        // Do not initialize the inherited DZBuild cloud client. AHT cloud is not configured yet.
+        let cloud = None;
         Ok(AppState {
             db,
             session: RwLock::new(None),
@@ -1106,7 +1107,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let paths = match data_paths(app.path().app_data_dir()) {
         Ok(paths) => paths,
         Err(error) => {
-            eprintln!("DZBuild POS: {error}");
+            eprintln!("AHT POS: {error}");
             reporter.finish(Some(startup_failure(&error, "")));
             return Ok(());
         }
@@ -1127,7 +1128,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     if let Some(host) = app.try_state::<Arc<crate::print_host::PrintHost>>() {
         host.set_demo(paths.demo);
     }
-    tracing::info!(version = %app.package_info().version, data_dir = %paths.data_dir, demo = paths.demo, "DZBuild POS starting");
+    tracing::info!(version = %app.package_info().version, data_dir = %paths.data_dir, demo = paths.demo, "AHT POS starting");
     let webview_version = tauri::webview_version().ok();
     if let Some(version) = &webview_version
         && crate::webview::is_outdated(version, crate::webview::MIN_WEBVIEW2)
