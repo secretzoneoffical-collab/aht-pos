@@ -230,6 +230,20 @@ const LINE_FILTERS: &[ReportFilter] = &[F::Terminal, F::User, F::Customer, F::Ca
 const PERIOD_FILTERS: &[ReportFilter] = &[F::Grouping, F::Terminal, F::User, F::Customer];
 
 impl ReportKind {
+    /// Reports whose current calculation or legal layout is specific to Algeria.
+    /// Generic VAT-by-rate and sales/purchase registers remain available in every country.
+    pub const fn is_algerian_statutory(self) -> bool {
+        matches!(
+            self,
+            ReportKind::VatDeductible
+                | ReportKind::StampDutyStatement
+                | ReportKind::G50
+                | ReportKind::IfuTurnover
+                | ReportKind::G9Suppliers
+                | ReportKind::CustomersAnnual
+        )
+    }
+
     pub const ALL: [ReportKind; 60] = [
         ReportKind::SalesSummary,
         ReportKind::SalesByProduct,
