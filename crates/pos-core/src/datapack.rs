@@ -10,10 +10,21 @@ use std::collections::BTreeMap;
 
 pub const BUNDLED_JSON: &str = include_str!("../data/dz-datapack-2026.json");
 
+fn default_country_code() -> String {
+    "DZ".into()
+}
+
+fn is_default_country_code(code: &String) -> bool {
+    code == "DZ"
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct Pack {
     pub id: String,
+    /// ISO 3166-1 alpha-2 country code. Legacy signed Algerian packs default to DZ.
+    #[serde(default = "default_country_code", skip_serializing_if = "is_default_country_code")]
+    pub country_code: String,
     pub version: u32,
     pub valid_from: String,
     pub notes: Vec<String>,
@@ -322,10 +333,10 @@ impl Pack {
         self.wilayas.iter().find(|w| w.code == code)
     }
 
-    /// Whether this pack carries the original Algerian regulatory profile. Pack IDs are
-    /// country-prefixed (`dz-...`, `eg-...`); legacy signed packs therefore remain compatible.
+    /// Whether this pack carries the Algerian regulatory profile. Old signed packs without
+    /// `countryCode` deserialize as DZ; new country packs declare it explicitly.
     pub fn is_algerian(&self) -> bool {
-        self.id.starts_with("dz-")
+        self.country_code.eq_ignore_ascii_case("DZ")
     }
 }
 
@@ -351,6 +362,7 @@ mod tests {
         assert!(pack.is_algerian());
         let mut other_country = pack.clone();
         other_country.id = "eg-2026.1".into();
+        other_country.country_code = "EG".into();
         assert!(!other_country.is_algerian());
         assert_eq!(pack.wilayas.len(), 69);
         let rates: Vec<i32> = pack.vat.rates.iter().map(|r| r.rate_bp).collect();
