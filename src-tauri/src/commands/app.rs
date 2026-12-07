@@ -86,7 +86,7 @@ pub async fn app_startup_notices(
 pub async fn app_info(app: AppHandle, state: State<'_, SharedState>) -> Result<AppInfo, AppError> {
     let package = app.package_info();
     Ok(AppInfo {
-        name: package.name.clone(),
+        name: "AHT POS".to_owned(),
         version: package.version.to_string(),
         identifier: app.config().identifier.clone(),
         paths: state.paths.clone(),
@@ -197,22 +197,13 @@ pub async fn app_ready() -> u64 {
 #[serde(rename_all = "snake_case")]
 pub enum ExternalLink {
     Webview2Download,
-    DzbuildSite,
     DownloadPage,
-    /// A DZBuild account (and the shop's website) for a shop without one: Settings › About, the
-    /// setup wizard's last step.
-    DzbuildRegister,
-    /// DZBuild's tips and guides for shop owners (Settings › About).
-    DzbuildBlog,
 }
 
 pub(crate) fn link_url(link: ExternalLink) -> &'static str {
     match link {
         ExternalLink::Webview2Download => "https://go.microsoft.com/fwlink/p/?LinkId=2124703",
-        ExternalLink::DzbuildSite => "https://dzbuild.com/pos",
-        ExternalLink::DownloadPage => "https://dzbuild.com/pos",
-        ExternalLink::DzbuildRegister => "https://dzbuild.com/register",
-        ExternalLink::DzbuildBlog => "https://blog.dzbuild.com",
+        ExternalLink::DownloadPage => "https://github.com/secretzoneoffical-collab/aht-pos/releases",
     }
 }
 
@@ -241,7 +232,7 @@ mod tests {
 
     #[test]
     fn folders_follow_the_data_layout() {
-        let paths = AppPaths::new(Path::new("C:/data/dev.dzbuild.pos"));
+        let paths = AppPaths::new(Path::new("C:/data/aht.pos"));
         assert_eq!(folder_path(&paths, FolderKind::Data), paths.data_dir);
         assert!(folder_path(&paths, FolderKind::Backups).ends_with("backups"));
         assert!(folder_path(&paths, FolderKind::Logs).ends_with("logs"));
@@ -259,19 +250,7 @@ mod tests {
         );
         assert_eq!(
             link_url(ExternalLink::DownloadPage),
-            "https://dzbuild.com/pos"
-        );
-        assert_eq!(
-            link_url(ExternalLink::DzbuildSite),
-            "https://dzbuild.com/pos"
-        );
-        assert_eq!(
-            link_url(ExternalLink::DzbuildRegister),
-            "https://dzbuild.com/register"
-        );
-        assert_eq!(
-            link_url(ExternalLink::DzbuildBlog),
-            "https://blog.dzbuild.com"
+            "https://github.com/secretzoneoffical-collab/aht-pos/releases"
         );
     }
 }

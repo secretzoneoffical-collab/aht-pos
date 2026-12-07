@@ -47,7 +47,7 @@ export function useAppReady(ready: boolean): void {
   }, [ready]);
 }
 
-/** Opens one of the fixed links (the WebView2 download, the DZBuild pages) in the browser: Rust
+/** Opens one of the fixed links (the WebView2 download and AHT POS release page) in the browser: Rust
  * names the URL, the webview only its kind. */
 export function useOpenLink() {
   return useMutation({ mutationFn: (kind: ExternalLink) => commands.appOpenLink(kind) });

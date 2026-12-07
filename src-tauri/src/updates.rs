@@ -361,7 +361,7 @@ impl UpdateSource for MirrorSource {
             "x64"
         };
         let path =
-            std::env::temp_dir().join(format!("DZBuildPOS_{}_{arch}-setup.exe", update.version));
+            std::env::temp_dir().join(format!("AHTPOS_{}_{arch}-setup.exe", update.version));
         std::fs::write(&path, &bytes)?;
         self.shut_down.store(true, Ordering::SeqCst);
         before_exit(&self.app);
@@ -739,6 +739,9 @@ impl UpdateService {
         st: &SharedState,
         manual: bool,
     ) -> Result<UpdateStatus, AppError> {
+        if self.configured.is_empty() {
+            return self.status_of(st).await;
+        }
         let _busy = Busy::take(&self.busy)?;
         let (channel, shop) =
             off_thread(st, |st| Ok((Self::channel(st), ShopPlace::of(st)?))).await?;
@@ -1033,6 +1036,9 @@ impl UpdateService {
     /// The background step: a check when due (automatic checks on), then a download when
     /// automatic downloads are on and no drawer is open.
     pub async fn auto_step(&self, st: &SharedState) -> Result<(), AppError> {
+        if self.configured.is_empty() {
+            return Ok(());
+        }
         let view = off_thread(st, Self::shop_view).await?;
         if !view.auto_check {
             return Ok(());
