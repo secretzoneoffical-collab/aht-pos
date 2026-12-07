@@ -77,8 +77,10 @@ pub async fn reports_dashboard(state: State<'_, SharedState>) -> Result<Dashboar
 pub(crate) fn catalog(st: &AppState, lang: Lang) -> Result<Vec<ReportInfo>, AppError> {
     let session = st.session()?;
     let modules = st.db.read(pos_core::packs::state)?.modules;
+    let algerian_pack = st.datapack.is_algerian();
     Ok(ReportKind::ALL
         .into_iter()
+        .filter(|kind| !kind.is_algerian_statutory() || algerian_pack)
         .filter(|kind| kind.module().is_none_or(|m| modules.contains(&m)))
         .map(|kind| ReportInfo {
             kind,
@@ -158,6 +160,9 @@ pub(crate) fn host_report(
     request: &ReportRequest,
     export: bool,
 ) -> Result<Report, AppError> {
+    if request.kind.is_algerian_statutory() && !st.datapack.is_algerian() {
+        return Err(AppError::conflict("report_country_unsupported"));
+    }
     let session = st.require(request.kind.permission())?;
     let (request, pack) = (request.clone(), st.datapack.clone());
     let report = st.db.read(move |c| {
