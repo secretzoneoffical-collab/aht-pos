@@ -384,6 +384,7 @@
   "datapack_signature_invalid": "This regulatory file does not come from DZBuild (its signature is missing or wrong), so it was not installed.",
   "datapack_file_invalid": "This regulatory file is unreadable or incomplete.",
   "datapack_older": "This regulatory file is not newer than the one in use.",
+  "datapack_country_mismatch": "This regulatory file belongs to a different country profile and was not installed.",
   "key_map_invalid": "Choose a free key among F1 to F12 (except F11), Ctrl+0 to Ctrl+9 or Esc.",
   "customer_has_open_items": "This customer still has a balance, a deposit, an order, a repair, a voucher or an appointment open: settle them first.",
   "license_required": "This PC has no DZBuild POS licence: you can view, export and back up your data, but not sell or change anything. Activate a licence in Settings › Licence.",
