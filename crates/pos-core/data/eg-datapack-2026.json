@@ -8,7 +8,8 @@
     "Currency is EGP with two minor units. Business tax registration number length is 9 digits in the referenced ETA forms; personal national IDs are separate identifiers.",
     "General VAT rate is 14% from 2017-07-01; 5% is limited to qualifying production machinery/equipment and medical devices under the applicable legal conditions.",
     "This is an initial country profile. VAT exemptions, the complete schedule-tax table, income tax, withholding, stamp duty, e-invoice requirements and detailed product mappings are intentionally not populated yet.",
-    "Amounts are stored in minor currency units; rates are basis points. Schedule taxes are not automatically applied to sales."
+    "Amounts are stored in minor currency units; rates are basis points. Schedule taxes are not automatically applied to sales.",
+    "The statutory 5% machinery/equipment and medical-device treatments are documented but intentionally not exposed as selectable POS rates until product eligibility classification and enforcement are implemented."
   ],
   "currency": {
     "code": "EGP",
@@ -31,32 +32,6 @@
         "source": "VAT Law 67/2016 Article 3; Executive Regulations Article 4; effective 2017-07-01",
         "appliesTo": [],
         "effectiveFrom": "2017-07-01",
-        "effectiveUntil": null
-      },
-      {
-        "code": "VAT5-MACHINERY",
-        "rateBp": 500,
-        "nameAr": "ضريبة 5% على آلات ومعدات الإنتاج المؤهلة",
-        "nameFr": "TVA 5 % sur les machines et équipements de production éligibles",
-        "nameEn": "5% VAT on qualifying production machinery and equipment",
-        "source": "VAT Law 67/2016 Article 3; Executive Regulations Article 4",
-        "appliesTo": [
-          "eta:vat:production-machinery"
-        ],
-        "effectiveFrom": null,
-        "effectiveUntil": null
-      },
-      {
-        "code": "VAT5-MEDICAL-DEVICES",
-        "rateBp": 500,
-        "nameAr": "ضريبة 5% على الأجهزة الطبية المؤهلة",
-        "nameFr": "TVA 5 % sur les dispositifs médicaux éligibles",
-        "nameEn": "5% VAT on qualifying medical devices",
-        "source": "Law 149/2026 amending VAT Law 67/2016 Article 3; effective 2026-07-29",
-        "appliesTo": [
-          "eta:vat:medical-devices"
-        ],
-        "effectiveFrom": "2026-07-29",
         "effectiveUntil": null
       }
     ]
