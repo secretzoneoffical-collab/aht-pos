@@ -10,9 +10,9 @@
 
 The ETA's VAT laws page lists Law 149/2026 as an amendment to VAT Law 67/2016 and also lists the August 2026 corrigendum concerning Laws 149, 150 and 151.
 
-The official Gazette copy of Law 149/2026 states:
-- The general VAT rate is 13% (the text replaces the former 14% wording).
-- A 5% rate applies to machinery, equipment and medical devices used for production / provision of service, subject to the statutory exceptions for buses and passenger cars.
+The official Gazette copy of Law 149/2026 does **not** reduce the general VAT rate to 13%. Article 3 retains 14% as the general rate from financial year 2017/2018 onward. The 13% wording in the article refers only to financial year 2016/2017.
+- The general VAT rate therefore remains 14% under this amendment.
+- A 5% rate applies to machinery, equipment and medical devices used for production / provision of service, subject to the statutory exceptions for buses and passenger cars. The amendment clarifies the treatment of medical devices; do not treat 5% as a general reduced rate for ordinary goods.
 - A new schedule-tax item 17 imposes EGP 20 per 1,000 cubic feet of natural gas.
 - The law removes schedule-table item 9 and removes exemption-list items 18 and 48.
 - The law was published on 28 July 2026 and takes effect the following day: 29 July 2026.
@@ -59,3 +59,4 @@ Law 153/2026 amends Stamp Duty Law 111/1980 for transactions in securities liste
 - VAT Law 67/2016, including Article 10(10) on the tax base for schedule-tax goods/services (official ETA PDF): https://portal.eta.gov.eg/sites/default/files/2024-03/vat-law_no.67-2016.pdf
 - ETA unified tax procedures form showing the 9-digit tax registration number field: https://eta.gov.eg/sites/default/files/2024-03/law_no.286-2021.pdf
 - ETA payroll calculation guide (2026) specifying 9 digits for the employer's tax registration number in the relevant workflow: https://www.eta.gov.eg/sites/default/files/2026-01/uptcp_submitting_payroll_claculation_form_guide_v_1.7_highlights.pdf
+- ETA e-invoice tax type codes (T1 VAT, T2 schedule percentage, T3 schedule fixed amount, and other types): https://sdk.preprod.invoicing.eta.gov.eg/codes/tax-types/
