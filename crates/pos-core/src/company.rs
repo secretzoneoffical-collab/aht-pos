@@ -393,16 +393,17 @@ fn clean(input: CompanyInput, pack: &Pack) -> Result<CompanyInput, AppError> {
         .map(|n| n.chars().filter(|c| !c.is_whitespace()).collect::<String>());
     if nif
         .as_deref()
-        .is_some_and(|n| !is_valid_nif(n, &[9]))
+        .is_some_and(|n| !is_valid_nif(n, &pack.nif_lengths))
     {
         return Err(AppError::validation("nif", "nif_invalid"));
     }
-    // Legacy NIS values are retained for imported records; the Egypt forms no longer expose this field.
+    // Legacy Algerian NIS values are retained for imported records; Egypt forms do not expose
+    // this field and it must not inherit the Egyptian tax-registration-number length.
     let nis = opt(input.nis, "nis")?
         .map(|n| n.chars().filter(|c| !c.is_whitespace()).collect::<String>());
     if nis
         .as_deref()
-        .is_some_and(|n| !is_valid_nif(n, &pack.nif_lengths))
+        .is_some_and(|n| !is_valid_nif(n, &[15, 18]))
     {
         return Err(AppError::validation("nis", "nis_invalid"));
     }
@@ -587,7 +588,7 @@ mod tests {
     use serde_json::json;
 
     fn save_input(db: &Db, input: CompanyInput) -> Result<Company, AppError> {
-        let pack = crate::datapack::bundled().unwrap();
+        let pack = crate::datapack::egyptian().unwrap();
         db.write(move |tx| save(tx, &Actor::default(), &pack, input))
     }
 
@@ -879,7 +880,7 @@ mod tests {
             let mut input = CompanyInput::named(Lang::Fr, "Supérette El Amel");
             input.nif = Some("123456789".into());
             input.price_mode = mode;
-            let pack = shop.pack.clone();
+            let pack = crate::datapack::egyptian().unwrap();
             shop.db
                 .write(move |tx| save(tx, &Actor::default(), &pack, input))
         };
