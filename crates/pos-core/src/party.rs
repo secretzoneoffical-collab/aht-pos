@@ -68,7 +68,8 @@ pub fn clean_phone(value: Option<&str>, field: &str) -> Result<Option<String>, A
     else { Err(AppError::validation(field, "phone_invalid")) }
 }
 
-/// NIF or NIS: digits only (spaces dropped), a length of the data pack (`nif_lengths`).
+/// Country tax registration number: digits only (spaces dropped), a length declared by the
+/// active data pack (`nif_lengths`).
 pub fn clean_tax_id(
     value: Option<&str>,
     field: &str,
