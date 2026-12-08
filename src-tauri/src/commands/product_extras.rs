@@ -283,6 +283,23 @@ pub(crate) fn generate_variants(
     input: VariantsInput,
 ) -> Result<Vec<Product>, AppError> {
     let session = st.require(Permission::ProductsEdit)?;
+    if !st.datapack.is_algerian() {
+        let pack = st.datapack.clone();
+        let parent_tax_is_supported = st.db.read({
+            let parent_id = parent_id.clone();
+            move |conn| {
+                let parent = products::get(conn, &parent_id)?;
+                let rate = tax_rates::get(conn, &parent.tax_rate_id)?;
+                Ok(pack.vat.rates.iter().any(|item| item.code == rate.code))
+            }
+        })?;
+        if !parent_tax_is_supported {
+            return Err(AppError::validation(
+                "taxRateId",
+                "tax_rate_country_unsupported",
+            ));
+        }
+    }
     let actor = session.actor();
     let made = st
         .db
