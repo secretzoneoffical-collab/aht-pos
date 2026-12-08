@@ -398,5 +398,6 @@
   "license_downgrade": "This PC already has a lifetime licence: a trial key cannot replace it.",
   "license_device_unreadable": "Windows does not give this PC's identity, so no licence can be checked. Restart the PC; if it continues, contact DZBuild support.",
   "lan_answer_pending": "The main PC's answer did not arrive in time. The operation is kept on this till and will be sent again automatically until it goes through: keep the money and do not enter it again.",
-  "return_host_pending": "This sale's entries (register, IMEI, balances) have not reached the main PC yet. Try again once the main PC has recorded them (Settings › Network)."
+  "return_host_pending": "This sale's entries (register, IMEI, balances) have not reached the main PC yet. Try again once the main PC has recorded them (Settings › Network).",
+  "tax_rate_country_unsupported": "A tax rate from another country profile cannot be used. Choose a rate declared by the Egypt profile."
 }
