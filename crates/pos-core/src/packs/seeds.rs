@@ -204,6 +204,18 @@ mod tests {
     }
 
     #[test]
+    fn unknown_legacy_service_tax_is_not_guessed_when_country_has_multiple_vat_rates() {
+        let mut pack = crate::datapack::parse(crate::datapack::EGYPT_JSON).unwrap();
+        let mut reduced = pack.vat.rates[0].clone();
+        reduced.code = "VAT5-CLASSIFIED".into();
+        reduced.rate_bp = 500;
+        reduced.applies_to = vec!["eta:vat:classified-goods".into()];
+        pack.vat.rates.push(reduced);
+
+        assert_eq!(service_tax_code(&pack, "TVA19"), None);
+    }
+
+    #[test]
     fn algerian_template_service_codes_remain_unchanged() {
         let pack = crate::datapack::bundled().unwrap();
         let service = SeedService {
