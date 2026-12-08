@@ -34,6 +34,8 @@
     "noCategory": "No category",
     "unit": "Unit",
     "taxRate": "VAT",
+    "applyVat": "Apply 14% VAT",
+    "applyVatHint": "When enabled, 14% VAT is calculated for this product. When disabled, no VAT is added.",
     "sellPrice": "Sale price",
     "costPrice": "Purchase cost (average of your purchases, CMUP)",
     "levelPrice": "{{level}} price",
