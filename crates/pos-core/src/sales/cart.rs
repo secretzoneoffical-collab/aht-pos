@@ -602,7 +602,13 @@ fn price_line(
         .map_err(|_| AppError::validation("taxRateId", "tax_rate_not_found"))?;
     // A database may still contain rates from the previous country profile. They remain
     // attached to historical documents, but must never price a new sale in the active country.
-    if !ctx.pack.vat.rates.iter().any(|declared| declared.code == rate.code) {
+    if !ctx
+        .pack
+        .vat
+        .rates
+        .iter()
+        .any(|declared| declared.code == rate.code)
+    {
         return Err(AppError::validation(
             "taxRateId",
             "tax_rate_country_unsupported",
@@ -1061,7 +1067,7 @@ mod tests {
             (Money(500), Money(45_500), Money(54_500))
         );
     }
- 
+
     #[test]
     fn a_legacy_tax_rate_cannot_price_a_sale_under_another_country_pack() {
         let shop = shop();
