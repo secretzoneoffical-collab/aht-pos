@@ -23,18 +23,7 @@ use tauri::State;
 #[specta::specta]
 pub async fn packs_templates(state: State<'_, SharedState>) -> Result<Vec<TemplateInfo>, AppError> {
     let st = state.inner().clone();
-    blocking(move || {
-        let mut infos = templates::infos();
-        if !st.datapack.is_algerian() {
-            for template in &mut infos {
-                template
-                    .modules
-                    .retain(|module| !module.requires_algerian_profile());
-            }
-        }
-        Ok(infos)
-    })
-    .await
+    blocking(move || Ok(templates::infos_for_country(st.datapack.is_algerian()))).await
 }
 
 /// The shop's activity, the modules on and the till mode: every screen reads it.
