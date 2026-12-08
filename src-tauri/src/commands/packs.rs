@@ -295,3 +295,45 @@ pub(crate) fn archive_department(st: &AppState, id: String) -> Result<(), AppErr
     let actor = st.require(Permission::ProductsEdit)?.actor();
     st.db.write(move |tx| departments::archive(tx, &actor, &id))
 }
+
+
+#[cfg(test)]
+mod country_state_tests {
+    use super::*;
+
+    #[test]
+    fn country_state_hides_algeria_only_modules_from_every_response() {
+        let state = PackState {
+            activity: ShopActivity::General,
+            modules: vec![
+                Module::RegulatedPrices,
+                Module::Flexy,
+                Module::Zakat,
+                Module::Staff,
+            ],
+            till_mode: TillMode::Retail,
+            template_modules: vec![
+                Module::RegulatedPrices,
+                Module::Zakat,
+                Module::Staff,
+            ],
+            customised: false,
+        };
+        let visible = supported_country_state(state, false);
+        assert_eq!(visible.modules, [Module::Staff]);
+        assert_eq!(visible.template_modules, [Module::Staff]);
+    }
+
+    #[test]
+    fn algerian_country_state_keeps_all_template_modules() {
+        let state = PackState {
+            activity: ShopActivity::General,
+            modules: vec![Module::RegulatedPrices, Module::Zakat, Module::Staff],
+            till_mode: TillMode::Retail,
+            template_modules: vec![Module::RegulatedPrices, Module::Zakat, Module::Staff],
+            customised: false,
+        };
+        let visible = supported_country_state(state.clone(), true);
+        assert_eq!(visible, state);
+    }
+}
