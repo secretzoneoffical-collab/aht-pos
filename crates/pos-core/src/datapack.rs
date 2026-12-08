@@ -9,6 +9,8 @@ use specta::Type;
 use std::collections::BTreeMap;
 
 pub const BUNDLED_JSON: &str = include_str!("../data/dz-datapack-2026.json");
+/// Initial Egypt country profile, available for validation and the country-pack release pipeline.
+pub const EGYPT_JSON: &str = include_str!("../data/eg-datapack-2026.json");
 
 fn default_country_code() -> String {
     "DZ".into()
@@ -25,7 +27,7 @@ pub struct Pack {
     pub valid_from: String,
     pub notes: Vec<String>,
     pub currency: Currency,
-    /// Accepted NIF digit counts (15, or 18 for a secondary establishment).
+    /// Accepted country-specific tax registration number digit counts.
     pub nif_lengths: Vec<u32>,
     pub vat: Vat,
     /// Country-specific schedule taxes, kept separate from VAT and not automatically applied.
@@ -562,6 +564,42 @@ mod tests {
     }
 
     #[test]
+    fn egyptian_country_pack_has_egyptian_currency_governorates_and_scoped_tax_rates() {
+        let pack = parse(EGYPT_JSON).unwrap();
+        assert_eq!(pack.country_code, "EG");
+        assert!(!pack.is_algerian());
+        assert_eq!(pack.currency.code, "EGP");
+        assert_eq!(pack.currency.minor_units, 2);
+        assert_eq!(pack.nif_lengths, [9]);
+        assert_eq!(pack.wilayas.len(), 27);
+        assert_eq!(pack.wilaya("01").unwrap().name_ar, "القاهرة");
+
+        let general = pack.vat.rates.iter().find(|rate| rate.code == "VAT14").unwrap();
+        assert_eq!(general.rate_bp, 1400);
+        assert_eq!(general.effective_from.as_deref(), Some("2017-07-01"));
+
+        let medical = pack
+            .vat
+            .rates
+            .iter()
+            .find(|rate| rate.code == "VAT5-MEDICAL-DEVICES")
+            .unwrap();
+        assert_eq!(medical.rate_bp, 500);
+        assert_eq!(medical.applies_to, ["eta:vat:medical-devices"]);
+        assert_eq!(medical.effective_from.as_deref(), Some("2026-07-29"));
+
+        let gas = pack
+            .schedule_taxes
+            .iter()
+            .find(|tax| tax.code == "EG-NATURAL-GAS-1000-CUFT")
+            .unwrap();
+        assert_eq!(gas.calculation, ScheduleTaxCalculation::FixedPerUnit);
+        assert_eq!(gas.eta_tax_type_code.as_deref(), Some("T3"));
+        assert_eq!(gas.amount_per_unit, Some(Money(2_000)));
+        assert_eq!(gas.unit_code.as_deref(), Some("1000_cubic_feet"));
+    }
+
+    #[test]
     fn schedule_tax_rules_support_percentage_and_fixed_unit_values() {
         let mut value: serde_json::Value = serde_json::from_str(BUNDLED_JSON).unwrap();
         value["countryCode"] = serde_json::json!("EG");
@@ -604,6 +642,27 @@ mod tests {
         assert_eq!(pack.schedule_taxes.len(), 2);
         assert_eq!(pack.schedule_taxes[0].rate_bp, Some(1000));
         assert_eq!(pack.schedule_taxes[1].amount_per_unit, Some(Money(125)));
+    }
+
+    #[test]
+    fn schedule_tax_rules_reject_eta_tax_type_mismatch() {
+        let mut value: serde_json::Value = serde_json::from_str(BUNDLED_JSON).unwrap();
+        value["scheduleTaxes"] = serde_json::json!([{
+            "code": "BAD-ETA-TYPE",
+            "nameAr": "غير صالح",
+            "nameFr": "Invalide",
+            "nameEn": "Invalid",
+            "calculation": "percentage",
+            "etaTaxTypeCode": "T3",
+            "rateBp": 1000,
+            "amountPerUnit": null,
+            "unitCode": null,
+            "appliesTo": ["classification:sample"],
+            "effectiveFrom": "2026-01-01",
+            "effectiveUntil": null,
+            "source": "test"
+        }]);
+        assert_eq!(parse(&value.to_string()).unwrap_err().code(), "datapack_invalid");
     }
 
     #[test]
