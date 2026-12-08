@@ -1,5 +1,5 @@
-//! Country regulatory data pack: shared currency, VAT and administrative regions, plus
-//! optional country-specific rules. Algeria-only fiscal and commercial rules remain available
+//! Country regulatory data pack: shared currency, VAT, schedule taxes and administrative regions,
+//! plus optional country-specific rules. Algeria-only fiscal and commercial rules remain available
 //! through legacy-compatible defaults and are validated only for DZ packs.
 
 use crate::error::AppError;
@@ -319,7 +319,8 @@ fn invalid(what: &str) -> AppError {
 impl Pack {
     /// Structural checks only, so that a new Loi de Finances needs a new JSON file and no code:
     /// 1-99 administrative regions with sequential codes and three names, at least one VAT rate with
-    /// unique codes, every rate within 0-100 %, positive timbre amounts, ascending timbre
+    /// unique codes, every rate within 0-100 %, valid schedule-tax rules with effective dates and
+    /// exclusive percentage/fixed-unit fields, positive timbre amounts, ascending timbre
     /// brackets that end with an open one, at least one NIF length, a box for every G50 line
     /// (`G50_KEYS`) and an exempt block of "9" or "19", a positive cash deduction limit and at
     /// least 10 years of retention, valid scale barcode layouts with distinct prefixes, regulated
@@ -517,6 +518,7 @@ mod tests {
         assert_eq!(pack.id, "dz-2026.1");
         assert_eq!(pack.country_code, "DZ");
         assert!(pack.is_algerian());
+        assert!(pack.schedule_taxes.is_empty(), "legacy packs default to no schedule taxes");
         let mut other_country = pack.clone();
         other_country.id = "eg-2026.1".into();
         other_country.country_code = "EG".into();
