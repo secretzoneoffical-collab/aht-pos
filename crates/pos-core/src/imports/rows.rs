@@ -252,15 +252,18 @@ fn product(tx: &Transaction<'_>, env: &Env<'_>, row: &ImportRow) -> RowResult {
                     |r| r.get(0),
                 )
                 .optional()?
-            } else if let [rate] = env.ctx.pack.vat.rates.as_slice() {
-                tx.query_row(
-                    "SELECT id FROM tax_rates WHERE code = ?1 AND active = 1",
-                    [&rate.code],
-                    |r| r.get(0),
-                )
-                .optional()?
             } else {
-                None
+                let mut standard = env.ctx.pack.vat.rates.iter().filter(|rate| rate.rate_bp > 0);
+                match (standard.next(), standard.next()) {
+                    (Some(rate), None) => tx
+                        .query_row(
+                            "SELECT id FROM tax_rates WHERE code = ?1 AND active = 1",
+                            [&rate.code],
+                            |r| r.get(0),
+                        )
+                        .optional()?,
+                    _ => None,
+                }
             };
             ProductInput::simple(
                 "",
