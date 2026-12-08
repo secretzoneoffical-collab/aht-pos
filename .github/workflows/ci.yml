@@ -7,7 +7,7 @@ name: CI
 # Actions tab when a review needs it.
 on:
   push:
-    branches: [main]
+    branches: [main, aht-pos/egypt-branding-country]
   workflow_dispatch:
   workflow_call:
 
