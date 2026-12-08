@@ -22,6 +22,7 @@ use crate::error::AppError;
 use crate::ids::new_id;
 use crate::ledger::{self, EntryKind, NewEntry, Side};
 use crate::money::{Money, Qty, Rate};
+use crate::datapack::Pack;
 use crate::packs::{self, Module};
 use crate::payments::{PaymentInput, PaymentMethod};
 use crate::sales::{Cart, CartLine, SaleExtras, SaleInput, ValidatedSale};
@@ -848,6 +849,7 @@ pub fn keep_deposit(
 pub(crate) fn kept_deposit_product(
     tx: &Transaction<'_>,
     actor: &Actor,
+    pack: &Pack,
 ) -> Result<String, AppError> {
     const CODE: &str = "KEPT_DEPOSIT";
     let current: Option<String> = crate::settings::get(tx, "orders.kept_deposit_product_id")?;
@@ -858,13 +860,15 @@ pub(crate) fn kept_deposit_product(
             Err(e) => return Err(e),
         }
     }
+    let tax_code = crate::packs::seeds::service_tax_code(pack, "TVA19")
+        .ok_or_else(|| AppError::not_found("tax_rate"))?;
     let id = match crate::packs::seeds::service_product_named(
         tx,
         actor,
         CODE,
         ("عربون محتفظ به", "Arrhes conservées", "Kept deposit"),
         crate::catalog::UNIT_PIECE_ID,
-        "TVA19",
+        tax_code,
         Money::ZERO,
         true,
     )? {
