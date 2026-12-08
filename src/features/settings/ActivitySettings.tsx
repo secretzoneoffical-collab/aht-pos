@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { MODULE_GROUPS, TILL_MODES, withModule } from "@/features/packs/modules";
 import { usePackState, useResetModules, useSetModules, useSetTillMode } from "@/lib/ipc/packs";
+import { useDatapack } from "@/lib/ipc/app";
 import type { Module } from "@/lib/ipc/types";
 import { useErrorText } from "@/lib/use-error-text";
 import { ApplyTemplateDialog } from "./ApplyTemplateDialog";
@@ -19,6 +20,17 @@ export function ActivitySettings() {
   const { t } = useTranslation();
   const errorText = useErrorText();
   const state = usePackState();
+  const { data: datapack } = useDatapack();
+  const algerianPack = (datapack?.countryCode ?? "DZ") === "DZ";
+  const unavailableModules: readonly Module[] = algerianPack
+    ? []
+    : ["regulated_prices", "flexy", "zakat"];
+  const visibleModuleGroups = MODULE_GROUPS
+    .map(({ group, modules }) => ({
+      group,
+      modules: modules.filter((module) => !unavailableModules.includes(module)),
+    }))
+    .filter(({ modules }) => modules.length > 0);
   const setModules = useSetModules();
   const resetModules = useResetModules();
   const setTillMode = useSetTillMode();
@@ -32,6 +44,7 @@ export function ActivitySettings() {
     );
   }
   const current = state.data;
+  const activeModules = current.modules.filter((module) => !unavailableModules.includes(module));
   const saved = () => toast.success(t("packs:saved"));
   const busy = setModules.isPending || resetModules.isPending;
   const failure = setModules.error ?? resetModules.error ?? setTillMode.error;
@@ -71,7 +84,7 @@ export function ActivitySettings() {
         </div>
         <p className="text-ink-2">{t("packs:settings.modulesHelp")}</p>
         <div className="grid gap-6 md:grid-cols-2">
-          {MODULE_GROUPS.map(({ group, modules }) => (
+          {visibleModuleGroups.map(({ group, modules }) => (
             <fieldset key={group} className="flex flex-col gap-2">
               <legend className="mb-1 font-semibold">{t(`packs:groups.${group}`)}</legend>
               {modules.map((module) => (
@@ -81,7 +94,7 @@ export function ActivitySettings() {
                   on={current.modules.includes(module)}
                   disabled={busy}
                   onChange={(on) =>
-                    setModules.mutate(withModule(current.modules, module, on), { onSuccess: saved })
+                    setModules.mutate(withModule(activeModules, module, on), { onSuccess: saved })
                   }
                 />
               ))}
