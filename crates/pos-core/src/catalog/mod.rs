@@ -50,6 +50,7 @@ pub const CODE_MAX: usize = 48;
 /// pack. Called at every start after `setup::bootstrap` (M1b) and by the test shop.
 pub fn ensure_defaults(tx: &Transaction<'_>, pack: &Pack) -> Result<(), AppError> {
     tax_rates::sync_from_pack(tx, pack)?;
+    products::align_tax_rates_with_pack(tx, pack)?;
     Ok(())
 }
 
