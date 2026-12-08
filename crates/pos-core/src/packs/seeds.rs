@@ -55,7 +55,23 @@ pub fn run(
         out.categories += 1;
     }
     for service in template.services {
-        if service_product(tx, actor, service)?.is_some() {
+        // Shared activity templates carry the legacy Algerian VAT codes. For a country pack
+        // with one declared standard VAT rate, use that country's rate for ordinary taxable
+        // template services. Never translate an Algerian exemption (EXO) into a taxable rate:
+        // without a verified local exemption rule, leave that special service unseeded.
+        let Some(tax_code) = service_tax_code(pack, service) else {
+            continue;
+        };
+        if service_product_named(
+            tx,
+            actor,
+            service.code,
+            (service.name.ar, service.name.fr, service.name.en),
+            service.unit_id,
+            tax_code,
+            Money(service.price),
+            service.open_price,
+        )?.is_some() {
             out.services += 1;
         }
     }
@@ -69,6 +85,17 @@ pub fn run(
         out.extra += for_module(tx, actor, pack, template.activity, *module)?;
     }
     Ok(out)
+}
+
+/// Resolve a shared template's legacy tax code against the active country's VAT pack.
+fn service_tax_code<'a>(pack: &'a Pack, service: &'a SeedService) -> Option<&'a str> {
+    if pack.vat.rates.iter().any(|rate| rate.code == service.tax_code) {
+        return Some(service.tax_code);
+    }
+    if service.tax_code == "EXO" || pack.vat.rates.len() != 1 {
+        return None;
+    }
+    Some(pack.vat.rates[0].code.as_str())
 }
 
 /// Creates the service product of `service` unless a product already carries its reference;
@@ -168,5 +195,45 @@ pub(crate) fn for_module(
         Module::Orders => crate::orders::kept_deposit_product(tx, actor).map(|_| 1),
         // Modules without seeds of their own.
         _ => Ok(0),
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn egypt_template_services_use_the_single_standard_vat_rate_not_algerian_codes() {
+        let pack = crate::datapack::parse(crate::datapack::EGYPT_JSON).unwrap();
+        let taxable = SeedService {
+            code: "TEST-TAXABLE",
+            name: super::super::templates::n("خدمة", "Service", "Service"),
+            unit_id: crate::catalog::UNIT_PIECE_ID,
+            tax_code: "TVA19",
+            price: 0,
+            open_price: true,
+        };
+        let exempt = SeedService {
+            tax_code: "EXO",
+            ..taxable
+        };
+
+        assert_eq!(service_tax_code(&pack, &taxable), Some("VAT14"));
+        assert_eq!(service_tax_code(&pack, &exempt), None);
+    }
+
+    #[test]
+    fn algerian_template_service_codes_remain_unchanged() {
+        let pack = crate::datapack::bundled().unwrap();
+        let service = SeedService {
+            code: "TEST-TAXABLE",
+            name: super::super::templates::n("خدمة", "Service", "Service"),
+            unit_id: crate::catalog::UNIT_PIECE_ID,
+            tax_code: "TVA19",
+            price: 0,
+            open_price: true,
+        };
+        assert_eq!(service_tax_code(&pack, &service), Some("TVA19"));
     }
 }
