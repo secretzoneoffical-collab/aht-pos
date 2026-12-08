@@ -398,5 +398,6 @@
   "license_downgrade": "Ce PC a déjà une licence à vie : une clé d'essai ne peut pas la remplacer.",
   "license_device_unreadable": "Windows ne donne pas l'identité de ce PC : aucune licence ne peut être vérifiée. Redémarrez le PC ; si cela continue, contactez le support DZBuild.",
   "lan_answer_pending": "La réponse du poste principal n'est pas arrivée à temps. L'opération est gardée sur cette caisse et sera renvoyée automatiquement jusqu'à ce qu'elle aboutisse : gardez l'argent et ne la refaites pas.",
-  "return_host_pending": "Les écritures de cette vente (registre, IMEI, soldes) ne sont pas encore arrivées au poste principal. Réessayez quand il les a enregistrées (Réglages › Réseau)."
+  "return_host_pending": "Les écritures de cette vente (registre, IMEI, soldes) ne sont pas encore arrivées au poste principal. Réessayez quand il les a enregistrées (Réglages › Réseau).",
+  "tax_rate_country_unsupported": "Un taux d’un autre profil pays ne peut pas être utilisé. Choisissez un taux déclaré par le profil Égypte."
 }
