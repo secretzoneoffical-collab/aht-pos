@@ -162,13 +162,22 @@ fn require_pack_tax_rate(
         } else {
             false
         };
-        let belongs_to_pack = pack.vat.rates.iter().any(|item| item.code == rate.code);
-        if belongs_to_pack || retained_legacy_code {
+        if country_tax_rate_allowed(&pack, &rate.code, retained_legacy_code) {
             Ok(())
         } else {
             Err(AppError::validation("taxRateId", "tax_rate_country_unsupported"))
         }
     })
+}
+
+fn country_tax_rate_allowed(
+    pack: &pos_core::datapack::Pack,
+    code: &str,
+    retained_legacy_code: bool,
+) -> bool {
+    pack.is_algerian()
+        || pack.vat.rates.iter().any(|rate| rate.code == code)
+        || retained_legacy_code
 }
 
 /// `products.edit` alone may set a new product's first prices: `products.price` guards changing
@@ -224,7 +233,12 @@ pub(crate) fn update(
 /// The copy carries the source's prices unchanged, so `products.edit` is enough.
 pub(crate) fn duplicate(st: &AppState, id: String) -> Result<Product, AppError> {
     let session = st.require(Permission::ProductsEdit)?;
-    let source = st.db.read({ let id = id.clone(); move |conn| products::get(conn, &id) })?;
+    let source = st
+        .db
+        .read({
+            let id = id.clone();
+            move |conn| products::get(conn, &id)
+        })?;
     require_pack_tax_rate(st, &source.tax_rate_id, None)?;
     let actor = session.actor();
     let mut product = st
@@ -302,4 +316,31 @@ pub(crate) fn catalog(st: &AppState, query: CatalogQuery) -> Result<Vec<ProductH
 pub(crate) fn variants(st: &AppState, parent_id: String) -> Result<Vec<ProductHit>, AppError> {
     st.require_any(READ)?;
     st.db.read(move |c| search::variants_of(c, &parent_id))
+}
+
+#[cfg(test)]
+mod country_tax_rate_tests {
+    use super::country_tax_rate_allowed;
+
+    #[test]
+    fn egypt_accepts_pack_rates_but_not_algerian_rates_for_new_products() {
+        let egypt = pos_core::datapack::egyptian().unwrap();
+        assert!(country_tax_rate_allowed(&egypt, "VAT14", false));
+        assert!(!country_tax_rate_allowed(&egypt, "TVA19", false));
+        assert!(!country_tax_rate_allowed(&egypt, "TVA9", false));
+    }
+
+    #[test]
+    fn egypt_can_retain_an_existing_legacy_assignment_without_reusing_it() {
+        let egypt = pos_core::datapack::egyptian().unwrap();
+        assert!(country_tax_rate_allowed(&egypt, "TVA19", true));
+        assert!(!country_tax_rate_allowed(&egypt, "TVA19", false));
+    }
+
+    #[test]
+    fn algeria_keeps_its_existing_tax_rate_behavior() {
+        let algeria = pos_core::datapack::bundled().unwrap();
+        assert!(country_tax_rate_allowed(&algeria, "TVA19", false));
+        assert!(country_tax_rate_allowed(&algeria, "TVA9", false));
+    }
 }
