@@ -101,6 +101,11 @@ impl Module {
     pub fn parse(s: &str) -> Option<Module> {
         Module::ALL.into_iter().find(|m| m.as_str() == s)
     }
+
+    /// Features backed by Algeria-only data-pack capabilities.
+    pub const fn requires_algerian_profile(self) -> bool {
+        matches!(self, Module::RegulatedPrices | Module::Flexy | Module::Zakat)
+    }
 }
 
 /// How the sale screen opens (UX-020): the retail grid, the restaurant floor, the customer-first
@@ -240,12 +245,7 @@ pub fn switch_modules(
     modules: &[Module],
 ) -> Result<PackState, AppError> {
     if !pack.is_algerian()
-        && modules.iter().any(|module| {
-            matches!(
-                *module,
-                Module::RegulatedPrices | Module::Flexy | Module::Zakat
-            )
-        })
+        && modules.iter().any(|module| module.requires_algerian_profile())
     {
         return Err(AppError::conflict("report_country_unsupported"));
     }
