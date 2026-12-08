@@ -134,18 +134,17 @@ pub fn clean_email(value: Option<&str>, field: &str) -> Result<Option<String>, A
     }
 }
 
-/// An Egyptian governorate code (`"01"` through `"27"`).
+/// A country-specific administrative region code from the active data pack.
 pub fn clean_wilaya(
     value: Option<&str>,
     field: &str,
-    _pack: &Pack,
+    pack: &Pack,
 ) -> Result<Option<String>, AppError> {
     let Some(code) = trimmed(value) else {
         return Ok(None);
     };
     let code = western_digits(&code);
-    let valid = code.parse::<u8>().is_ok_and(|n| (1..=27).contains(&n) && code == format!("{n:02}"));
-    if valid {
+    if pack.wilayas.iter().any(|region| region.code == code) {
         Ok(Some(code))
     } else {
         Err(AppError::validation(field, "wilaya_invalid"))
@@ -167,7 +166,7 @@ mod tests {
     use super::*;
 
     fn pack() -> crate::datapack::Pack {
-        crate::datapack::bundled().unwrap()
+        crate::datapack::egyptian().unwrap()
     }
 
     #[test]
@@ -218,6 +217,12 @@ mod tests {
                 .unwrap()
                 .as_deref(),
             Some("16")
+        );
+        assert_eq!(
+            clean_wilaya(Some("27"), "wilaya", &pack)
+                .unwrap()
+                .as_deref(),
+            Some("27")
         );
         assert!(clean_wilaya(Some("28"), "wilaya", &pack).is_err());
         assert!(clean_wilaya(Some("99"), "wilaya", &pack).is_err());
