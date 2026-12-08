@@ -799,7 +799,7 @@ pub fn keep_deposit(
     release(tx, ctx, id)?;
     let doc = order_document(tx, id)?;
     let number = number_of(&doc)?;
-    let product_id = kept_deposit_product(tx, &ctx.actor())?;
+    let product_id = kept_deposit_product(tx, &ctx.actor(), ctx.pack.as_ref())?;
     let mut line = CartLine::product(&product_id, Qty(1_000));
     line.unit_price = Some(held);
     let mut cart = Cart::new(doc.lang, vec![line]);
