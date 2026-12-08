@@ -126,6 +126,53 @@ fn non_algerian_profiles_cannot_enable_algeria_only_modules() {
 }
 
 #[test]
+fn non_algerian_templates_skip_algeria_only_module_seeds() {
+    let shop = shop();
+    let mut pack = (*shop.pack).clone();
+    pack.country_code = "EG".into();
+    pack.regulated = crate::datapack::Regulated::default();
+    pack.mobile_operators.clear();
+
+    let (actor, pack_for_general) = (shop.owner.actor(), pack.clone());
+    shop.db
+        .write(move |tx| {
+            apply_template(
+                tx,
+                &actor,
+                &pack_for_general,
+                ShopActivity::General,
+                Lang::Ar,
+                true,
+            )
+        })
+        .unwrap();
+    assert_eq!(
+        count(&shop, "SELECT COUNT(*) FROM product_regulations"),
+        0,
+        "the general template must not seed Algeria-only regulated prices"
+    );
+
+    let (actor, pack_for_kiosk) = (shop.owner.actor(), pack);
+    shop.db
+        .write(move |tx| {
+            apply_template(
+                tx,
+                &actor,
+                &pack_for_kiosk,
+                ShopActivity::Kiosk,
+                Lang::Ar,
+                true,
+            )
+        })
+        .unwrap();
+    assert_eq!(
+        count(&shop, "SELECT COUNT(*) FROM products WHERE reference LIKE 'SVC-FLEXY-%'"),
+        0,
+        "the kiosk template must not seed Algeria-only mobile top-ups"
+    );
+}
+
+#[test]
 fn applying_a_template_seeds_once_and_journals_once() {
     let shop = shop();
     let (actor, pack) = (shop.owner.actor(), shop.pack.clone());
