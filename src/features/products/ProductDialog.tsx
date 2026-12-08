@@ -135,14 +135,27 @@ function ProductEditor({
   const defaultRate = defaultTaxCode
     ? (rates.find((r) => r.code === defaultTaxCode)?.id ?? "")
     : (rates[0]?.id ?? "");
+  const standardEgyptRate = rates.find((r) => r.code === "VAT14");
+  const noEgyptVatRate = rates.find((r) => r.code === "VAT0");
+  const initialValues = product ? toForm(product, lang) : emptyForm(units[0]?.id ?? "", defaultRate);
+  // Normalize legacy Algerian product assignments to Egypt's 14% default when an Egyptian
+  // product is opened. A previously zero-rated product remains VAT-off.
+  if (product && countryCode === "EG") {
+    initialValues.taxRateId =
+      product.taxRateBp === 0
+        ? (noEgyptVatRate?.id ?? initialValues.taxRateId)
+        : (standardEgyptRate?.id ?? initialValues.taxRateId);
+  }
   const { register, control, handleSubmit, formState, setValue } = useForm<ProductForm>({
     resolver: productResolver,
-    defaultValues: product ? toForm(product, lang) : emptyForm(units[0]?.id ?? "", defaultRate),
+    defaultValues: initialValues,
   });
   const [typedPrice, typedCost, taxRateId, typedPlu] = useWatch({
     control,
     name: ["sellPrice", "costPrice", "taxRateId", "plu"],
   });
+  const selectedTaxRate = rates.find((rate) => rate.id === taxRateId);
+  const egyptVatEnabled = selectedTaxRate?.rateBp !== 0;
   // PRD-074: only a product with a PLU has scale settings
   const scaleItems = useScaleItems(product !== null && product.plu !== null);
   const scaleValue = scale ?? scaleDraft(scaleItems.data?.find((item) => item.productId === product?.id));
@@ -337,18 +350,41 @@ function ProductEditor({
                   ))}
                 </NativeSelect>
               </Field>
-              <Field id="p-rate" label={t("products:fields.taxRate")} error={err("taxRateId")}>
-                <NativeSelect id="p-rate" {...register("taxRateId")}>
-                  <option value="" disabled>
-                    —
-                  </option>
-                  {rates.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {localizedName(r, lang)}
+              {countryCode === "EG" ? (
+                <div className="flex flex-col gap-2 rounded-control border border-line p-3">
+                  <div className="flex items-center gap-3">
+                    <Checkbox
+                      id="p-vat-enabled"
+                      checked={egyptVatEnabled}
+                      disabled={!standardEgyptRate || !noEgyptVatRate}
+                      onCheckedChange={(checked) =>
+                        setValue(
+                          "taxRateId",
+                          checked === true ? (standardEgyptRate?.id ?? "") : (noEgyptVatRate?.id ?? ""),
+                          { shouldDirty: true, shouldValidate: true },
+                        )
+                      }
+                    />
+                    <label htmlFor="p-vat-enabled" className="font-semibold">
+                      {t("products:fields.applyVat")}
+                    </label>
+                  </div>
+                  <p className="text-sm text-ink-2">{t("products:fields.applyVatHint")}</p>
+                </div>
+              ) : (
+                <Field id="p-rate" label={t("products:fields.taxRate")} error={err("taxRateId")}>
+                  <NativeSelect id="p-rate" {...register("taxRateId")}>
+                    <option value="" disabled>
+                      —
                     </option>
-                  ))}
-                </NativeSelect>
-              </Field>
+                    {rates.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {localizedName(r, lang)}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </Field>
+              )}
               <Field id="p-price" label={t("products:fields.sellPrice")} error={err("sellPrice")}>
                 <Controller
                   name="sellPrice"
