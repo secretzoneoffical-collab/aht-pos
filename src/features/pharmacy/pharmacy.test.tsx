@@ -126,12 +126,13 @@ describe("pharmacy screens", () => {
       packs_state: () => packState({ modules: ["pharmacy"] }),
       controlled_register_entries: () => [registerEntry()],
     });
+    const user = userEvent.setup();
     await renderM8(<ProductsScreen session={pharmacist} />, {
       session: pharmacist,
       route: "/products?tab=chifa",
     });
     expect(screen.queryByRole("tab", { name: "Liste Chifa" })).not.toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Registre" })).toBeInTheDocument();
+    await user.click(screen.getByRole("tab", { name: "Registre" }));
     expect(await screen.findByText("Dr Benali")).toBeInTheDocument();
   });
 });
