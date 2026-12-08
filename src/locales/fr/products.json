@@ -34,6 +34,8 @@
     "noCategory": "Sans catégorie",
     "unit": "Unité",
     "taxRate": "TVA",
+    "applyVat": "Appliquer la TVA à 14 %",
+    "applyVatHint": "Activée : 14 % de TVA est calculée. Désactivée : aucune TVA n’est ajoutée.",
     "sellPrice": "Prix de vente",
     "costPrice": "Prix d'achat (CMUP : coût moyen de vos achats)",
     "levelPrice": "Prix {{level}}",
