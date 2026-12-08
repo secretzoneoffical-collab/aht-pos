@@ -758,3 +758,37 @@ pub fn infos() -> Vec<TemplateInfo> {
         })
         .collect()
 }
+
+/// Template previews for the active country. Shared activity templates may contain
+/// Algeria-only capabilities; those must not be offered by another country's setup wizard.
+pub fn infos_for_country(is_algerian: bool) -> Vec<TemplateInfo> {
+    let mut infos = infos();
+    if !is_algerian {
+        for template in &mut infos {
+            template
+                .modules
+                .retain(|module| !module.requires_algerian_profile());
+        }
+    }
+    infos
+}
+
+#[cfg(test)]
+mod country_tests {
+    use super::*;
+
+    #[test]
+    fn egypt_template_previews_never_offer_algeria_only_modules() {
+        let infos = infos_for_country(false);
+        assert!(infos.iter().all(|template| template
+            .modules
+            .iter()
+            .all(|module| !module.requires_algerian_profile())));
+    }
+
+    #[test]
+    fn algerian_template_previews_keep_the_full_module_lists() {
+        assert_eq!(infos_for_country(true), infos());
+    }
+}
+
