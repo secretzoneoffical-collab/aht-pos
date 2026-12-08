@@ -242,7 +242,7 @@ pub fn switch_modules(
     if !pack.is_algerian()
         && modules.iter().any(|module| {
             matches!(
-                module,
+                *module,
                 Module::RegulatedPrices | Module::Flexy | Module::Zakat
             )
         })
