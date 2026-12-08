@@ -238,6 +238,19 @@ mod tests {
     }
 
     #[test]
+    fn the_egypt_pack_seeds_vat14_and_the_product_vat_off_option() {
+        let db = Db::open_memory().unwrap();
+        let pack = crate::datapack::egyptian().unwrap();
+        assert_eq!(db.write(move |tx| sync_from_pack(tx, &pack)).unwrap(), 2);
+        let rates = db.read(list).unwrap();
+        let standard = rates.iter().find(|rate| rate.code == "VAT14").unwrap();
+        let off = rates.iter().find(|rate| rate.code == "VAT0").unwrap();
+        assert_eq!(standard.rate_bp, Rate(1_400));
+        assert_eq!(off.rate_bp, Rate::ZERO);
+        assert!(standard.active && off.active);
+    }
+
+    #[test]
     fn a_new_pack_changes_the_rate_for_future_sales() {
         let db = synced();
         let mut pack = crate::datapack::bundled().unwrap();
