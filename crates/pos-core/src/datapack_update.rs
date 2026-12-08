@@ -428,6 +428,23 @@ mod tests {
     }
 
     #[test]
+    fn load_best_ignores_a_valid_pack_for_another_country() {
+        let dir = tempfile::tempdir().unwrap();
+        let (json, sig) = (
+            fixture("dz-datapack-test-v2.json"),
+            fixture("dz-datapack-test-v2.json.sig"),
+        );
+        std::fs::write(dir.path().join("dz-datapack-test.json"), &json).unwrap();
+        std::fs::write(dir.path().join("dz-datapack-test.json.sig"), &sig).unwrap();
+
+        let egypt = crate::datapack::parse(crate::datapack::EGYPT_JSON).unwrap();
+        let (active, skipped) = load_best(dir.path(), egypt.clone(), "2026-12-08", &test_key());
+        assert_eq!(active.country_code, "EG");
+        assert_eq!(active.id, egypt.id);
+        assert!(skipped.is_empty(), "a valid other-country pack is ignored, not treated as corrupt");
+    }
+
+    #[test]
     fn the_newest_valid_pack_wins_at_start() {
         let dir = tempfile::tempdir().unwrap();
         let bundled = crate::datapack::bundled().unwrap();
