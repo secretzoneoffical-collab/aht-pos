@@ -24,7 +24,7 @@ export function ActivitySettings() {
   const visibleModuleGroups = MODULE_GROUPS
     .map(({ group, modules }) => ({
       group,
-      modules: modulesForCountry(modules, datapack?.countryCode),
+      modules: modulesForCountry(modules, datapack?.countryCode ?? "EG"),
     }))
     .filter(({ modules }) => modules.length > 0);
   const setModules = useSetModules();
@@ -40,7 +40,7 @@ export function ActivitySettings() {
     );
   }
   const current = state.data;
-  const activeModules = modulesForCountry(current.modules, datapack?.countryCode);
+  const activeModules = modulesForCountry(current.modules, datapack?.countryCode ?? "EG");
   const saved = () => toast.success(t("packs:saved"));
   const busy = setModules.isPending || resetModules.isPending;
   const failure = setModules.error ?? resetModules.error ?? setTillMode.error;
