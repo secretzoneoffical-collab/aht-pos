@@ -11,7 +11,7 @@ import { ActivitySettings } from "@/features/settings/ActivitySettings";
 import { NavRail } from "@/app/NavRail";
 import { AppRoutes } from "@/app/routes";
 import type { Module } from "@/lib/ipc/types";
-import { ALL_MODULES, MODULE_GROUPS, withModule } from "./modules";
+import { ALL_MODULES, MODULE_GROUPS, modulesForCountry, withModule } from "./modules";
 import { PackGate } from "./PackGate";
 
 afterEach(() => clearMocks());
@@ -26,6 +26,14 @@ describe("pack framework", () => {
       "staff",
     ]);
     expect(withModule(["department_keys", "loyalty"], "loyalty", false)).toEqual(["department_keys"]);
+  });
+
+  it("filters Algeria-only modules from non-Algerian country profiles", () => {
+    const modules: Module[] = ["regulated_prices", "flexy", "zakat", "staff"];
+    expect(modulesForCountry(modules, "EG")).toEqual(["staff"]);
+    expect(modulesForCountry(modules, "eg")).toEqual(["staff"]);
+    expect(modulesForCountry(modules, "DZ")).toEqual(modules);
+    expect(modulesForCountry(modules, undefined)).toEqual(modules);
   });
 
   it("routes a pack screen through its gate, and keeps it from a user without its permissions", async () => {
