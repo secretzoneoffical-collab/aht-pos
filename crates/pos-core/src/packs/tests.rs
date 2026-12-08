@@ -112,6 +112,7 @@ fn non_algerian_profiles_cannot_enable_algeria_only_modules() {
     pack.country_code = "EG".into();
     for module in [Module::RegulatedPrices, Module::Flexy, Module::Zakat] {
         let actor = shop.owner.actor();
+        let pack = pack.clone();
         let err = shop
             .db
             .write(move |tx| switch_modules(tx, &actor, &pack, &[module]))
