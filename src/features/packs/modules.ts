@@ -37,7 +37,9 @@ export function modulesForCountry(
   countryCode: string | null | undefined,
 ): Module[] {
   return modules.filter(
-    (module) => (countryCode ?? "DZ").toUpperCase() === "DZ" || !ALGERIAN_ONLY_MODULES.includes(module),
+    (module) =>
+      (countryCode ?? "DZ").toUpperCase() === "DZ" ||
+      !ALGERIAN_ONLY_MODULES.includes(module),
   );
 }
 
