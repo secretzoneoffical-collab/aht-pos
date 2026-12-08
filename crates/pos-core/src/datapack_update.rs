@@ -1,6 +1,7 @@
 //! Signed regulatory data packs (PLT-024): the rates, brackets, ceilings, nisab and territorial
 //! lists change by law; a new pack ships as `dz-datapack-<id>.json` with its `.sig`, signed with
-//! the owner's data-pack key (minisign, the Tauri updater's format). The app verifies the
+//! the owner's data-pack key (minisign, the Tauri updater's format). Country prefixes in the
+//! filename keep profiles separate (for example, `eg-datapack-<id>.json`). The app verifies the
 //! signature with the key compiled in, parses and validates the pack, and keeps it in its data
 //! folder; at the next start the newest valid pack already in force wins over the bundled one.
 //! An unsigned, altered or unreadable file is never used.
