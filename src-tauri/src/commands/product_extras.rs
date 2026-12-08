@@ -11,6 +11,7 @@ use pos_core::catalog::bulk::{self, BulkEdit, BulkPriceInput, PriceChangeRow};
 use pos_core::catalog::extras::{self, ProductExtras, ProductExtrasInput};
 use pos_core::catalog::pricing::{self, PriceHelp, PriceHelpInput};
 use pos_core::catalog::products::{self, Product};
+use pos_core::catalog::tax_rates;
 use pos_core::catalog::variants::{self, VariantsInput};
 use pos_core::catalog::{codes, images};
 use pos_core::error::AppError;
@@ -306,6 +307,23 @@ pub(crate) fn bulk_price_apply(st: &AppState, input: BulkPriceInput) -> Result<u
 /// A sale price in the edits needs `products.price`, a cost needs `reports.profit` (USR-012).
 pub(crate) fn bulk_edit(st: &AppState, edits: Vec<BulkEdit>) -> Result<u32, AppError> {
     let session = st.require(Permission::ProductsEdit)?;
+    if !st.datapack.is_algerian() {
+        let pack = st.datapack.clone();
+        st.db.read({
+            let edits = edits.clone();
+            move |conn| {
+                for edit in edits.iter().filter(|edit| edit.tax_rate_id.is_some()) {
+                    let rate = tax_rates::get(conn, edit.tax_rate_id.as_deref().unwrap())?;
+                    let product = products::get(conn, &edit.product_id)?;
+                    let retained_legacy_code = tax_rates::get(conn, &product.tax_rate_id)?.code == rate.code;
+                    if !pack.vat.rates.iter().any(|item| item.code == rate.code) && !retained_legacy_code {
+                        return Err(AppError::validation("taxRateId", "tax_rate_country_unsupported"));
+                    }
+                }
+                Ok(())
+            }
+        })?;
+    }
     if edits.iter().any(|e| e.sell_price.is_some()) {
         auth::require(&session, Permission::ProductsPrice)?;
     }
