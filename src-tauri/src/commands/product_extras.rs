@@ -312,12 +312,21 @@ pub(crate) fn bulk_edit(st: &AppState, edits: Vec<BulkEdit>) -> Result<u32, AppE
         st.db.read({
             let edits = edits.clone();
             move |conn| {
-                for edit in edits.iter().filter(|edit| edit.tax_rate_id.is_some()) {
-                    let rate = tax_rates::get(conn, edit.tax_rate_id.as_deref().unwrap())?;
+                for edit in edits.iter() {
+                    let Some(tax_rate_id) = edit.tax_rate_id.as_deref() else {
+                        continue;
+                    };
+                    let rate = tax_rates::get(conn, tax_rate_id)?;
                     let product = products::get(conn, &edit.product_id)?;
-                    let retained_legacy_code = tax_rates::get(conn, &product.tax_rate_id)?.code == rate.code;
-                    if !pack.vat.rates.iter().any(|item| item.code == rate.code) && !retained_legacy_code {
-                        return Err(AppError::validation("taxRateId", "tax_rate_country_unsupported"));
+                    let retained_legacy_code =
+                        tax_rates::get(conn, &product.tax_rate_id)?.code == rate.code;
+                    let belongs_to_pack =
+                        pack.vat.rates.iter().any(|item| item.code == rate.code);
+                    if !belongs_to_pack && !retained_legacy_code {
+                        return Err(AppError::validation(
+                            "taxRateId",
+                            "tax_rate_country_unsupported",
+                        ));
                     }
                 }
                 Ok(())
