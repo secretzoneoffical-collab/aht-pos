@@ -22,6 +22,7 @@ function mockCatalogue(extra: Record<string, Handler> = {}) {
     catalog_categories_list: () => categoriesFixture,
     catalog_units_list: () => unitsFixture,
     catalog_tax_rates_list: () => taxRatesFixture,
+    datapack_get: () => ({ countryCode: "DZ" }),
     catalog_price_levels_list: () => priceLevelsFixture,
     products_grid: () => productHitsFixture,
     products_catalog: () => productHitsFixture,
@@ -117,6 +118,22 @@ describe("ProductsScreen", () => {
         trackStock: true,
       },
     });
+  });
+
+  it("defaults new Egyptian products to VAT14 even when legacy Algerian rates remain", async () => {
+    const egyptRates = [
+      { id: "tr-eg-14", code: "VAT14", rateBp: 1_400, nameAr: "14%", nameFr: "TVA 14 %", nameEn: "VAT 14%", active: true, validFrom: null, validTo: null },
+      ...taxRatesFixture,
+    ];
+    mockCatalogue({
+      catalog_tax_rates_list: () => egyptRates,
+      datapack_get: () => ({ countryCode: "EG" }),
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<ProductsScreen session={ownerSession} />, { route: "/products" });
+    await user.click(await screen.findByRole("button", { name: "Nouveau produit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Nouveau produit" });
+    expect(within(dialog).getByLabelText("TVA")).toHaveValue("tr-eg-14");
   });
 
   it("refuses a product without a name or a price", async () => {
