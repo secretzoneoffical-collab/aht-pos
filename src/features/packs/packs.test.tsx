@@ -44,8 +44,8 @@ describe("pack framework", () => {
       datapack_get: () => ({ countryCode: "EG" }),
     });
     await renderM8(<ActivitySettings />);
-    expect(await screen.findByRole("switch", { name: "Clés de rayon" })).toBeInTheDocument();
-    expect(screen.queryByRole("switch", { name: "Prix réglementés" })).toBeNull();
+    expect(await screen.findByRole("switch", { name: "Touches rayon" })).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Prix plafonnés" })).toBeNull();
     expect(screen.queryByRole("switch", { name: "Flexy" })).toBeNull();
     expect(screen.queryByRole("switch", { name: "Zakat" })).toBeNull();
   });
