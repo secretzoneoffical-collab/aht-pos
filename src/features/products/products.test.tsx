@@ -122,7 +122,17 @@ describe("ProductsScreen", () => {
 
   it("defaults new Egyptian products to VAT14 even when legacy Algerian rates remain", async () => {
     const egyptRates = [
-      { id: "tr-eg-14", code: "VAT14", rateBp: 1_400, nameAr: "14%", nameFr: "TVA 14 %", nameEn: "VAT 14%", active: true, validFrom: null, validTo: null },
+      {
+        id: "tr-eg-14",
+        code: "VAT14",
+        rateBp: 1_400,
+        nameAr: "14%",
+        nameFr: "TVA 14 %",
+        nameEn: "VAT 14%",
+        active: true,
+        validFrom: null,
+        validTo: null,
+      },
       ...taxRatesFixture,
     ];
     mockCatalogue({
