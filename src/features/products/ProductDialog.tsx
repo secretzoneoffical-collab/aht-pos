@@ -334,6 +334,9 @@ function ProductEditor({
               </Field>
               <Field id="p-rate" label={t("products:fields.taxRate")} error={err("taxRateId")}>
                 <NativeSelect id="p-rate" {...register("taxRateId")}>
+                  <option value="" disabled>
+                    —
+                  </option>
                   {rates.map((r) => (
                     <option key={r.id} value={r.id}>
                       {localizedName(r, lang)}
