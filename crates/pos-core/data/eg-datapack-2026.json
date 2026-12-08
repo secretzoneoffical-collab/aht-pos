@@ -4,7 +4,7 @@
   "version": 1,
   "validFrom": "2026-07-29",
   "notes": [
-    "Egyptian governorate names follow the State Information Service and CAPMAS administrative division list; since=0 means creation year is not asserted in this pack.",
+    "Egyptian governorate names follow the State Information Service and CAPMAS administrative division list (https://sis.gov.eg/ar/%D9%85%D8%B5%D8%B1/%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%A3%D8%B3%D8%A7%D8%B3%D9%8A%D8%A9/); since=0 means creation year is not asserted in this pack.",
     "Currency is EGP with two minor units. Business tax registration number length is 9 digits in the referenced ETA forms; personal national IDs are separate identifiers.",
     "General VAT rate is 14% from 2017-07-01; 5% is limited to qualifying production machinery/equipment and medical devices under the applicable legal conditions.",
     "This is an initial country profile. VAT exemptions, the complete schedule-tax table, income tax, withholding, stamp duty, e-invoice requirements and detailed product mappings are intentionally not populated yet.",
