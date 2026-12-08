@@ -695,6 +695,62 @@ pub fn create(
     Ok(product)
 }
 
+/// Reassigns products that still reference another country's tax codes to this pack's
+/// sole positive standard VAT rate. Country-local zero-rate choices (such as Egypt's VAT0) are
+/// preserved. Historical document lines keep their frozen tax snapshots.
+pub(crate) fn align_tax_rates_with_pack(
+    tx: &Transaction<'_>,
+    pack: &crate::datapack::Pack,
+) -> Result<usize, AppError> {
+    if pack.is_algerian() {
+        return Ok(0);
+    }
+    let mut standard = pack.vat.rates.iter().filter(|rate| rate.rate_bp > 0);
+    let Some(rate) = standard.next() else {
+        return Ok(0);
+    };
+    if standard.next().is_some() {
+        return Ok(0);
+    }
+    let standard_id = tax_rates::by_code(tx, &rate.code)?
+        .ok_or_else(|| AppError::conflict("tax_rate_not_found"))?
+        .id;
+    let country_codes: BTreeSet<&str> = pack.vat.rates.iter().map(|rate| rate.code.as_str()).collect();
+    let legacy: Vec<(String, String)> = {
+        let mut stmt = tx.prepare(
+            "SELECT p.id, t.code FROM products p
+             JOIN tax_rates t ON t.id = p.tax_rate_id
+             WHERE p.archived_at IS NULL",
+        )?;
+        stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<Result<Vec<_>, _>>()?
+    };
+    let now = now_ms();
+    let mut changed = Vec::new();
+    for (product_id, old_code) in legacy {
+        if country_codes.contains(old_code.as_str()) {
+            continue;
+        }
+        tx.execute(
+            "UPDATE products SET tax_rate_id = ?2, updated_at = ?3 WHERE id = ?1",
+            params![product_id, standard_id, now],
+        )?;
+        changed.push(json!({ "productId": product_id, "from": old_code, "to": rate.code }));
+    }
+    if !changed.is_empty() {
+        audit::append(
+            tx,
+            &Actor::system(None).event(
+                "product.tax_rates_migrated",
+                "product",
+                None,
+                json!({ "countryCode": pack.country_code, "changes": changed }),
+            ),
+        )?;
+    }
+    Ok(changed.len())
+}
+
 /// Replaces every field, barcode, price and component (prices of archived levels stay as
 /// history). The kind of a product that has stock movements or has been sold is locked
 /// (`product_kind_locked`).
