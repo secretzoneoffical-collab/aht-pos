@@ -1,6 +1,6 @@
-//! Regulatory data pack (spec §6): tax rates, stamp duty brackets, IFU thresholds, nisab and
-//! zakat rate, price ceilings of regulated staples, mobile operators, wilayas. Loaded at startup; replaceable by a signed pack later. Nothing regulatory is
-//! hard-coded anywhere else.
+//! Country regulatory data pack: shared currency, VAT and administrative regions, plus
+//! optional country-specific rules. Algeria-only fiscal and commercial rules remain available
+//! through legacy-compatible defaults and are validated only for DZ packs.
 
 use crate::error::AppError;
 use crate::money::{BP_SCALE, Money};
@@ -91,7 +91,15 @@ pub struct StampDuty {
 
 impl Default for StampDuty {
     fn default() -> Self {
-        Self { exempt_up_to: Money::ZERO, tranche: Money::ZERO, minimum: Money::ZERO, brackets: Vec::new(), progressive: false, exempt_tenders: Vec::new(), source: String::new() }
+        Self {
+            exempt_up_to: Money::ZERO,
+            tranche: Money::ZERO,
+            minimum: Money::ZERO,
+            brackets: Vec::new(),
+            progressive: false,
+            exempt_tenders: Vec::new(),
+            source: String::new(),
+        }
     }
 }
 
@@ -164,7 +172,16 @@ pub struct MobileOperator {
 
 impl Default for Ifu {
     fn default() -> Self {
-        Self { threshold: Money::ZERO, auto_entrepreneur_threshold: Money::ZERO, goods_rate_bp: 0, services_rate_bp: 0, auto_entrepreneur_rate_bp: 0, minimum: Money::ZERO, auto_entrepreneur_minimum: Money::ZERO, source: String::new() }
+        Self {
+            threshold: Money::ZERO,
+            auto_entrepreneur_threshold: Money::ZERO,
+            goods_rate_bp: 0,
+            services_rate_bp: 0,
+            auto_entrepreneur_rate_bp: 0,
+            minimum: Money::ZERO,
+            auto_entrepreneur_minimum: Money::ZERO,
+            source: String::new(),
+        }
     }
 }
 
@@ -175,7 +192,12 @@ impl Default for Zakat {
 }
 
 impl Default for Regulated {
-    fn default() -> Self { Self { source: String::new(), items: Vec::new() } }
+    fn default() -> Self {
+        Self {
+            source: String::new(),
+            items: Vec::new(),
+        }
+    }
 }
 
 /// The G50 lines the helper fills, by key (their boxes come from the pack).
@@ -254,7 +276,9 @@ impl Pack {
     /// rate within 0.01-100 % and a positive nisab. The 2026 values themselves are pinned by the
     /// tests below, not here.
     pub fn validate(&self) -> Result<(), AppError> {
-        if self.country_code.len() != 2 || !self.country_code.bytes().all(|b| b.is_ascii_uppercase()) {
+        if self.country_code.len() != 2
+            || !self.country_code.bytes().all(|b| b.is_ascii_uppercase())
+        {
             return Err(invalid("country code"));
         }
         if !(1..=99).contains(&self.wilayas.len()) {
@@ -324,7 +348,7 @@ impl Pack {
             if !fiscal.cash_deduction_limit.is_positive() || fiscal.retention_years < 10 {
                 return Err(invalid("fiscal thresholds"));
             }
-    
+
         } else if self.stamp_duty != StampDuty::default()
             || self.ifu != Ifu::default()
             || self.zakat != Zakat::default()
@@ -367,7 +391,6 @@ impl Pack {
             if !(1..=10_000).contains(&self.zakat.rate_bp) || self.zakat.nisab <= Money::ZERO {
                 return Err(invalid("zakat"));
             }
-    
         }
         Ok(())
     }
