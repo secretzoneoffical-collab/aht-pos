@@ -413,6 +413,7 @@ impl Pack {
         }
         let mut schedule_codes = std::collections::BTreeSet::new();
         for tax in &self.schedule_taxes {
+            let mut applicability = std::collections::BTreeSet::new();
             let start_date =
                 chrono::NaiveDate::parse_from_str(&tax.effective_from, "%Y-%m-%d").ok();
             let end_date = tax.effective_until.as_deref().map(|date| {
@@ -442,7 +443,9 @@ impl Pack {
                 || tax.name_en.trim().is_empty()
                 || tax.source.trim().is_empty()
                 || tax.applies_to.is_empty()
-                || tax.applies_to.iter().any(|key| key.trim().is_empty())
+                || tax.applies_to.iter().any(|key| {
+                    key.trim().is_empty() || !applicability.insert(key.as_str())
+                })
                 || !date_range_valid
                 || !calculation_valid
             {
