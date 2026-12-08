@@ -1,0 +1,301 @@
+{
+  "id": "eg-2026.1",
+  "countryCode": "EG",
+  "version": 1,
+  "validFrom": "2026-07-29",
+  "notes": [
+    "Egyptian governorate names follow the State Information Service and CAPMAS administrative division list; since=0 means creation year is not asserted in this pack.",
+    "Currency is EGP with two minor units. Business tax registration number length is 9 digits in the referenced ETA forms; personal national IDs are separate identifiers.",
+    "General VAT rate is 14% from 2017-07-01; 5% is limited to qualifying production machinery/equipment and medical devices under the applicable legal conditions.",
+    "This is an initial country profile. VAT exemptions, the complete schedule-tax table, income tax, withholding, stamp duty, e-invoice requirements and detailed product mappings are intentionally not populated yet.",
+    "Amounts are stored in minor currency units; rates are basis points. Schedule taxes are not automatically applied to sales."
+  ],
+  "currency": {
+    "code": "EGP",
+    "minorUnits": 2,
+    "symbolAr": "ج.م",
+    "symbolFr": "EGP",
+    "symbolEn": "EGP"
+  },
+  "nifLengths": [
+    9
+  ],
+  "vat": {
+    "rates": [
+      {
+        "code": "VAT14",
+        "rateBp": 1400,
+        "nameAr": "ضريبة القيمة المضافة 14%",
+        "nameFr": "TVA 14 %",
+        "nameEn": "VAT 14%",
+        "source": "VAT Law 67/2016 Article 3; Executive Regulations Article 4; effective 2017-07-01",
+        "appliesTo": [],
+        "effectiveFrom": "2017-07-01",
+        "effectiveUntil": null
+      },
+      {
+        "code": "VAT5-MACHINERY",
+        "rateBp": 500,
+        "nameAr": "ضريبة 5% على آلات ومعدات الإنتاج المؤهلة",
+        "nameFr": "TVA 5 % sur les machines et équipements de production éligibles",
+        "nameEn": "5% VAT on qualifying production machinery and equipment",
+        "source": "VAT Law 67/2016 Article 3; Executive Regulations Article 4",
+        "appliesTo": [
+          "eta:vat:production-machinery"
+        ],
+        "effectiveFrom": null,
+        "effectiveUntil": null
+      },
+      {
+        "code": "VAT5-MEDICAL-DEVICES",
+        "rateBp": 500,
+        "nameAr": "ضريبة 5% على الأجهزة الطبية المؤهلة",
+        "nameFr": "TVA 5 % sur les dispositifs médicaux éligibles",
+        "nameEn": "5% VAT on qualifying medical devices",
+        "source": "Law 149/2026 amending VAT Law 67/2016 Article 3; effective 2026-07-29",
+        "appliesTo": [
+          "eta:vat:medical-devices"
+        ],
+        "effectiveFrom": "2026-07-29",
+        "effectiveUntil": null
+      }
+    ]
+  },
+  "scheduleTaxes": [
+    {
+      "code": "EG-NATURAL-GAS-1000-CUFT",
+      "nameAr": "ضريبة الجدول على الغاز الطبيعي لكل ألف قدم مكعب",
+      "nameFr": "Taxe de tableau sur le gaz naturel par 1 000 pieds cubes",
+      "nameEn": "Natural gas schedule tax per 1,000 cubic feet",
+      "calculation": "fixed_per_unit",
+      "etaTaxTypeCode": "T3",
+      "rateBp": null,
+      "amountPerUnit": 2000,
+      "unitCode": "1000_cubic_feet",
+      "appliesTo": [
+        "eta:goods:natural-gas"
+      ],
+      "effectiveFrom": "2026-07-29",
+      "effectiveUntil": null,
+      "source": "Law 149/2026 amending VAT Law 67/2016; schedule table item 17"
+    }
+  ],
+  "wilayas": [
+    {
+      "code": "01",
+      "nameAr": "القاهرة",
+      "nameFr": "Le Caire",
+      "nameEn": "Cairo",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "02",
+      "nameAr": "الإسكندرية",
+      "nameFr": "Alexandrie",
+      "nameEn": "Alexandria",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "03",
+      "nameAr": "بورسعيد",
+      "nameFr": "Port-Saïd",
+      "nameEn": "Port Said",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "04",
+      "nameAr": "السويس",
+      "nameFr": "Suez",
+      "nameEn": "Suez",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "05",
+      "nameAr": "دمياط",
+      "nameFr": "Damiette",
+      "nameEn": "Damietta",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "06",
+      "nameAr": "الدقهلية",
+      "nameFr": "Dakahlia",
+      "nameEn": "Dakahlia",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "07",
+      "nameAr": "الشرقية",
+      "nameFr": "Sharqia",
+      "nameEn": "Sharqia",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "08",
+      "nameAr": "القليوبية",
+      "nameFr": "Qalyubia",
+      "nameEn": "Qalyubia",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "09",
+      "nameAr": "كفر الشيخ",
+      "nameFr": "Kafr el-Cheikh",
+      "nameEn": "Kafr El Sheikh",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "10",
+      "nameAr": "الغربية",
+      "nameFr": "Gharbia",
+      "nameEn": "Gharbia",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "11",
+      "nameAr": "المنوفية",
+      "nameFr": "Menoufia",
+      "nameEn": "Monufia",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "12",
+      "nameAr": "البحيرة",
+      "nameFr": "Beheira",
+      "nameEn": "Beheira",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "13",
+      "nameAr": "الإسماعيلية",
+      "nameFr": "Ismaïlia",
+      "nameEn": "Ismailia",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "14",
+      "nameAr": "الجيزة",
+      "nameFr": "Gizeh",
+      "nameEn": "Giza",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "15",
+      "nameAr": "بني سويف",
+      "nameFr": "Beni Souef",
+      "nameEn": "Beni Suef",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "16",
+      "nameAr": "الفيوم",
+      "nameFr": "Fayoum",
+      "nameEn": "Faiyum",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "17",
+      "nameAr": "المنيا",
+      "nameFr": "Minya",
+      "nameEn": "Minya",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "18",
+      "nameAr": "أسيوط",
+      "nameFr": "Assiout",
+      "nameEn": "Assiut",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "19",
+      "nameAr": "سوهاج",
+      "nameFr": "Sohag",
+      "nameEn": "Sohag",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "20",
+      "nameAr": "قنا",
+      "nameFr": "Qena",
+      "nameEn": "Qena",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "21",
+      "nameAr": "أسوان",
+      "nameFr": "Assouan",
+      "nameEn": "Aswan",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "22",
+      "nameAr": "الأقصر",
+      "nameFr": "Louxor",
+      "nameEn": "Luxor",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "23",
+      "nameAr": "البحر الأحمر",
+      "nameFr": "Mer Rouge",
+      "nameEn": "Red Sea",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "24",
+      "nameAr": "الوادي الجديد",
+      "nameFr": "Nouvelle Vallée",
+      "nameEn": "New Valley",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "25",
+      "nameAr": "مطروح",
+      "nameFr": "Matrouh",
+      "nameEn": "Matrouh",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "26",
+      "nameAr": "شمال سيناء",
+      "nameFr": "Sinaï du Nord",
+      "nameEn": "North Sinai",
+      "since": 0,
+      "splitFrom": null
+    },
+    {
+      "code": "27",
+      "nameAr": "جنوب سيناء",
+      "nameFr": "Sinaï du Sud",
+      "nameEn": "South Sinai",
+      "since": 0,
+      "splitFrom": null
+    }
+  ]
+}
