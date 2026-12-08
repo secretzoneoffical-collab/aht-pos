@@ -10,7 +10,8 @@
     "This is an initial country profile. VAT exemptions, the complete schedule-tax table, income tax, withholding, stamp duty, e-invoice requirements and detailed product mappings are intentionally not populated yet.",
     "Amounts are stored in minor currency units; rates are basis points. Schedule taxes are not automatically applied to sales.",
     "The statutory 5% machinery/equipment and medical-device treatments are documented but intentionally not exposed as selectable POS rates until product eligibility classification and enforcement are implemented.",
-    "VAT0 is an internal AHT POS product-level switch for recording a sale without VAT; it is not a statutory classification or a claim that a product is legally zero-rated."
+    "VAT0 is an internal AHT POS product-level switch for recording a sale without VAT; it is not a statutory classification or a claim that a product is legally zero-rated.",
+    "AHT POS Egypt default policy: new products and products migrated from another country use VAT14 unless the owner explicitly switches VAT off for that product."
   ],
   "currency": {
     "code": "EGP",
