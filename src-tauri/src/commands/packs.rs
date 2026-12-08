@@ -18,12 +18,23 @@ use pos_core::regulated::{self, RegulatedFlag, RegulatedProduct};
 use serde_json::json;
 use tauri::State;
 
-/// Every activity template with its modules, till mode and seeds (the setup wizard lists them
-/// before the owner exists).
+/// Every activity template with its country-supported modules, till mode and seeds.
 #[tauri::command]
 #[specta::specta]
-pub async fn packs_templates() -> Result<Vec<TemplateInfo>, AppError> {
-    Ok(templates::infos())
+pub async fn packs_templates(state: State<'_, SharedState>) -> Result<Vec<TemplateInfo>, AppError> {
+    let st = state.inner().clone();
+    blocking(move || {
+        let mut infos = templates::infos();
+        if !st.datapack.is_algerian() {
+            for template in &mut infos {
+                template
+                    .modules
+                    .retain(|module| !module.requires_algerian_profile());
+            }
+        }
+        Ok(infos)
+    })
+    .await
 }
 
 /// The shop's activity, the modules on and the till mode: every screen reads it.
