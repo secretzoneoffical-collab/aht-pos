@@ -611,7 +611,7 @@ impl AppState {
         // bundled one; a file that fails its signature or its checks is named, never used.
         let (best, skipped) = pos_core::datapack_update::load_best(
             &data_dir.join("datapacks"),
-            datapack::bundled()?,
+            datapack::egyptian()?,
             &business_date(now_ms()).format("%Y-%m-%d").to_string(),
             pos_core::datapack_update::DATAPACK_PUBLIC_KEY,
         );
@@ -865,7 +865,7 @@ impl AppState {
     pub fn for_tests_with(hw: pos_hw::Registry, notify: Notifier) -> SharedState {
         let db = Db::open_memory().unwrap();
         let terminal = pos_core::setup::bootstrap(&db).unwrap();
-        let datapack = Arc::new(datapack::bundled().unwrap());
+        let datapack = Arc::new(datapack::egyptian().unwrap());
         let pack = datapack.clone();
         db.write(move |tx| pos_core::catalog::ensure_defaults(tx, &pack))
             .unwrap();
@@ -932,7 +932,7 @@ impl AppState {
         )
         .unwrap();
         let terminal = pos_core::setup::bootstrap(&db).unwrap();
-        let datapack = Arc::new(datapack::bundled().unwrap());
+        let datapack = Arc::new(datapack::egyptian().unwrap());
         let pack = datapack.clone();
         db.write(move |tx| pos_core::catalog::ensure_defaults(tx, &pack))
             .unwrap();
