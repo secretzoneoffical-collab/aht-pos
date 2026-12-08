@@ -106,6 +106,7 @@ describe("pharmacy screens", () => {
 
   it("opens the pharmacy's pages of the products screen while its module is on", async () => {
     mockCommands({
+      datapack_get: () => ({ countryCode: "DZ" }),
       packs_state: () => packState({ modules: ["pharmacy"] }),
       controlled_register_entries: () => [registerEntry()],
     });
@@ -117,5 +118,20 @@ describe("pharmacy screens", () => {
     expect(screen.getByRole("tab", { name: "Liste Chifa" })).toBeInTheDocument();
     expect(await screen.findByText("Dr Benali")).toBeInTheDocument();
     expect(screen.queryByRole("tab", { name: "Prix plafonnés" })).not.toBeInTheDocument();
+  });
+
+  it("hides the Algeria-only Chifa tab for Egypt but keeps general pharmacy pages", async () => {
+    mockCommands({
+      datapack_get: () => ({ countryCode: "EG" }),
+      packs_state: () => packState({ modules: ["pharmacy"] }),
+      controlled_register_entries: () => [registerEntry()],
+    });
+    await renderM8(<ProductsScreen session={pharmacist} />, {
+      session: pharmacist,
+      route: "/products?tab=chifa",
+    });
+    expect(screen.queryByRole("tab", { name: "Liste Chifa" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Registre" })).toBeInTheDocument();
+    expect(await screen.findByText("Dr Benali")).toBeInTheDocument();
   });
 });
