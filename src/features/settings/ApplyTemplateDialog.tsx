@@ -84,7 +84,7 @@ export function ApplyTemplateDialog({
             <dd>{t(`packs:tillModes.${chosen.tillMode}.name`)}</dd>
             <dt className="font-semibold">{t("packs:template.modules")}</dt>
             <dd className="flex flex-wrap gap-1">
-              {modulesForCountry(chosen.modules, datapack?.countryCode).map((module) => (
+              {modulesForCountry(chosen.modules, datapack?.countryCode ?? "EG").map((module) => (
                 <Badge key={module}>{t(`packs:modules.${module}.name`)}</Badge>
               ))}
             </dd>
