@@ -28,6 +28,9 @@ pub struct Pack {
     /// Accepted NIF digit counts (15, or 18 for a secondary establishment).
     pub nif_lengths: Vec<u32>,
     pub vat: Vat,
+    /// Country-specific schedule taxes, kept separate from VAT and not automatically applied.
+    #[serde(default)]
+    pub schedule_taxes: Vec<ScheduleTax>,
     /// Algeria-only rules. Defaults let other countries omit them; consumers must check country capability.
     #[serde(default)]
     pub stamp_duty: StampDuty,
@@ -75,6 +78,39 @@ pub struct VatRate {
     pub name_fr: String,
     pub name_en: String,
     pub source: String,
+}
+
+/// A non-VAT statutory tax from a country's schedule-tax table. This is configuration only:
+/// invoice calculation must explicitly opt in after product classification and tax-inclusive
+/// pricing semantics are defined.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ScheduleTax {
+    pub code: String,
+    pub name_ar: String,
+    pub name_fr: String,
+    pub name_en: String,
+    pub calculation: ScheduleTaxCalculation,
+    /// Basis points when calculation is Percentage (e.g. 1000 = 10%).
+    pub rate_bp: Option<i32>,
+    /// Money per unit when calculation is FixedPerUnit.
+    pub amount_per_unit: Option<Money>,
+    /// Stable unit code (e.g. kg, litre, piece) for FixedPerUnit.
+    pub unit_code: Option<String>,
+    /// Product/category classification keys to which this rule may apply.
+    pub applies_to: Vec<String>,
+    /// Inclusive ISO-8601 effective dates.
+    pub effective_from: String,
+    pub effective_until: Option<String>,
+    /// Official legal source identifier or URL.
+    pub source: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ScheduleTaxCalculation {
+    Percentage,
+    FixedPerUnit,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -241,6 +277,22 @@ pub struct Fiscal {
     pub source: String,
 }
 
+impl Default for Fiscal {
+    fn default() -> Self {
+        Self {
+            g50: G50Form {
+                form: String::new(),
+                boxes: BTreeMap::new(),
+                exempt_block: String::new(),
+                source: String::new(),
+            },
+            cash_deduction_limit: Money::ZERO,
+            retention_years: 0,
+            source: String::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ScaleBarcodes {
@@ -358,6 +410,49 @@ impl Pack {
         {
             return Err(invalid("foreign country contains algerian rules"));
         }
+        let mut schedule_codes = std::collections::BTreeSet::new();
+        for tax in &self.schedule_taxes {
+            let valid_dates = chrono::NaiveDate::parse_from_str(&tax.effective_from, "%Y-%m-%d")
+                .ok()
+                .zip(
+                    tax.effective_until
+                        .as_deref()
+                        .map(|date| chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d"))
+                        .transpose()
+                        .ok()
+                        .flatten(),
+                );
+            let date_range_valid = match (&tax.effective_until, valid_dates) {
+                (None, Some((_, None))) => true,
+                (Some(_), Some((start, Some(end)))) => end >= start,
+                _ => false,
+            };
+            let calculation_valid = match tax.calculation {
+                ScheduleTaxCalculation::Percentage => {
+                    matches!(tax.rate_bp, Some(rate) if (1..=BP_SCALE as i32).contains(&rate))
+                        && tax.amount_per_unit.is_none()
+                        && tax.unit_code.is_none()
+                }
+                ScheduleTaxCalculation::FixedPerUnit => {
+                    tax.rate_bp.is_none()
+                        && matches!(tax.amount_per_unit, Some(amount) if amount.is_positive())
+                        && tax.unit_code.as_deref().is_some_and(|unit| !unit.trim().is_empty())
+                }
+            };
+            if tax.code.trim().is_empty()
+                || !schedule_codes.insert(tax.code.as_str())
+                || tax.name_ar.trim().is_empty()
+                || tax.name_fr.trim().is_empty()
+                || tax.name_en.trim().is_empty()
+                || tax.source.trim().is_empty()
+                || tax.applies_to.is_empty()
+                || tax.applies_to.iter().any(|key| key.trim().is_empty())
+                || !date_range_valid
+                || !calculation_valid
+            {
+                return Err(invalid("schedule tax"));
+            }
+        }
         crate::catalog::scale_codes::validate_layouts(&self.scale_barcodes.default_layouts)
             .map_err(|_| invalid("scale barcode layouts"))?;
         if self.is_algerian() {
@@ -434,6 +529,69 @@ mod tests {
         assert_eq!(pack.wilayas.len(), 69);
         let rates: Vec<i32> = pack.vat.rates.iter().map(|r| r.rate_bp).collect();
         assert_eq!(rates, [1_900, 900, 0]);
+    }
+
+    #[test]
+    fn schedule_tax_rules_support_percentage_and_fixed_unit_values() {
+        let mut value: serde_json::Value = serde_json::from_str(BUNDLED_JSON).unwrap();
+        value["countryCode"] = serde_json::json!("EG");
+        for field in ["stampDuty", "ifu", "zakat", "regulated", "mobileOperators", "fiscal"] {
+            value.as_object_mut().unwrap().remove(field);
+        }
+        value["scheduleTaxes"] = serde_json::json!([
+            {
+                "code": "EG-SAMPLE-PCT",
+                "nameAr": "ضريبة نسبة",
+                "nameFr": "Taxe en pourcentage",
+                "nameEn": "Percentage tax",
+                "calculation": "percentage",
+                "rateBp": 1000,
+                "amountPerUnit": null,
+                "unitCode": null,
+                "appliesTo": ["classification:sample"],
+                "effectiveFrom": "2026-01-01",
+                "effectiveUntil": null,
+                "source": "Official legal reference pending verification"
+            },
+            {
+                "code": "EG-SAMPLE-UNIT",
+                "nameAr": "ضريبة وحدة",
+                "nameFr": "Taxe unitaire",
+                "nameEn": "Per-unit tax",
+                "calculation": "fixed_per_unit",
+                "rateBp": null,
+                "amountPerUnit": 125,
+                "unitCode": "kg",
+                "appliesTo": ["classification:sample"],
+                "effectiveFrom": "2026-01-01",
+                "effectiveUntil": "2026-12-31",
+                "source": "Official legal reference pending verification"
+            }
+        ]);
+        let pack = parse(&value.to_string()).unwrap();
+        assert_eq!(pack.schedule_taxes.len(), 2);
+        assert_eq!(pack.schedule_taxes[0].rate_bp, Some(1000));
+        assert_eq!(pack.schedule_taxes[1].amount_per_unit, Some(Money(125)));
+    }
+
+    #[test]
+    fn schedule_tax_rules_reject_mismatched_calculation_fields_and_dates() {
+        let mut value: serde_json::Value = serde_json::from_str(BUNDLED_JSON).unwrap();
+        value["scheduleTaxes"] = serde_json::json!([{
+            "code": "BAD",
+            "nameAr": "غير صالح",
+            "nameFr": "Invalide",
+            "nameEn": "Invalid",
+            "calculation": "percentage",
+            "rateBp": 1000,
+            "amountPerUnit": 500,
+            "unitCode": "kg",
+            "appliesTo": ["classification:sample"],
+            "effectiveFrom": "2026-12-31",
+            "effectiveUntil": "2026-01-01",
+            "source": "test"
+        }]);
+        assert_eq!(parse(&value.to_string()).unwrap_err().code(), "datapack_invalid");
     }
 
     #[test]
