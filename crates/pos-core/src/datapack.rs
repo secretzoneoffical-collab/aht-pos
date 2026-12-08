@@ -78,6 +78,15 @@ pub struct VatRate {
     pub name_fr: String,
     pub name_en: String,
     pub source: String,
+    /// Optional product or service classification keys. Empty means no narrower scope is
+    /// declared by this data pack; consumers must not infer statutory eligibility from labels.
+    #[serde(default)]
+    pub applies_to: Vec<String>,
+    /// Optional inclusive ISO-8601 effective dates for time-bounded rates.
+    #[serde(default)]
+    pub effective_from: Option<String>,
+    #[serde(default)]
+    pub effective_until: Option<String>,
 }
 
 /// A non-VAT statutory tax from a country's schedule-tax table. This is configuration only:
@@ -91,6 +100,9 @@ pub struct ScheduleTax {
     pub name_fr: String,
     pub name_en: String,
     pub calculation: ScheduleTaxCalculation,
+    /// Egyptian ETA e-invoice tax type: T2 for percentage or T3 for fixed-amount schedule tax.
+    #[serde(default)]
+    pub eta_tax_type_code: Option<String>,
     /// Basis points when calculation is Percentage (e.g. 1000 = 10%).
     pub rate_bp: Option<i32>,
     /// Money per unit when calculation is FixedPerUnit.
@@ -352,8 +364,24 @@ impl Pack {
         let mut codes = std::collections::BTreeSet::new();
         if self.vat.rates.is_empty()
             || !self.vat.rates.iter().all(|r| {
+                let start = r
+                    .effective_from
+                    .as_deref()
+                    .map(|date| chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d"));
+                let end = r
+                    .effective_until
+                    .as_deref()
+                    .map(|date| chrono::NaiveDate::parse_from_str(date, "%Y-%m-%d"));
+                let dates_valid = match (start, end) {
+                    (None, None) => true,
+                    (Some(Ok(_)), None) => true,
+                    (Some(Ok(start)), Some(Ok(end))) => end >= start,
+                    _ => false,
+                };
                 !r.code.is_empty()
                     && (0..=BP_SCALE).contains(&i64::from(r.rate_bp))
+                    && r.applies_to.iter().all(|key| !key.trim().is_empty())
+                    && dates_valid
                     && codes.insert(r.code.as_str())
             })
         {
@@ -429,11 +457,13 @@ impl Pack {
                     matches!(tax.rate_bp, Some(rate) if (1..=BP_SCALE as i32).contains(&rate))
                         && tax.amount_per_unit.is_none()
                         && tax.unit_code.is_none()
+                        && tax.eta_tax_type_code.as_deref().is_none_or(|code| code == "T2")
                 }
                 ScheduleTaxCalculation::FixedPerUnit => {
                     tax.rate_bp.is_none()
                         && matches!(tax.amount_per_unit, Some(amount) if amount.is_positive())
                         && tax.unit_code.as_deref().is_some_and(|unit| !unit.trim().is_empty())
+                        && tax.eta_tax_type_code.as_deref().is_none_or(|code| code == "T3")
                 }
             };
             if tax.code.trim().is_empty()
@@ -546,6 +576,7 @@ mod tests {
                 "nameEn": "Percentage tax",
                 "calculation": "percentage",
                 "rateBp": 1000,
+                "etaTaxTypeCode": "T2",
                 "amountPerUnit": null,
                 "unitCode": null,
                 "appliesTo": ["classification:sample"],
@@ -560,6 +591,7 @@ mod tests {
                 "nameEn": "Per-unit tax",
                 "calculation": "fixed_per_unit",
                 "rateBp": null,
+                "etaTaxTypeCode": "T3",
                 "amountPerUnit": 125,
                 "unitCode": "kg",
                 "appliesTo": ["classification:sample"],
