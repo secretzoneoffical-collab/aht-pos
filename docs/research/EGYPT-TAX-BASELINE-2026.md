@@ -19,6 +19,10 @@ The official Gazette copy of Law 149/2026 states:
 
 The August 8, 2026 corrigendum must be read alongside the published law before finalizing the affected machinery/equipment provisions.
 
+## Tax registration number format
+
+ETA-issued forms show a nine-digit tax registration number field, including the 2021 unified tax-procedures forms and the ETA payroll calculation guide. This is a strong basis for the Egyptian business TRN length, but the production validator should still distinguish business TRN from personal national ID and any other identifiers rather than treating them as interchangeable.
+
 ## Verified schedule-tax examples
 
 ### Law 157/2025
@@ -53,3 +57,5 @@ Law 153/2026 amends Stamp Duty Law 111/1980 for transactions in securities liste
 - Law 157/2025 (official ETA PDF): https://eta.gov.eg/sites/default/files/2025-07/vat-law_no.157.of_.2025.pdf
 - Law 153/2026 (official ETA PDF): https://portal.eta.gov.eg/sites/default/files/2026-08/law.no_.153.of_.2026.pdf
 - VAT Law 67/2016, including Article 10(10) on the tax base for schedule-tax goods/services (official ETA PDF): https://portal.eta.gov.eg/sites/default/files/2024-03/vat-law_no.67-2016.pdf
+- ETA unified tax procedures form showing the 9-digit tax registration number field: https://eta.gov.eg/sites/default/files/2024-03/law_no.286-2021.pdf
+- ETA payroll calculation guide (2026) specifying 9 digits for the employer's tax registration number in the relevant workflow: https://www.eta.gov.eg/sites/default/files/2026-01/uptcp_submitting_payroll_claculation_form_guide_v_1.7_highlights.pdf
