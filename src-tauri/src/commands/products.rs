@@ -326,6 +326,7 @@ mod country_tax_rate_tests {
     fn egypt_accepts_pack_rates_but_not_algerian_rates_for_new_products() {
         let egypt = pos_core::datapack::egyptian().unwrap();
         assert!(country_tax_rate_allowed(&egypt, "VAT14", false));
+        assert!(country_tax_rate_allowed(&egypt, "VAT0", false));
         assert!(!country_tax_rate_allowed(&egypt, "TVA19", false));
         assert!(!country_tax_rate_allowed(&egypt, "TVA9", false));
     }
