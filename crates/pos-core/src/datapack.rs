@@ -325,12 +325,12 @@ impl Pack {
                 return Err(invalid("fiscal thresholds"));
             }
     
-        } else if !self.stamp_duty.brackets.is_empty()
-            || !self.ifu.source.is_empty()
-            || !self.zakat.source.is_empty()
-            || !self.regulated.items.is_empty()
+        } else if self.stamp_duty != StampDuty::default()
+            || self.ifu != Ifu::default()
+            || self.zakat != Zakat::default()
+            || self.regulated != Regulated::default()
             || !self.mobile_operators.is_empty()
-            || !self.fiscal.g50.boxes.is_empty()
+            || self.fiscal != Fiscal::default()
         {
             return Err(invalid("foreign country contains algerian rules"));
         }
@@ -411,6 +411,15 @@ mod tests {
         assert_eq!(pack.wilayas.len(), 69);
         let rates: Vec<i32> = pack.vat.rates.iter().map(|r| r.rate_bp).collect();
         assert_eq!(rates, [1_900, 900, 0]);
+    }
+
+    #[test]
+    fn legacy_pack_without_country_code_still_defaults_to_algeria() {
+        let mut value: serde_json::Value = serde_json::from_str(BUNDLED_JSON).unwrap();
+        value.as_object_mut().unwrap().remove("countryCode");
+        let pack = parse(&value.to_string()).unwrap();
+        assert_eq!(pack.country_code, "DZ");
+        assert!(pack.is_algerian());
     }
 
     #[test]
