@@ -11,6 +11,7 @@ use crate::audit;
 use crate::cash;
 use crate::catalog::{products, tax_rates};
 use crate::company::{self, TaxRegime};
+use crate::datapack::Pack;
 use crate::customers::{self, Customer};
 use crate::documents::{self, DocOrigin, DocStatus, DocType, Document, DraftPayment};
 use crate::error::AppError;
@@ -116,25 +117,22 @@ pub(crate) fn check_tax_context(
     conn: &Connection,
     doc: &Document,
     customer: &Customer,
+    pack: &Pack,
 ) -> Result<(), AppError> {
     let changed = || AppError::conflict("document_tax_context_changed");
     let shop = company::get(conn)?.ok_or_else(|| AppError::conflict("setup_required"))?;
     if doc.tax_regime != shop.tax_regime {
         return Err(changed());
     }
-    if shop.tax_regime == TaxRegime::Reel && customer.vat_exempt {
-        if doc.lines.iter().any(|l| l.tax_rate_bp != Rate::ZERO) {
-            return Err(changed());
-        }
-        return Ok(());
-    }
     let typed: Option<Cart> = documents::stored_cart(conn, &doc.id)?
         .map(serde_json::from_value)
         .transpose()?;
     let tops = doc.lines.iter().filter(|l| l.parent_line_id.is_none());
     for (i, line) in tops.enumerate() {
-        if line.tax_rate_bp != Rate::ZERO {
-            continue;
+        if shop.tax_regime == TaxRegime::Reel && customer.vat_exempt
+            && line.tax_rate_bp != Rate::ZERO
+        {
+            return Err(changed());
         }
         let rate_id = match &line.product_id {
             Some(id) => Some(products::get(conn, id)?.tax_rate_id),
@@ -144,9 +142,19 @@ pub(crate) fn check_tax_context(
                 .filter(|l| l.product_id.is_none())
                 .and_then(|l| l.tax_rate_id.clone()),
         };
-        if let Some(id) = rate_id
-            && tax_rates::get(conn, &id)?.rate_bp != Rate::ZERO
-        {
+        if let Some(id) = rate_id {
+            let rate = tax_rates::get(conn, &id)?;
+            // Drafts can outlive a country-profile or VAT-rate update. Never validate one using
+            // a legacy foreign rate or a rate snapshot that no longer matches the active pack.
+            if !pack.vat.rates.iter().any(|declared| declared.code == rate.code)
+                || line.tax_rate_bp.0 != rate.rate_bp.0
+                || (shop.tax_regime == TaxRegime::Reel
+                    && customer.vat_exempt
+                    && rate.rate_bp != Rate::ZERO)
+            {
+                return Err(changed());
+            }
+        } else if line.tax_rate_bp != Rate::ZERO {
             return Err(changed());
         }
     }
@@ -167,7 +175,7 @@ pub(crate) fn finish(
     mentions: MentionCheck,
 ) -> Result<ValidatedDocument, AppError> {
     check_day("dueDate", &doc.due_date, &ctx.business_day())?;
-    check_tax_context(tx, &doc, customer)?;
+    check_tax_context(tx, &doc, customer, &ctx.pack)?;
     let settlement = payments::settle(&ctx.pack, doc.total_ttc, tenders, cart::settle_rules(tx)?)?;
     let account = customers::credit::check_account_tenders(tx, ctx, Some(&customer.id), tenders)?;
     // This till's drawer, or the calling till's for a host service (Task 20 review).
