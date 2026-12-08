@@ -190,10 +190,19 @@ pub(crate) fn set_till_mode(st: &AppState, mode: TillMode) -> Result<PackState, 
         .write(move |tx| packs::set_till_mode(tx, &actor, mode))
 }
 
-pub(crate) fn regulated_prices(
+pub(crate) fn require_algerian_regulatory_profile(st: &AppState) -> Result<(), AppError> {
+    if st.datapack.is_algerian() {
+        Ok(())
+    } else {
+        Err(AppError::conflict("report_country_unsupported"))
+    }
+}
+
+fn regulated_prices(
     st: &AppState,
     level_id: Option<String>,
 ) -> Result<Vec<RegulatedProduct>, AppError> {
+    require_algerian_regulatory_profile(st)?;
     st.require(Permission::ProductsView)?;
     let pack = st.datapack.clone();
     let level = level_id.unwrap_or_else(|| RETAIL_LEVEL_ID.to_owned());
@@ -208,6 +217,7 @@ pub(crate) fn set_regulation(
     product_id: String,
     code: Option<String>,
 ) -> Result<Option<RegulatedFlag>, AppError> {
+    require_algerian_regulatory_profile(st)?;
     if let Some(done) = forward(
         st,
         "regulated.set",
@@ -222,6 +232,7 @@ pub(crate) fn set_regulation(
 }
 
 pub(crate) fn seed_regulated(st: &AppState) -> Result<u32, AppError> {
+    require_algerian_regulatory_profile(st)?;
     if let Some(done) = forward(st, "regulated.seed", json!({}))? {
         return Ok(done);
     }
