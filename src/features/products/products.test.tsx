@@ -136,6 +136,18 @@ describe("ProductsScreen", () => {
     expect(within(dialog).getByLabelText("TVA")).toHaveValue("tr-eg-14");
   });
 
+  it("does not silently select a legacy tax rate when the Egyptian standard rate is missing", async () => {
+    mockCatalogue({
+      catalog_tax_rates_list: () => taxRatesFixture,
+      datapack_get: () => ({ countryCode: "EG" }),
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<ProductsScreen session={ownerSession} />, { route: "/products" });
+    await user.click(await screen.findByRole("button", { name: "Nouveau produit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Nouveau produit" });
+    expect(within(dialog).getByLabelText("TVA")).toHaveValue("");
+  });
+
   it("refuses a product without a name or a price", async () => {
     mockCatalogue();
     const user = userEvent.setup();
