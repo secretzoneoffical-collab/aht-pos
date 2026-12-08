@@ -583,19 +583,10 @@ mod tests {
         assert_eq!(pack.wilayas.len(), 27);
         assert_eq!(pack.wilaya("01").unwrap().name_ar, "القاهرة");
 
+        assert_eq!(pack.vat.rates.len(), 1, "only the general rate is selectable until eligibility controls exist");
         let general = pack.vat.rates.iter().find(|rate| rate.code == "VAT14").unwrap();
         assert_eq!(general.rate_bp, 1400);
         assert_eq!(general.effective_from.as_deref(), Some("2017-07-01"));
-
-        let medical = pack
-            .vat
-            .rates
-            .iter()
-            .find(|rate| rate.code == "VAT5-MEDICAL-DEVICES")
-            .unwrap();
-        assert_eq!(medical.rate_bp, 500);
-        assert_eq!(medical.applies_to, ["eta:vat:medical-devices"]);
-        assert_eq!(medical.effective_from.as_deref(), Some("2026-07-29"));
 
         let gas = pack
             .schedule_taxes
@@ -606,6 +597,32 @@ mod tests {
         assert_eq!(gas.eta_tax_type_code.as_deref(), Some("T3"));
         assert_eq!(gas.amount_per_unit, Some(Money(2_000)));
         assert_eq!(gas.unit_code.as_deref(), Some("1000_cubic_feet"));
+    }
+
+    #[test]
+    fn vat_schema_can_represent_scoped_time_bound_reduced_rates_without_enabling_them_by_default() {
+        let mut value: serde_json::Value = serde_json::from_str(EGYPT_JSON).unwrap();
+        value["vat"]["rates"].as_array_mut().unwrap().push(serde_json::json!({
+            "code": "VAT5-MEDICAL-DEVICES",
+            "rateBp": 500,
+            "nameAr": "ضريبة 5% على الأجهزة الطبية المؤهلة",
+            "nameFr": "TVA 5 % sur les dispositifs médicaux éligibles",
+            "nameEn": "5% VAT on qualifying medical devices",
+            "source": "Law 149/2026 amending VAT Law 67/2016",
+            "appliesTo": ["eta:vat:medical-devices"],
+            "effectiveFrom": "2026-07-29",
+            "effectiveUntil": null
+        }));
+        let pack = parse(&value.to_string()).unwrap();
+        let medical = pack
+            .vat
+            .rates
+            .iter()
+            .find(|rate| rate.code == "VAT5-MEDICAL-DEVICES")
+            .unwrap();
+        assert_eq!(medical.rate_bp, 500);
+        assert_eq!(medical.applies_to, ["eta:vat:medical-devices"]);
+        assert_eq!(medical.effective_from.as_deref(), Some("2026-07-29"));
     }
 
     #[test]
