@@ -179,7 +179,6 @@ pub(crate) fn for_module(
     }
 }
 
-
 #[cfg(test)]
 mod tests {
     use super::*;
