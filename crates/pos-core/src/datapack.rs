@@ -583,14 +583,13 @@ mod tests {
         assert_eq!(pack.wilayas.len(), 27);
         assert_eq!(pack.wilaya("01").unwrap().name_ar, "القاهرة");
 
-        assert_eq!(
-            pack.vat.rates.len(),
-            1,
-            "only the general rate is selectable until eligibility controls exist"
-        );
+        assert_eq!(pack.vat.rates.len(), 2);
         let general = pack.vat.rates.iter().find(|rate| rate.code == "VAT14").unwrap();
         assert_eq!(general.rate_bp, 1400);
         assert_eq!(general.effective_from.as_deref(), Some("2017-07-01"));
+        let no_vat = pack.vat.rates.iter().find(|rate| rate.code == "VAT0").unwrap();
+        assert_eq!(no_vat.rate_bp, 0);
+        assert!(no_vat.source.contains("internal"));
 
         let gas = pack
             .schedule_taxes
