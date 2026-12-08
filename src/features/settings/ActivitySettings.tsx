@@ -6,10 +6,9 @@ import { Splash } from "@/components/splash";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { MODULE_GROUPS, TILL_MODES, withModule } from "@/features/packs/modules";
+import { MODULE_GROUPS, TILL_MODES, modulesForCountry, withModule } from "@/features/packs/modules";
 import { usePackState, useResetModules, useSetModules, useSetTillMode } from "@/lib/ipc/packs";
 import { useDatapack } from "@/lib/ipc/app";
-import type { Module } from "@/lib/ipc/types";
 import { useErrorText } from "@/lib/use-error-text";
 import { ApplyTemplateDialog } from "./ApplyTemplateDialog";
 
@@ -21,14 +20,10 @@ export function ActivitySettings() {
   const errorText = useErrorText();
   const state = usePackState();
   const { data: datapack } = useDatapack();
-  const algerianPack = (datapack?.countryCode ?? "DZ") === "DZ";
-  const unavailableModules: readonly Module[] = algerianPack
-    ? []
-    : ["regulated_prices", "flexy", "zakat"];
   const visibleModuleGroups = MODULE_GROUPS
     .map(({ group, modules }) => ({
       group,
-      modules: modules.filter((module) => !unavailableModules.includes(module)),
+      modules: modulesForCountry(modules, datapack?.countryCode),
     }))
     .filter(({ modules }) => modules.length > 0);
   const setModules = useSetModules();
@@ -44,7 +39,7 @@ export function ActivitySettings() {
     );
   }
   const current = state.data;
-  const activeModules = current.modules.filter((module) => !unavailableModules.includes(module));
+  const activeModules = modulesForCountry(current.modules, datapack?.countryCode);
   const saved = () => toast.success(t("packs:saved"));
   const busy = setModules.isPending || resetModules.isPending;
   const failure = setModules.error ?? resetModules.error ?? setTillMode.error;
