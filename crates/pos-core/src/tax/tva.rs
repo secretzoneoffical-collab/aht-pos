@@ -493,4 +493,47 @@ mod tests {
             }
         }
     }
+
+
+    #[test]
+    fn egypt_vat14_and_product_vat_off_balance_together_with_discounts() {
+        // A 114.00 EGP VAT14 line and a 50.00 EGP VAT-off line discounted by 5.00 EGP.
+        // The VAT-off line contributes to the taxable-base grouping at 0%, but never to VAT due.
+        for mode in [PriceMode::Ttc, PriceMode::Ht] {
+            let taxable_price = if mode == PriceMode::Ttc { 11_400 } else { 10_000 };
+            let taxable = compute_line(
+                mode,
+                &line(taxable_price, 1_000, Discount::None, 1_400),
+            )
+            .unwrap();
+            let vat_off = compute_line(
+                mode,
+                &line(5_000, 1_000, Discount::Amount(Money(500)), 0),
+            )
+            .unwrap();
+
+            let totals = totals([(Rate(1_400), &taxable), (Rate(0), &vat_off)]).unwrap();
+            assert_eq!(
+                (totals.subtotal_ht, totals.tax_total, totals.total_ttc, totals.discount_total),
+                (Money(14_500), Money(1_400), Money(15_900), Money(500))
+            );
+            assert_eq!(
+                totals.per_rate,
+                [
+                    RateTotal {
+                        rate_bp: Rate(1_400),
+                        base_ht: Money(10_000),
+                        tax: Money(1_400),
+                        total_ttc: Money(11_400),
+                    },
+                    RateTotal {
+                        rate_bp: Rate(0),
+                        base_ht: Money(4_500),
+                        tax: Money::ZERO,
+                        total_ttc: Money(4_500),
+                    },
+                ]
+            );
+        }
+    }
 }
