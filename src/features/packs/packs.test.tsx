@@ -36,6 +36,20 @@ describe("pack framework", () => {
     expect(modulesForCountry(modules, undefined)).toEqual(modules);
   });
 
+  it("hides Algeria-only switches in the Egyptian activity settings", async () => {
+    mockCommands({
+      auth_session: () => sessionWith(["settings.company"]),
+      packs_state: () =>
+        packState({ modules: ["regulated_prices", "flexy", "zakat", "department_keys"] }),
+      datapack_get: () => ({ countryCode: "EG" }),
+    });
+    await renderM8(<ActivitySettings />);
+    expect(await screen.findByRole("switch", { name: "Clés de rayon" })).toBeInTheDocument();
+    expect(screen.queryByRole("switch", { name: "Prix réglementés" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Flexy" })).toBeNull();
+    expect(screen.queryByRole("switch", { name: "Zakat" })).toBeNull();
+  });
+
   it("routes a pack screen through its gate, and keeps it from a user without its permissions", async () => {
     let modules: Module[] = [];
     mockCommands({ auth_session: () => ownerSession, packs_state: () => packState({ modules }) });
