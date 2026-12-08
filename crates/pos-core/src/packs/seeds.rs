@@ -61,6 +61,11 @@ pub fn run(
     }
     seed_footer(tx, template)?;
     for module in template.modules {
+        // Activity templates are shared across countries; do not seed a capability whose
+        // required regulatory data is absent from this country's pack.
+        if !pack.is_algerian() && module.requires_algerian_profile() {
+            continue;
+        }
         out.extra += for_module(tx, actor, pack, template.activity, *module)?;
     }
     Ok(out)
