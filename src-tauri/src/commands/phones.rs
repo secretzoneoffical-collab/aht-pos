@@ -92,16 +92,8 @@ pub(crate) fn serials_available_in(
     st.db.read(move |c| serials::list(c, &query))
 }
 
-pub(crate) fn require_algerian_regulatory_profile(st: &AppState) -> Result<(), AppError> {
-    if st.datapack.is_algerian() {
-        Ok(())
-    } else {
-        Err(AppError::conflict("report_country_unsupported"))
-    }
-}
-
-fn operators(st: &AppState) -> Result<Vec<FlexyOperator>, AppError> {
-    require_algerian_regulatory_profile(st)?;
+pub(crate) fn operators(st: &AppState) -> Result<Vec<FlexyOperator>, AppError> {
+    super::packs::require_algerian_regulatory_profile(st)?;
     st.require(Permission::SalesCreate)?;
     let pack = st.datapack.clone();
     st.db.read(move |c| flexy::operators(c, &pack))
@@ -114,7 +106,7 @@ pub(crate) fn line(
     phone: String,
     amount: Money,
 ) -> Result<CartLine, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     st.require(Permission::SalesCreate)?;
     let pack = st.datapack.clone();
     st.db
@@ -125,7 +117,7 @@ pub(crate) fn line(
 /// recorded on the main PC as the till's user (`flexy.purchase`), and the cash paid from the
 /// drawer goes out of this till's drawer (`route::keep_cash`, Task 20 review).
 pub(crate) fn purchase(st: &AppState, input: FloatPurchase) -> Result<FloatEntry, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     if let Some(done) =
         forward_money::<FloatEntry>(st, "flexy.purchase", json!({ "input": input }), false)?
     {
@@ -138,7 +130,7 @@ pub(crate) fn purchase(st: &AppState, input: FloatPurchase) -> Result<FloatEntry
 }
 
 pub(crate) fn balances(st: &AppState) -> Result<Vec<(String, Money)>, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     st.require(Permission::SalesCreate)?;
     let pack = st.datapack.clone();
     st.db.read(move |c| flexy::balances(c, &pack))
@@ -151,7 +143,7 @@ pub(crate) fn entries(
     from: String,
     to: String,
 ) -> Result<Vec<FloatEntry>, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     st.require(Permission::ReportsCash)?;
     st.db
         .read(move |c| flexy::entries(c, operator.as_deref(), &from, &to))
