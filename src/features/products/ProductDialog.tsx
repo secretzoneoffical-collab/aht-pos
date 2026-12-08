@@ -75,7 +75,12 @@ export function ProductDialog({
       session={session}
       onClose={onClose}
       units={units.data.filter((u) => !u.archived)}
-      rates={rates.data.filter((r) => r.active)}
+      rates={rates.data.filter(
+        (r) =>
+          r.active &&
+          (datapack.data.vat.rates.some((countryRate) => countryRate.code === r.code) ||
+            product?.taxRateId === r.id),
+      )}
       categories={categories.data.filter((c) => !c.archived)}
       levels={levels.data.filter((l) => !l.isDefault && !l.archived)}
       countryCode={datapack.data.countryCode}
