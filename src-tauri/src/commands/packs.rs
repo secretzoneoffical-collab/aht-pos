@@ -139,16 +139,21 @@ pub async fn departments_archive(
     blocking(move || archive_department(&st, id)).await
 }
 
-pub(crate) fn state(st: &AppState) -> Result<PackState, AppError> {
-    st.session()?;
-    let mut state = st.db.read(packs::state)?;
-    if !st.datapack.is_algerian() {
+fn supported_country_state(mut state: PackState, algerian: bool) -> PackState {
+    if !algerian {
         state.modules.retain(|module| !module.requires_algerian_profile());
         state
             .template_modules
             .retain(|module| !module.requires_algerian_profile());
     }
-    Ok(state)
+    state
+}
+
+pub(crate) fn state(st: &AppState) -> Result<PackState, AppError> {
+    st.session()?;
+    let algerian = st.datapack.is_algerian();
+    let state = st.db.read(packs::state)?;
+    Ok(supported_country_state(state, algerian))
 }
 
 pub(crate) fn apply_template(
@@ -176,8 +181,11 @@ pub(crate) fn set_modules(st: &AppState, modules: Vec<Module>) -> Result<PackSta
     }
     let actor = st.require(Permission::SettingsCompany)?.actor();
     let pack = st.datapack.clone();
-    st.db
-        .write(move |tx| packs::switch_modules(tx, &actor, &pack, &modules))
+    let algerian = pack.is_algerian();
+    st.db.write(move |tx| {
+        let state = packs::switch_modules(tx, &actor, &pack, &modules)?;
+        Ok(supported_country_state(state, algerian))
+    })
 }
 
 pub(crate) fn reset_modules(st: &AppState) -> Result<PackState, AppError> {
@@ -185,7 +193,11 @@ pub(crate) fn reset_modules(st: &AppState) -> Result<PackState, AppError> {
         return Ok(done);
     }
     let actor = st.require(Permission::SettingsCompany)?.actor();
-    st.db.write(move |tx| packs::reset_modules(tx, &actor))
+    let algerian = st.datapack.is_algerian();
+    st.db.write(move |tx| {
+        let state = packs::reset_modules(tx, &actor)?;
+        Ok(supported_country_state(state, algerian))
+    })
 }
 
 pub(crate) fn set_till_mode(st: &AppState, mode: TillMode) -> Result<PackState, AppError> {
