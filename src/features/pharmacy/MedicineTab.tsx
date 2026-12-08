@@ -9,6 +9,7 @@ import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { formatDZD } from "@/lib/format";
 import { useChifaOf, useEquivalents, usePharmacyProduct, useSetPharmacyProduct } from "@/lib/ipc/pharmacy";
+import { useDatapack } from "@/lib/ipc/app";
 import type { PharmacyProduct, Product } from "@/lib/ipc/types";
 import { formatQty } from "@/lib/numeric";
 import { useErrorText } from "@/lib/use-error-text";
@@ -54,7 +55,9 @@ function MedicineForm({
   const [schedule, setSchedule] = useState(current?.schedule ?? "");
   const [prescription, setPrescription] = useState(current?.prescriptionRequired ?? false);
   const save = useSetPharmacyProduct();
-  const chifa = useChifaOf(product.id);
+  const { data: datapack } = useDatapack();
+  const algerianProfile = datapack?.countryCode === "DZ";
+  const chifa = useChifaOf(algerianProfile ? product.id : null);
   const equivalents = useEquivalents(current?.dci ? product.id : null);
 
   const submit = () =>
@@ -116,7 +119,8 @@ function MedicineForm({
           </Button>
         </div>
       ) : null}
-      <p className="rounded-control bg-surface-2 p-3">
+      {algerianProfile ? (
+        <p className="rounded-control bg-surface-2 p-3">
         {chifa.data ? (
           <>
             <span className="font-semibold">
@@ -129,7 +133,8 @@ function MedicineForm({
         ) : (
           <span className="text-ink-2">{t("pharmacy:noChifa")}</span>
         )}
-      </p>
+        </p>
+      ) : null}
       {current?.dci ? (
         <section className="flex flex-col gap-2" aria-labelledby={`${id}-same`}>
           <h3 id={`${id}-same`} className="text-lg font-semibold">
