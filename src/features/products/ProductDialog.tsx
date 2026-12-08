@@ -138,11 +138,12 @@ function ProductEditor({
   const standardEgyptRate = rates.find((r) => r.code === "VAT14");
   const noEgyptVatRate = rates.find((r) => r.code === "VAT0");
   const initialValues = product ? toForm(product, lang) : emptyForm(units[0]?.id ?? "", defaultRate);
-  // Normalize legacy Algerian product assignments to Egypt's 14% default when an Egyptian
-  // product is opened. A previously zero-rated product remains VAT-off.
+  // Normalize foreign legacy assignments to Egypt's 14% default. Preserve VAT-off only when
+  // the product already carries the explicit Egypt VAT0 choice.
   if (product && countryCode === "EG") {
+    const existingRateCode = rates.find((rate) => rate.id === product.taxRateId)?.code;
     initialValues.taxRateId =
-      product.taxRateBp === 0
+      existingRateCode === "VAT0"
         ? (noEgyptVatRate?.id ?? initialValues.taxRateId)
         : (standardEgyptRate?.id ?? initialValues.taxRateId);
   }
