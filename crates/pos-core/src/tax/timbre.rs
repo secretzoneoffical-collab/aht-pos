@@ -68,6 +68,9 @@ pub enum StampTreatment {
 
 /// The legal treatment of `method` under `pack` (the pack lists the exempt tenders by name).
 pub fn treatment(pack: &Pack, method: PaymentMethod) -> StampTreatment {
+    if !pack.is_algerian() {
+        return StampTreatment::Exempt;
+    }
     let listed = pack
         .stamp_duty
         .exempt_tenders
@@ -130,6 +133,9 @@ pub fn duty(stamp: &StampDuty, amount: Money) -> Money {
 /// The duty on a cash payment of `cash_centimes` (a sale's cash part, or a later credit
 /// settlement received in cash). Amounts beyond `i64` saturate.
 pub fn for_cash_amount(pack: &Pack, cash_centimes: Money) -> Money {
+    if !pack.is_algerian() {
+        return Money::ZERO;
+    }
     duty(&pack.stamp_duty, cash_centimes)
 }
 
@@ -177,6 +183,17 @@ mod tests {
 
     fn da(dinars: i64, centimes: i64) -> Money {
         Money(dinars * 100 + centimes)
+    }
+
+    #[test]
+    fn stamp_duty_is_not_applied_outside_the_algerian_profile() {
+        let mut p = pack();
+        p.country_code = "EG".into();
+        assert_eq!(
+            treatment(&p, PaymentMethod::Cash),
+            StampTreatment::Exempt
+        );
+        assert_eq!(for_cash_amount(&p, da(1_000, 0)), Money::ZERO);
     }
 
     #[test]
