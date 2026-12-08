@@ -141,7 +141,14 @@ pub async fn departments_archive(
 
 pub(crate) fn state(st: &AppState) -> Result<PackState, AppError> {
     st.session()?;
-    st.db.read(packs::state)
+    let mut state = st.db.read(packs::state)?;
+    if !st.datapack.is_algerian() {
+        state.modules.retain(|module| !module.requires_algerian_profile());
+        state
+            .template_modules
+            .retain(|module| !module.requires_algerian_profile());
+    }
+    Ok(state)
 }
 
 pub(crate) fn apply_template(
