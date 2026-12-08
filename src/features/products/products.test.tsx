@@ -144,6 +144,8 @@ describe("ProductsScreen", () => {
     await user.click(await screen.findByRole("button", { name: "Nouveau produit" }));
     const dialog = await screen.findByRole("dialog", { name: "Nouveau produit" });
     expect(within(dialog).getByLabelText("TVA")).toHaveValue("tr-eg-14");
+    expect(within(dialog).queryByRole("option", { name: "TVA 19 %" })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole("option", { name: "TVA 9 %" })).not.toBeInTheDocument();
   });
 
   it("does not silently select a legacy tax rate when the Egyptian standard rate is missing", async () => {
