@@ -222,6 +222,7 @@ pub(crate) fn check_chifa(
     token: String,
     mapping: ChifaMapping,
 ) -> Result<ChifaCheck, AppError> {
+    super::packs::require_algerian_regulatory_profile(st)?;
     let session = st.require(Permission::ProductsEdit)?;
     let (_, rows) = staged_rows(st, &session, &token)?;
     st.db.read(move |c| {
@@ -236,6 +237,7 @@ pub(crate) fn apply_chifa(
     token: String,
     mapping: ChifaMapping,
 ) -> Result<ChifaApplied, AppError> {
+    super::packs::require_algerian_regulatory_profile(st)?;
     let session = st.require(Permission::ProductsEdit)?;
     let (file_name, rows) = staged_rows(st, &session, &token)?;
     let done = match forward(
@@ -257,6 +259,7 @@ pub(crate) fn apply_chifa_rows(
     rows: Vec<Vec<String>>,
     mapping: ChifaMapping,
 ) -> Result<ChifaApplied, AppError> {
+    super::packs::require_algerian_regulatory_profile(st)?;
     let actor = st.require(Permission::ProductsEdit)?.actor();
     st.db
         .write(move |tx| chifa::apply(tx, &actor, &rows, &mapping, &file_name))
@@ -267,6 +270,7 @@ pub(crate) fn chifa_prices(
     text: String,
     limit: u32,
 ) -> Result<Vec<ChifaPrice>, AppError> {
+    super::packs::require_algerian_regulatory_profile(st)?;
     st.require(Permission::ProductsView)?;
     st.db.read(move |c| {
         packs::require(c, Module::Pharmacy)?;
@@ -278,6 +282,7 @@ pub(crate) fn chifa_price_of(
     st: &AppState,
     product_id: String,
 ) -> Result<Option<ChifaPrice>, AppError> {
+    super::packs::require_algerian_regulatory_profile(st)?;
     st.require_any(MEDICINE_READ)?;
     st.db.read(move |c| {
         packs::require(c, Module::Pharmacy)?;
