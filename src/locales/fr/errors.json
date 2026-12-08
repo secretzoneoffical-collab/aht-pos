@@ -384,6 +384,7 @@
   "datapack_signature_invalid": "Ce fichier réglementaire ne vient pas de DZBuild (sa signature manque ou est fausse) : il n'a pas été installé.",
   "datapack_file_invalid": "Ce fichier réglementaire est illisible ou incomplet.",
   "datapack_older": "Ce fichier réglementaire n'est pas plus récent que celui en service.",
+  "datapack_country_mismatch": "Ce fichier réglementaire appartient à un autre profil de pays et n'a pas été installé.",
   "key_map_invalid": "Choisissez une touche libre parmi F1 à F12 (sauf F11), Ctrl+0 à Ctrl+9 ou Échap.",
   "customer_has_open_items": "Ce client a encore un solde, des arrhes, une commande, une réparation, un bon ou un rendez-vous en cours : réglez-les d'abord.",
   "license_required": "Ce PC n'a pas de licence DZBuild POS : vous pouvez consulter, exporter et sauvegarder vos données, mais pas vendre ni modifier. Activez une licence dans Réglages › Licence.",
