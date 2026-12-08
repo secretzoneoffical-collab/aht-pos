@@ -22,7 +22,10 @@ function mockCatalogue(extra: Record<string, Handler> = {}) {
     catalog_categories_list: () => categoriesFixture,
     catalog_units_list: () => unitsFixture,
     catalog_tax_rates_list: () => taxRatesFixture,
-    datapack_get: () => ({ countryCode: "DZ" }),
+    datapack_get: () => ({
+      countryCode: "DZ",
+      vat: { rates: [{ code: "TVA19" }, { code: "TVA9" }, { code: "EXO" }] },
+    }),
     catalog_price_levels_list: () => priceLevelsFixture,
     products_grid: () => productHitsFixture,
     products_catalog: () => productHitsFixture,
