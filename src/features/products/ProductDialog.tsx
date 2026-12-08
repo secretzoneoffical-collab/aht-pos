@@ -361,7 +361,9 @@ function ProductEditor({
                       onCheckedChange={(checked) =>
                         setValue(
                           "taxRateId",
-                          checked === true ? (standardEgyptRate?.id ?? "") : (noEgyptVatRate?.id ?? ""),
+                          checked === true
+                            ? (standardEgyptRate?.id ?? "")
+                            : (noEgyptVatRate?.id ?? ""),
                           { shouldDirty: true, shouldValidate: true },
                         )
                       }
