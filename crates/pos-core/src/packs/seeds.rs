@@ -92,10 +92,17 @@ pub(crate) fn service_tax_code<'a>(pack: &'a Pack, legacy_code: &'a str) -> Opti
     if pack.vat.rates.iter().any(|rate| rate.code == legacy_code) {
         return Some(legacy_code);
     }
-    if legacy_code == "EXO" || pack.vat.rates.len() != 1 {
+    if legacy_code == "EXO" {
         return None;
     }
-    Some(pack.vat.rates[0].code.as_str())
+    // Template services should use the sole positive standard rate. A country pack may also
+    // expose VAT0 as the product-level "VAT off" choice without making taxable defaults ambiguous.
+    let mut standard = pack.vat.rates.iter().filter(|rate| rate.rate_bp > 0);
+    let rate = standard.next()?;
+    if standard.next().is_some() {
+        return None;
+    }
+    Some(rate.code.as_str())
 }
 
 /// `service_product` with owned names (names built at run time, e.g. from the data pack).
