@@ -229,6 +229,55 @@ describe("ProductsScreen", () => {
     expect(updated[0]).toMatchObject({ id: "p-milk", input: { taxRateId: "tr-eg-14" } });
   });
 
+  it("keeps an explicitly VAT-off Egyptian product switched off when edited", async () => {
+    const updated: unknown[] = [];
+    const egyptRates = [
+      {
+        id: "tr-eg-14",
+        code: "VAT14",
+        rateBp: 1_400,
+        nameAr: "14%",
+        nameFr: "TVA 14 %",
+        nameEn: "VAT 14%",
+        active: true,
+        validFrom: null,
+        validTo: null,
+      },
+      {
+        id: "tr-eg-0",
+        code: "VAT0",
+        rateBp: 0,
+        nameAr: "بدون ضريبة",
+        nameFr: "Sans TVA",
+        nameEn: "No VAT",
+        active: true,
+        validFrom: null,
+        validTo: null,
+      },
+    ];
+    mockCatalogue({
+      catalog_tax_rates_list: () => egyptRates,
+      datapack_get: () => ({
+        countryCode: "EG",
+        vat: { rates: [{ code: "VAT14" }, { code: "VAT0" }] },
+      }),
+      products_get: () => ({ ...productFixture, taxRateId: "tr-eg-0" }),
+      products_update: (args) => {
+        updated.push(args);
+        return productFixture;
+      },
+    });
+    const user = userEvent.setup();
+    renderWithProviders(<ProductsScreen session={ownerSession} />, { route: "/products" });
+    await user.click(await screen.findByRole("row", { name: /Lait Candia 1 L/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Lait Candia 1 L" });
+    const vatToggle = within(dialog).getByRole("checkbox", { name: "Appliquer la TVA à 14 %" });
+    expect(vatToggle).not.toBeChecked();
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer le produit" }));
+    await waitFor(() => expect(updated).toHaveLength(1));
+    expect(updated[0]).toMatchObject({ id: "p-milk", input: { taxRateId: "tr-eg-0" } });
+  });
+
   it("does not silently select a legacy tax rate when the Egyptian standard rate is missing", async () => {
     mockCatalogue({
       catalog_tax_rates_list: () => taxRatesFixture,
