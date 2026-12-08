@@ -149,7 +149,10 @@ describe("ProductsScreen", () => {
     ];
     mockCatalogue({
       catalog_tax_rates_list: () => egyptRates,
-      datapack_get: () => ({ countryCode: "EG", vat: { rates: [{ code: "VAT14" }, { code: "VAT0" }] } }),
+      datapack_get: () => ({
+        countryCode: "EG",
+        vat: { rates: [{ code: "VAT14" }, { code: "VAT0" }] },
+      }),
       products_create: (args) => {
         created.push(args);
         return productFixture;
