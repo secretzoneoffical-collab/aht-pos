@@ -28,13 +28,21 @@ pub struct Pack {
     /// Accepted NIF digit counts (15, or 18 for a secondary establishment).
     pub nif_lengths: Vec<u32>,
     pub vat: Vat,
+    /// Algeria-only rules. Defaults let other countries omit them; consumers must check country capability.
+    #[serde(default)]
     pub stamp_duty: StampDuty,
+    #[serde(default)]
     pub ifu: Ifu,
+    #[serde(default)]
     pub zakat: Zakat,
-    /// Legal consumer price ceilings of subsidised staples (PRC-012, M8).
+    /// Legal consumer price ceilings of subsidised staples (Algeria profile).
+    #[serde(default)]
     pub regulated: Regulated,
-    /// The mobile operators and their number prefixes (flexy top-ups, M8).
+    /// Algeria-specific mobile operators and number prefixes.
+    #[serde(default)]
     pub mobile_operators: Vec<MobileOperator>,
+    /// Algeria-specific fiscal declarations and thresholds.
+    #[serde(default)]
     pub fiscal: Fiscal,
     pub wilayas: Vec<Wilaya>,
     /// EAN-13 weight/price layouts of the restricted range 2x (spec §8, HW-030).
@@ -79,6 +87,12 @@ pub struct StampDuty {
     pub progressive: bool,
     pub exempt_tenders: Vec<String>,
     pub source: String,
+}
+
+impl Default for StampDuty {
+    fn default() -> Self {
+        Self { exempt_up_to: Money::ZERO, tranche: Money::ZERO, minimum: Money::ZERO, brackets: Vec::new(), progressive: false, exempt_tenders: Vec::new(), source: String::new() }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -146,6 +160,22 @@ pub struct MobileOperator {
     pub name_en: String,
     /// Leading digits of the operator's 10-digit national numbers (`06` for Mobilis).
     pub prefixes: Vec<String>,
+}
+
+impl Default for Ifu {
+    fn default() -> Self {
+        Self { threshold: Money::ZERO, auto_entrepreneur_threshold: Money::ZERO, goods_rate_bp: 0, services_rate_bp: 0, auto_entrepreneur_rate_bp: 0, minimum: Money::ZERO, auto_entrepreneur_minimum: Money::ZERO, source: String::new() }
+    }
+}
+
+impl Default for Zakat {
+    fn default() -> Self {
+        Self { nisab: Money::ZERO, hijri_year: 0, rate_bp: 0, source: String::new() }
+    }
+}
+
+impl Default for Regulated {
+    fn default() -> Self { Self { source: String::new(), items: Vec::new() } }
 }
 
 /// The G50 lines the helper fills, by key (their boxes come from the pack).
@@ -252,46 +282,57 @@ impl Pack {
         {
             return Err(invalid("vat rates"));
         }
-        let ifu = &self.ifu;
-        let mut rates = self.vat.rates.iter().map(|r| r.rate_bp).chain([
-            ifu.goods_rate_bp,
-            ifu.services_rate_bp,
-            ifu.auto_entrepreneur_rate_bp,
-        ]);
-        if rates.any(|bp| !(0..=BP_SCALE).contains(&i64::from(bp))) {
-            return Err(invalid("rate out of range"));
-        }
-        let stamp = &self.stamp_duty;
-        if stamp.exempt_up_to < Money::ZERO
-            || stamp.tranche <= Money::ZERO
-            || stamp.minimum < Money::ZERO
-            || stamp.brackets.iter().any(|b| b.per_tranche <= Money::ZERO)
-        {
-            return Err(invalid("stamp duty amounts"));
-        }
-        let brackets = &stamp.brackets;
-        if brackets.is_empty() {
-            return Err(invalid("stamp duty brackets"));
-        }
-        let mut floor = stamp.exempt_up_to;
-        for (index, bracket) in brackets.iter().enumerate() {
-            let last = index + 1 == brackets.len();
-            match bracket.up_to {
-                Some(up_to) if !last && up_to > floor => floor = up_to,
-                None if last => {}
-                _ => return Err(invalid("stamp duty brackets")),
+        if self.is_algerian() {
+            let ifu = &self.ifu;
+            let mut rates = self.vat.rates.iter().map(|r| r.rate_bp).chain([
+                ifu.goods_rate_bp,
+                ifu.services_rate_bp,
+                ifu.auto_entrepreneur_rate_bp,
+            ]);
+            if rates.any(|bp| !(0..=BP_SCALE).contains(&i64::from(bp))) {
+                return Err(invalid("rate out of range"));
             }
-        }
-        let fiscal = &self.fiscal;
-        if G50_KEYS
-            .iter()
-            .any(|k| fiscal.g50.boxes.get(*k).is_none_or(|b| b.trim().is_empty()))
-            || !matches!(fiscal.g50.exempt_block.as_str(), "9" | "19")
+            let stamp = &self.stamp_duty;
+            if stamp.exempt_up_to < Money::ZERO
+                || stamp.tranche <= Money::ZERO
+                || stamp.minimum < Money::ZERO
+                || stamp.brackets.iter().any(|b| b.per_tranche <= Money::ZERO)
+            {
+                return Err(invalid("stamp duty amounts"));
+            }
+            let brackets = &stamp.brackets;
+            if brackets.is_empty() {
+                return Err(invalid("stamp duty brackets"));
+            }
+            let mut floor = stamp.exempt_up_to;
+            for (index, bracket) in brackets.iter().enumerate() {
+                let last = index + 1 == brackets.len();
+                match bracket.up_to {
+                    Some(up_to) if !last && up_to > floor => floor = up_to,
+                    None if last => {}
+                    _ => return Err(invalid("stamp duty brackets")),
+                }
+            }
+            let fiscal = &self.fiscal;
+            if G50_KEYS
+                .iter()
+                .any(|k| fiscal.g50.boxes.get(*k).is_none_or(|b| b.trim().is_empty()))
+                || !matches!(fiscal.g50.exempt_block.as_str(), "9" | "19")
+            {
+                return Err(invalid("g50 form"));
+            }
+            if !fiscal.cash_deduction_limit.is_positive() || fiscal.retention_years < 10 {
+                return Err(invalid("fiscal thresholds"));
+            }
+    
+        } else if !self.stamp_duty.brackets.is_empty()
+            || !self.ifu.source.is_empty()
+            || !self.zakat.source.is_empty()
+            || !self.regulated.items.is_empty()
+            || !self.mobile_operators.is_empty()
+            || !self.fiscal.g50.boxes.is_empty()
         {
-            return Err(invalid("g50 form"));
-        }
-        if !fiscal.cash_deduction_limit.is_positive() || fiscal.retention_years < 10 {
-            return Err(invalid("fiscal thresholds"));
+            return Err(invalid("foreign country contains algerian rules"));
         }
         crate::catalog::scale_codes::validate_layouts(&self.scale_barcodes.default_layouts)
             .map_err(|_| invalid("scale barcode layouts"))?;
