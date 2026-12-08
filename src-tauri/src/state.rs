@@ -865,7 +865,7 @@ impl AppState {
     pub fn for_tests_with(hw: pos_hw::Registry, notify: Notifier) -> SharedState {
         let db = Db::open_memory().unwrap();
         let terminal = pos_core::setup::bootstrap(&db).unwrap();
-        let datapack = Arc::new(datapack::egyptian().unwrap());
+        let datapack = Arc::new(datapack::bundled().unwrap());
         let pack = datapack.clone();
         db.write(move |tx| pos_core::catalog::ensure_defaults(tx, &pack))
             .unwrap();
@@ -932,7 +932,7 @@ impl AppState {
         )
         .unwrap();
         let terminal = pos_core::setup::bootstrap(&db).unwrap();
-        let datapack = Arc::new(datapack::egyptian().unwrap());
+        let datapack = Arc::new(datapack::bundled().unwrap());
         let pack = datapack.clone();
         db.write(move |tx| pos_core::catalog::ensure_defaults(tx, &pack))
             .unwrap();
