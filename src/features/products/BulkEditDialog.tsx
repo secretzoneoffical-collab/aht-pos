@@ -7,6 +7,7 @@ import { Dialog } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useCategories, useTaxRates } from "@/lib/ipc/catalog";
+import { useDatapack } from "@/lib/ipc/app";
 import { useBulkEdit } from "@/lib/ipc/product-extras";
 import type { BulkEdit } from "@/lib/ipc/types";
 import { localizedName } from "@/lib/names";
@@ -26,7 +27,10 @@ export function BulkEditDialog({ productIds, onClose }: { productIds: string[]; 
   const lang = useLang();
   const errorText = useErrorText();
   const categories = (useCategories().data ?? []).filter((c) => !c.archived);
-  const rates = (useTaxRates().data ?? []).filter((r) => r.active);
+  const datapack = useDatapack();
+  const rates = (useTaxRates().data ?? []).filter(
+    (r) => r.active && (datapack.data?.vat.rates.some((countryRate) => countryRate.code === r.code) ?? false),
+  );
   const edit = useBulkEdit();
   const [categoryId, setCategoryId] = useState("");
   const [taxRateId, setTaxRateId] = useState("");
