@@ -320,8 +320,8 @@ mod country_state_tests {
             customised: false,
         };
         let visible = supported_country_state(state, false);
-        assert_eq!(visible.modules, [Module::Staff]);
-        assert_eq!(visible.template_modules, [Module::Staff]);
+        assert_eq!(visible.modules, vec![Module::Staff]);
+        assert_eq!(visible.template_modules, vec![Module::Staff]);
     }
 
     #[test]
