@@ -380,9 +380,12 @@ impl Pack {
                     (Some(Ok(start)), Some(Ok(end))) => end >= start,
                     _ => false,
                 };
+                let mut applicability = std::collections::BTreeSet::new();
                 !r.code.is_empty()
                     && (0..=BP_SCALE).contains(&i64::from(r.rate_bp))
-                    && r.applies_to.iter().all(|key| !key.trim().is_empty())
+                    && r.applies_to.iter().all(|key| {
+                        !key.trim().is_empty() && applicability.insert(key.as_str())
+                    })
                     && dates_valid
                     && codes.insert(r.code.as_str())
             })
