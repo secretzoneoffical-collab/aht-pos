@@ -442,7 +442,10 @@ mod tests {
         let (active, skipped) = load_best(dir.path(), egypt.clone(), "2026-12-08", &test_key());
         assert_eq!(active.country_code, "EG");
         assert_eq!(active.id, egypt.id);
-        assert!(skipped.is_empty(), "a valid other-country pack is ignored, not treated as corrupt");
+        assert!(
+            skipped.is_empty(),
+            "a valid other-country pack is ignored, not treated as corrupt"
+        );
     }
 
     #[test]
