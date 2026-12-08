@@ -120,7 +120,8 @@ describe("ProductsScreen", () => {
     });
   });
 
-  it("defaults new Egyptian products to VAT14 even when legacy Algerian rates remain", async () => {
+  it("defaults Egyptian products to 14% VAT and lets the user turn VAT off per product", async () => {
+    const created: unknown[] = [];
     const egyptRates = [
       {
         id: "tr-eg-14",
@@ -133,19 +134,42 @@ describe("ProductsScreen", () => {
         validFrom: null,
         validTo: null,
       },
+      {
+        id: "tr-eg-0",
+        code: "VAT0",
+        rateBp: 0,
+        nameAr: "بدون ضريبة",
+        nameFr: "Sans TVA",
+        nameEn: "No VAT",
+        active: true,
+        validFrom: null,
+        validTo: null,
+      },
       ...taxRatesFixture,
     ];
     mockCatalogue({
       catalog_tax_rates_list: () => egyptRates,
       datapack_get: () => ({ countryCode: "EG" }),
+      products_create: (args) => {
+        created.push(args);
+        return productFixture;
+      },
     });
     const user = userEvent.setup();
     renderWithProviders(<ProductsScreen session={ownerSession} />, { route: "/products" });
     await user.click(await screen.findByRole("button", { name: "Nouveau produit" }));
     const dialog = await screen.findByRole("dialog", { name: "Nouveau produit" });
-    expect(within(dialog).getByLabelText("TVA")).toHaveValue("tr-eg-14");
+    const vatToggle = within(dialog).getByRole("checkbox", { name: "Appliquer la TVA à 14 %" });
+    expect(vatToggle).toBeChecked();
+    await user.click(vatToggle);
+    expect(vatToggle).not.toBeChecked();
     expect(within(dialog).queryByRole("option", { name: "TVA 19 %" })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole("option", { name: "TVA 9 %" })).not.toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText("Nom en français"), "Article sans TVA");
+    await user.type(within(dialog).getByLabelText("Prix de vente"), "100");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer le produit" }));
+    await waitFor(() => expect(created).toHaveLength(1));
+    expect(created[0]).toMatchObject({ input: { taxRateId: "tr-eg-0" } });
   });
 
   it("does not silently select a legacy tax rate when the Egyptian standard rate is missing", async () => {
@@ -157,7 +181,9 @@ describe("ProductsScreen", () => {
     renderWithProviders(<ProductsScreen session={ownerSession} />, { route: "/products" });
     await user.click(await screen.findByRole("button", { name: "Nouveau produit" }));
     const dialog = await screen.findByRole("dialog", { name: "Nouveau produit" });
-    expect(within(dialog).getByLabelText("TVA")).toHaveValue("");
+    expect(
+      within(dialog).getByRole("checkbox", { name: "Appliquer la TVA à 14 %" }),
+    ).toBeDisabled();
   });
 
   it("refuses a product without a name or a price", async () => {
