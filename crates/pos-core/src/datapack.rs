@@ -541,9 +541,14 @@ pub fn parse(json: &str) -> Result<Pack, AppError> {
     Ok(pack)
 }
 
-/// The pack compiled into this build.
+/// The legacy Algerian pack retained for backward-compatibility tests and old signed data.
 pub fn bundled() -> Result<Pack, AppError> {
     parse(BUNDLED_JSON)
+}
+
+/// The Egyptian country profile used by the AHT POS Egypt application build.
+pub fn egyptian() -> Result<Pack, AppError> {
+    parse(EGYPT_JSON)
 }
 
 #[cfg(test)]
