@@ -1,8 +1,9 @@
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { Badge } from "@/components/ui/badge";
-import { READY_RELEASES } from "@/features/packs/modules";
+import { READY_RELEASES, modulesForCountry } from "@/features/packs/modules";
 import { useTemplates } from "@/lib/ipc/packs";
+import { useDatapack } from "@/lib/ipc/app";
 import type { ShopActivity, TemplateInfo } from "@/lib/ipc/types";
 import { useErrorText } from "@/lib/use-error-text";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,7 @@ export function TemplateCards({
   onChange: (activity: ShopActivity) => void;
 }) {
   const { t } = useTranslation();
+  const { data: datapack } = useDatapack();
   const id = useId();
   const groups = [
     { key: "ready", items: templates.filter((tpl) => READY_RELEASES.includes(tpl.release)) },
@@ -111,7 +113,7 @@ function TemplateCard({
       <span id={`${id}-details`} className="flex flex-col gap-1">
         <span className="text-sm text-ink-2">{t(`packs:tillModes.${template.tillMode}.name`)}</span>
         <span className="flex flex-wrap gap-1">
-          {template.modules.map((module) => (
+          {modulesForCountry(template.modules, datapack?.countryCode).map((module) => (
             <Badge key={module} className="px-2 text-xs">
               {t(`packs:modules.${module}.name`)}
             </Badge>
