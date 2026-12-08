@@ -1135,6 +1135,61 @@ mod tests {
     }
 
     #[test]
+    fn egypt_setup_moves_legacy_products_to_vat14_and_preserves_vat_off_choice() {
+        let db = Db::open_memory().unwrap();
+        let algeria = crate::datapack::bundled().unwrap();
+        db.write(move |tx| crate::catalog::ensure_defaults(tx, &algeria))
+            .unwrap();
+        let tva19 = db
+            .read(|conn| tax_rates::by_code(conn, "TVA19"))
+            .unwrap()
+            .unwrap()
+            .id;
+        let exo = db
+            .read(|conn| tax_rates::by_code(conn, "EXO"))
+            .unwrap()
+            .unwrap()
+            .id;
+        let taxable = add(&db, milk(&tva19)).unwrap();
+        let mut previously_exempt = milk(&exo);
+        previously_exempt.reference = Some("LT-EX".into());
+        previously_exempt.barcodes.clear();
+        let previously_exempt = add(&db, previously_exempt).unwrap();
+
+        let egypt = crate::datapack::egyptian().unwrap();
+        db.write(move |tx| crate::catalog::ensure_defaults(tx, &egypt))
+            .unwrap();
+        for id in [&taxable.id, &previously_exempt.id] {
+            let product = db.read(|conn| get(conn, id)).unwrap();
+            assert_eq!(product.tax_rate_bp, Rate(1_400));
+            let code = db
+                .read(|conn| Ok(tax_rates::get(conn, &product.tax_rate_id)?.code))
+                .unwrap();
+            assert_eq!(code, "VAT14");
+        }
+
+        let vat0 = db
+            .read(|conn| tax_rates::by_code(conn, "VAT0"))
+            .unwrap()
+            .unwrap()
+            .id;
+        let no_vat = add(
+            &db,
+            ProductInput::simple("No VAT item", UNIT_PIECE_ID, &vat0, Money(100)),
+        )
+        .unwrap();
+        let egypt = crate::datapack::egyptian().unwrap();
+        db.write(move |tx| crate::catalog::ensure_defaults(tx, &egypt))
+            .unwrap();
+        let preserved = db.read(|conn| get(conn, &no_vat.id)).unwrap();
+        assert_eq!(preserved.tax_rate_bp, Rate::ZERO);
+        let code = db
+            .read(|conn| Ok(tax_rates::get(conn, &preserved.tax_rate_id)?.code))
+            .unwrap();
+        assert_eq!(code, "VAT0");
+    }
+
+    #[test]
     fn create_reads_back_everything_and_audits() {
         let (db, tva) = catalog_db();
         let p = add(&db, milk(&tva)).unwrap();
