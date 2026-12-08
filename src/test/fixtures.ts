@@ -215,10 +215,12 @@ export const settingsValues: Record<string, unknown> = {
 };
 
 export const packFixture = {
-  nifLengths: [15, 18],
+  countryCode: "EG",
+  nifLengths: [9],
+  scheduleTaxes: [],
   wilayas: [
-    { code: "16", nameAr: "الجزائر", nameFr: "Alger", nameEn: "Algiers", since: 1974, splitFrom: null },
-    { code: "31", nameAr: "وهران", nameFr: "Oran", nameEn: "Oran", since: 1974, splitFrom: null },
+    { code: "01", nameAr: "القاهرة", nameFr: "Le Caire", nameEn: "Cairo", since: 0, splitFrom: null },
+    { code: "14", nameAr: "الجيزة", nameFr: "Gizeh", nameEn: "Giza", since: 0, splitFrom: null },
   ],
 };
 
