@@ -76,6 +76,9 @@ pub fn install(
     public_key: &str,
 ) -> Result<InstalledPack, AppError> {
     let pack = verify(json, sig, public_key)?;
+    if pack.country_code != current.country_code {
+        return Err(AppError::conflict("datapack_country_mismatch"));
+    }
     if pack.version <= current.version {
         return Err(AppError::rejected(
             json!({ "current": current.version, "offered": pack.version }),
@@ -87,7 +90,8 @@ pub fn install(
         .chars()
         .filter(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '-')
         .collect();
-    let file_name = format!("dz-datapack-{safe}.json");
+    let country = pack.country_code.to_ascii_lowercase();
+    let file_name = format!("{country}-datapack-{safe}.json");
     std::fs::create_dir_all(dir)?;
     std::fs::write(dir.join(&file_name), json)?;
     std::fs::write(dir.join(format!("{file_name}.sig")), sig)?;
@@ -157,7 +161,11 @@ pub fn load_best(dir: &Path, bundled: Pack, today: &str, public_key: &str) -> (P
     let best = packs
         .into_iter()
         .map(|(_, pack)| pack)
-        .filter(|p| p.version > bundled.version && p.valid_from.as_str() <= today)
+        .filter(|p| {
+            p.country_code == bundled.country_code
+                && p.version > bundled.version
+                && p.valid_from.as_str() <= today
+        })
         .max_by_key(|p| p.version)
         .unwrap_or(bundled);
     (best, skipped)
@@ -400,6 +408,23 @@ mod tests {
             [installed],
             "the installed pack is listed"
         );
+    }
+
+    #[test]
+    fn a_data_pack_cannot_switch_the_installed_country_profile() {
+        let dir = tempfile::tempdir().unwrap();
+        let (json, sig) = (
+            fixture("dz-datapack-test-v2.json"),
+            fixture("dz-datapack-test-v2.json.sig"),
+        );
+        let egypt = crate::datapack::parse(crate::datapack::EGYPT_JSON).unwrap();
+        assert_eq!(
+            install(dir.path(), &json, &sig, &egypt, &test_key())
+                .unwrap_err()
+                .code(),
+            "datapack_country_mismatch"
+        );
+        assert!(super::installed(dir.path(), &test_key()).is_empty());
     }
 
     #[test]
