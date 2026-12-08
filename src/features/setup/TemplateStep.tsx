@@ -113,7 +113,7 @@ function TemplateCard({
       <span id={`${id}-details`} className="flex flex-col gap-1">
         <span className="text-sm text-ink-2">{t(`packs:tillModes.${template.tillMode}.name`)}</span>
         <span className="flex flex-wrap gap-1">
-          {modulesForCountry(template.modules, datapack?.countryCode).map((module) => (
+          {modulesForCountry(template.modules, datapack?.countryCode ?? "EG").map((module) => (
             <Badge key={module} className="px-2 text-xs">
               {t(`packs:modules.${module}.name`)}
             </Badge>
