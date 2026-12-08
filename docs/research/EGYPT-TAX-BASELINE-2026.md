@@ -44,7 +44,7 @@ Law 153/2026 amends Stamp Duty Law 111/1980 for transactions in securities liste
 1. Keep VAT rates and schedule taxes as separate concepts.
 2. Support percentage and fixed-per-unit schedule taxes, with a unit code, applicability key, legal source, and effective dates.
 3. Treat the 13% standard VAT rate as effective from 2026-07-29 onward; do not backdate it to earlier transactions.
-4. Treat the 5% machinery/medical-equipment rate as a narrowly scoped legal treatment, not a general reduced rate for arbitrary inventory.
+4. Treat the 5% machinery/medical-equipment rate as a narrowly scoped legal treatment, not a general reduced rate for arbitrary inventory. Keep it out of the generic selectable POS rate list until product eligibility classification and enforcement are implemented.
 5. Do not apply schedule taxes automatically until product classification, tax base, VAT interaction, tax-inclusive/exclusive pricing, returns, exemptions, rounding, and reporting are designed.
 6. Do not publish an Egypt production pack until the complete current schedule table, corrigenda, classification mapping, and current effective dates have been verified.
 7. Do not configure Law 153/2026 as a general retail stamp duty.
