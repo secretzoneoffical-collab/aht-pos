@@ -173,7 +173,7 @@ pub(crate) fn for_module(
         // TMP-002: the instalment price level.
         Module::Instalments => crate::instalments::seed_level(tx, actor),
         // ORD-003: the "Arrhes conservées" service a kept deposit is sold as.
-        Module::Orders => crate::orders::kept_deposit_product(tx, actor).map(|_| 1),
+        Module::Orders => crate::orders::kept_deposit_product(tx, actor, pack).map(|_| 1),
         // Modules without seeds of their own.
         _ => Ok(0),
     }
