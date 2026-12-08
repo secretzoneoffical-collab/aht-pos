@@ -28,6 +28,19 @@ export const ALL_MODULES: readonly Module[] = [
 export type ModuleGroup =
   "sale" | "restaurant" | "health" | "services" | "credit" | "wholesale" | "loyalty" | "jewellery" | "staff";
 
+/** Modules whose underlying regulatory data is currently specific to Algeria. */
+export const ALGERIAN_ONLY_MODULES: readonly Module[] = ["regulated_prices", "flexy", "zakat"];
+
+/** Modules supported by a country's regulatory profile (legacy missing codes remain DZ). */
+export function modulesForCountry(
+  modules: readonly Module[],
+  countryCode: string | null | undefined,
+): Module[] {
+  return modules.filter(
+    (module) => (countryCode ?? "DZ").toUpperCase() === "DZ" || !ALGERIAN_ONLY_MODULES.includes(module),
+  );
+}
+
 /** Settings › Activité et modules: the 21 switches under their group (`packs:groups.*`), each
  * module once. */
 export const MODULE_GROUPS: readonly { group: ModuleGroup; modules: readonly Module[] }[] = [
