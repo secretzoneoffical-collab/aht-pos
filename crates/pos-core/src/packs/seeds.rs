@@ -98,25 +98,6 @@ fn service_tax_code<'a>(pack: &'a Pack, service: &'a SeedService) -> Option<&'a 
     Some(pack.vat.rates[0].code.as_str())
 }
 
-/// Creates the service product of `service` unless a product already carries its reference;
-/// the id when created.
-pub(crate) fn service_product(
-    tx: &Transaction<'_>,
-    actor: &Actor,
-    service: &SeedService,
-) -> Result<Option<String>, AppError> {
-    service_product_named(
-        tx,
-        actor,
-        service.code,
-        (service.name.ar, service.name.fr, service.name.en),
-        service.unit_id,
-        service.tax_code,
-        Money(service.price),
-        service.open_price,
-    )
-}
-
 /// `service_product` with owned names (names built at run time, e.g. from the data pack).
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn service_product_named(
