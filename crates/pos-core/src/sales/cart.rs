@@ -600,6 +600,14 @@ fn price_line(
     };
     let rate = tax_rates::get(conn, &rate_id)
         .map_err(|_| AppError::validation("taxRateId", "tax_rate_not_found"))?;
+    // A database may still contain rates from the previous country profile. They remain
+    // attached to historical documents, but must never price a new sale in the active country.
+    if !ctx.pack.vat.rates.iter().any(|declared| declared.code == rate.code) {
+        return Err(AppError::validation(
+            "taxRateId",
+            "tax_rate_country_unsupported",
+        ));
+    }
     if rights && !rate.usable_on(terms.day) {
         return Err(AppError::validation("taxRateId", "tax_rate_inactive"));
     }
@@ -1051,6 +1059,27 @@ mod tests {
                 p.settlement.change
             ),
             (Money(500), Money(45_500), Money(54_500))
+        );
+    }
+ 
+    #[test]
+    fn a_legacy_tax_rate_cannot_price_a_sale_under_another_country_pack() {
+        let shop = shop();
+        let milk = shop.product("Lait", Money(10_000), &shop.tva19);
+        let egypt = std::sync::Arc::new(crate::datapack::egyptian().unwrap());
+        let ctx = crate::till::TillContext::new(shop.cashier.clone(), egypt, NOON);
+        let err = price(
+            &shop,
+            ctx,
+            Cart::new(Lang::Fr, vec![CartLine::product(&milk.id, Qty(1_000))]),
+        )
+        .unwrap_err();
+        assert_eq!(
+            field_code(err),
+            (
+                "lines.0.taxRateId".into(),
+                "tax_rate_country_unsupported".into()
+            )
         );
     }
 }
