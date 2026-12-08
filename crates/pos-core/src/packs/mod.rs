@@ -239,6 +239,16 @@ pub fn switch_modules(
     pack: &Pack,
     modules: &[Module],
 ) -> Result<PackState, AppError> {
+    if !pack.is_algerian()
+        && modules.iter().any(|module| {
+            matches!(
+                module,
+                Module::RegulatedPrices | Module::Flexy | Module::Zakat
+            )
+        })
+    {
+        return Err(AppError::conflict("report_country_unsupported"));
+    }
     let before = state(tx)?.modules;
     let after = set_modules(tx, actor, modules)?;
     for module in after.modules.iter().filter(|m| !before.contains(m)) {
