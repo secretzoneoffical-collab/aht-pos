@@ -601,7 +601,22 @@ fn create_return_inner(
                 if !l.qty.fits_decimals(product.unit_decimals) {
                     return Err(AppError::validation(&f("qty"), "qty_invalid"));
                 }
-                let rate = tax_rates::get(tx, &product.tax_rate_id)?.rate_bp;
+                let tax_rate = tax_rates::get(tx, &product.tax_rate_id)?;
+                // Receipt-backed returns use the original line's frozen tax snapshot above.
+                // A return without receipt is priced today, so it must use this country's rate.
+                if !ctx
+                    .pack
+                    .vat
+                    .rates
+                    .iter()
+                    .any(|declared| declared.code == tax_rate.code)
+                {
+                    return Err(AppError::validation(
+                        &f("productId"),
+                        "tax_rate_country_unsupported",
+                    ));
+                }
+                let rate = tax_rate.rate_bp;
                 let unit_price = l.unit_price.unwrap_or(product.sell_price);
                 let computed = tva::compute_line(
                     company.price_mode,
