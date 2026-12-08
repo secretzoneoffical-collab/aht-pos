@@ -347,8 +347,8 @@ pub fn logo(conn: &Connection) -> Result<Option<Vec<u8>>, AppError> {
         .flatten())
 }
 
-/// Egyptian tax registration number: exactly 9 digits; spaces removed before
-/// the check). The database has no NIF constraint, so a new pack can change the rule.
+/// Country-specific tax registration number: the active pack supplies the accepted digit
+/// counts. Callers normalize whitespace before checking.
 pub fn is_valid_nif(nif: &str, lengths: &[u32]) -> bool {
     u32::try_from(nif.len()).is_ok_and(|len| lengths.contains(&len))
         && nif.bytes().all(|b| b.is_ascii_digit())
