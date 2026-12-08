@@ -274,11 +274,11 @@ impl Pack {
         }
         let mut codes = std::collections::BTreeSet::new();
         if self.vat.rates.is_empty()
-            || !self
-                .vat
-                .rates
-                .iter()
-                .all(|r| !r.code.is_empty() && codes.insert(r.code.as_str()))
+            || !self.vat.rates.iter().all(|r| {
+                !r.code.is_empty()
+                    && (0..=BP_SCALE).contains(&i64::from(r.rate_bp))
+                    && codes.insert(r.code.as_str())
+            })
         {
             return Err(invalid("vat rates"));
         }
@@ -336,35 +336,38 @@ impl Pack {
         }
         crate::catalog::scale_codes::validate_layouts(&self.scale_barcodes.default_layouts)
             .map_err(|_| invalid("scale barcode layouts"))?;
-        let mut regulated = std::collections::BTreeSet::new();
-        for item in &self.regulated.items {
-            if item.code.is_empty()
-                || !regulated.insert(item.code.as_str())
-                || item.ceiling <= Money::ZERO
-                || item.retail_margin.is_some_and(|m| m < Money::ZERO)
-                || !matches!(item.unit.as_str(), "pc" | "kg")
-                || !self.vat.rates.iter().any(|r| r.code == item.tax_code)
-                || item.name_ar.is_empty()
-                || item.name_fr.is_empty()
-                || item.name_en.is_empty()
-            {
-                return Err(invalid("regulated item"));
+        if self.is_algerian() {
+            let mut regulated = std::collections::BTreeSet::new();
+            for item in &self.regulated.items {
+                if item.code.is_empty()
+                    || !regulated.insert(item.code.as_str())
+                    || item.ceiling <= Money::ZERO
+                    || item.retail_margin.is_some_and(|m| m < Money::ZERO)
+                    || !matches!(item.unit.as_str(), "pc" | "kg")
+                    || !self.vat.rates.iter().any(|r| r.code == item.tax_code)
+                    || item.name_ar.is_empty()
+                    || item.name_fr.is_empty()
+                    || item.name_en.is_empty()
+                {
+                    return Err(invalid("regulated item"));
+                }
             }
-        }
-        let mut operators = std::collections::BTreeSet::new();
-        let digits_ok =
-            |p: &String| (2..=4).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit());
-        for op in &self.mobile_operators {
-            if op.code.is_empty()
-                || !operators.insert(op.code.as_str())
-                || op.prefixes.is_empty()
-                || !op.prefixes.iter().all(digits_ok)
-            {
-                return Err(invalid("mobile operator"));
+            let mut operators = std::collections::BTreeSet::new();
+            let digits_ok =
+                |p: &String| (2..=4).contains(&p.len()) && p.bytes().all(|b| b.is_ascii_digit());
+            for op in &self.mobile_operators {
+                if op.code.is_empty()
+                    || !operators.insert(op.code.as_str())
+                    || op.prefixes.is_empty()
+                    || !op.prefixes.iter().all(digits_ok)
+                {
+                    return Err(invalid("mobile operator"));
+                }
             }
-        }
-        if !(1..=10_000).contains(&self.zakat.rate_bp) || self.zakat.nisab <= Money::ZERO {
-            return Err(invalid("zakat"));
+            if !(1..=10_000).contains(&self.zakat.rate_bp) || self.zakat.nisab <= Money::ZERO {
+                return Err(invalid("zakat"));
+            }
+    
         }
         Ok(())
     }
@@ -408,6 +411,31 @@ mod tests {
         assert_eq!(pack.wilayas.len(), 69);
         let rates: Vec<i32> = pack.vat.rates.iter().map(|r| r.rate_bp).collect();
         assert_eq!(rates, [1_900, 900, 0]);
+    }
+
+    #[test]
+    fn non_algerian_pack_can_omit_algerian_regulatory_fields() {
+        let mut value: serde_json::Value = serde_json::from_str(BUNDLED_JSON).unwrap();
+        value["countryCode"] = serde_json::json!("EG");
+        for field in ["stampDuty", "ifu", "zakat", "regulated", "mobileOperators", "fiscal"] {
+            value.as_object_mut().unwrap().remove(field);
+        }
+        let pack = parse(&value.to_string()).unwrap();
+        assert_eq!(pack.country_code, "EG");
+        assert!(!pack.is_algerian());
+        assert!(pack.stamp_duty.brackets.is_empty());
+        assert!(pack.ifu.source.is_empty());
+        assert!(pack.zakat.source.is_empty());
+        assert!(pack.regulated.items.is_empty());
+        assert!(pack.mobile_operators.is_empty());
+        assert!(pack.fiscal.g50.boxes.is_empty());
+    }
+
+    #[test]
+    fn non_algerian_pack_rejects_algerian_capabilities() {
+        let mut pack = bundled().unwrap();
+        pack.country_code = "EG".into();
+        assert_eq!(pack.validate().unwrap_err().code(), "datapack_invalid");
     }
 
     #[test]
