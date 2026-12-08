@@ -315,25 +315,33 @@ fn product(tx: &Transaction<'_>, env: &Env<'_>, row: &ImportRow) -> RowResult {
         )?,
     };
     if let Some(bp) = cell!(c.percent("taxRate")) {
-        let matching_codes: Vec<&str> = env
-            .ctx
-            .pack
-            .vat
-            .rates
-            .iter()
-            .filter(|rate| rate.rate_bp == bp)
-            .map(|rate| rate.code.as_str())
-            .collect();
-        if matching_codes.len() != 1 {
-            return Ok(Err(c.problem("taxRate", "tax_rate_not_found")));
-        }
-        let rate: Option<String> = tx
-            .query_row(
+        let rate: Option<String> = if env.ctx.pack.is_algerian() {
+            tx.query_row(
+                "SELECT id FROM tax_rates WHERE rate_bp = ?1 AND active = 1 ORDER BY code LIMIT 1",
+                [bp],
+                |r| r.get(0),
+            )
+            .optional()?
+        } else {
+            let matching_codes: Vec<&str> = env
+                .ctx
+                .pack
+                .vat
+                .rates
+                .iter()
+                .filter(|rate| rate.rate_bp == bp)
+                .map(|rate| rate.code.as_str())
+                .collect();
+            if matching_codes.len() != 1 {
+                return Ok(Err(c.problem("taxRate", "tax_rate_not_found")));
+            }
+            tx.query_row(
                 "SELECT id FROM tax_rates WHERE code = ?1 AND active = 1",
                 [matching_codes[0]],
                 |r| r.get(0),
             )
-            .optional()?;
+            .optional()?
+        };
         let Some(rate) = rate else {
             return Ok(Err(c.problem("taxRate", "tax_rate_not_found")));
         };
