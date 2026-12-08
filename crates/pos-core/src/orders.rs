@@ -21,8 +21,8 @@ use crate::documents::{self, DocStatus, DocType, Document};
 use crate::error::AppError;
 use crate::ids::new_id;
 use crate::ledger::{self, EntryKind, NewEntry, Side};
-use crate::money::{Money, Qty, Rate};
 use crate::datapack::Pack;
+use crate::money::{Money, Qty, Rate};
 use crate::packs::{self, Module};
 use crate::payments::{PaymentInput, PaymentMethod};
 use crate::sales::{Cart, CartLine, SaleExtras, SaleInput, ValidatedSale};
@@ -843,7 +843,7 @@ pub fn keep_deposit(
     })
 }
 
-/// The open-price service "Arrhes conservées" (TVA 19 % by default; the owner's accountant may
+/// The open-price service "Arrhes conservées" (the country's standard VAT rate by default; the owner's accountant may
 /// change its rate on the product): the one in `orders.kept_deposit_product_id` while it is still
 /// sellable, else created (or found by its reference) and remembered there.
 pub(crate) fn kept_deposit_product(
