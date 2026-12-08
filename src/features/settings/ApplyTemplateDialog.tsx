@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
 import { TemplateCards } from "@/features/setup/TemplateStep";
+import { modulesForCountry } from "@/features/packs/modules";
 import { useApplyTemplate, useTemplates } from "@/lib/ipc/packs";
+import { useDatapack } from "@/lib/ipc/app";
 import type { LocalName, ShopActivity } from "@/lib/ipc/types";
 import { useErrorText } from "@/lib/use-error-text";
 import { useLang } from "@/lib/use-language";
@@ -26,6 +28,7 @@ export function ApplyTemplateDialog({
   const lang = useLang();
   const errorText = useErrorText();
   const templates = useTemplates();
+  const { data: datapack } = useDatapack();
   const apply = useApplyTemplate();
   const [activity, setActivity] = useState<ShopActivity>(current);
   const [seed, setSeed] = useState(true);
@@ -81,7 +84,7 @@ export function ApplyTemplateDialog({
             <dd>{t(`packs:tillModes.${chosen.tillMode}.name`)}</dd>
             <dt className="font-semibold">{t("packs:template.modules")}</dt>
             <dd className="flex flex-wrap gap-1">
-              {chosen.modules.map((module) => (
+              {modulesForCountry(chosen.modules, datapack?.countryCode).map((module) => (
                 <Badge key={module}>{t(`packs:modules.${module}.name`)}</Badge>
               ))}
             </dd>
