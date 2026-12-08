@@ -250,23 +250,15 @@ pub(crate) fn shifts(
 
 /// The figures as they would be saved now: the nisab the shop entered (`zakat_nisab_missing`
 /// until it has), the rate from the data pack.
-fn require_algerian_regulatory_profile(st: &AppState) -> Result<(), AppError> {
-    if st.datapack.is_algerian() {
-        Ok(())
-    } else {
-        Err(AppError::conflict("report_country_unsupported"))
-    }
-}
-
 pub(crate) fn preview_zakat(st: &AppState, input: ZakatInput) -> Result<ZakatPreview, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     let ctx = st.till(Permission::ReportsProfit)?;
     st.db.read(move |c| zakat::preview(c, &ctx, &input))
 }
 
 /// Saved under the next `ZK` number of the main PC.
 pub(crate) fn save_zakat(st: &AppState, input: ZakatInput) -> Result<ZakatStatement, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     if let Some(done) = forward(st, "zakat.save", json!({ "input": input }))? {
         return Ok(done);
     }
@@ -276,7 +268,7 @@ pub(crate) fn save_zakat(st: &AppState, input: ZakatInput) -> Result<ZakatStatem
 
 /// The statements live on the main PC only: a till asks it.
 pub(crate) fn list_zakat(st: &AppState) -> Result<Vec<ZakatStatement>, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     if let Some(done) = forward(st, "zakat.list", json!({}))? {
         return Ok(done);
     }
@@ -289,7 +281,7 @@ pub(crate) fn list_zakat(st: &AppState) -> Result<Vec<ZakatStatement>, AppError>
 
 /// One saved statement, from the main PC on a till.
 pub(crate) fn get_zakat(st: &AppState, id: String) -> Result<ZakatStatement, AppError> {
-    require_algerian_regulatory_profile(st)?;
+    super::packs::require_algerian_regulatory_profile(st)?;
     if let Some(done) = forward(st, "zakat.get", json!({ "id": id }))? {
         return Ok(done);
     }
