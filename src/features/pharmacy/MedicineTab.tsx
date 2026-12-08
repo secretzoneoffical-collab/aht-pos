@@ -121,18 +121,18 @@ function MedicineForm({
       ) : null}
       {algerianProfile ? (
         <p className="rounded-control bg-surface-2 p-3">
-        {chifa.data ? (
-          <>
-            <span className="font-semibold">
-              {t("pharmacy:chifaPrice", { price: formatDZD(chifa.data.referencePrice, lang) })}
-            </span>{" "}
-            <Badge tone={chifa.data.reimbursable ? "ok" : "neutral"}>
-              {t(chifa.data.reimbursable ? "pharmacy:reimbursable" : "pharmacy:notReimbursable")}
-            </Badge>
-          </>
-        ) : (
-          <span className="text-ink-2">{t("pharmacy:noChifa")}</span>
-        )}
+          {chifa.data ? (
+            <>
+              <span className="font-semibold">
+                {t("pharmacy:chifaPrice", { price: formatDZD(chifa.data.referencePrice, lang) })}
+              </span>{" "}
+              <Badge tone={chifa.data.reimbursable ? "ok" : "neutral"}>
+                {t(chifa.data.reimbursable ? "pharmacy:reimbursable" : "pharmacy:notReimbursable")}
+              </Badge>
+            </>
+          ) : (
+            <span className="text-ink-2">{t("pharmacy:noChifa")}</span>
+          )}
         </p>
       ) : null}
       {current?.dci ? (
