@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::BTreeMap;
 
+/// Legacy Algerian pack kept for signed-pack compatibility and DZ regression tests.
 pub const BUNDLED_JSON: &str = include_str!("../data/dz-datapack-2026.json");
 /// Initial Egypt country profile, available for validation and the country-pack release pipeline.
 pub const EGYPT_JSON: &str = include_str!("../data/eg-datapack-2026.json");
