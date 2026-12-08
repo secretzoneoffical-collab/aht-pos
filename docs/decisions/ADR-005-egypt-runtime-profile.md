@@ -13,6 +13,7 @@
 5. Company tax-registration validation reads the accepted digit lengths from the active country pack. Legacy NIS values are kept separate from Egypt's nine-digit business tax registration number.
 6. Governorate validation checks the active pack's region codes rather than assuming the Algerian or Egyptian list length in shared business logic.
 7. The current Egypt tax profile is an initial baseline, not a complete statutory tax configuration. Only the 14% general VAT rate is exposed as a selectable POS rate. The 5% machinery/equipment and medical-device treatments are documented but intentionally withheld from the generic rate list until product eligibility classification and enforcement exist. The only schedule-tax row currently populated is the verified natural-gas fixed amount. No schedule tax is automatically applied by the new schema.
+8. Chifa/CNAS reference-list import and lookup are Algeria-only capabilities. They are hidden from Egypt product screens and rejected by backend commands, while the general pharmacy module and controlled-medicine register remain available.
 
 ## Release limitations
 
