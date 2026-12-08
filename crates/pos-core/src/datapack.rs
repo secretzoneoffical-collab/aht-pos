@@ -630,6 +630,24 @@ mod tests {
     }
 
     #[test]
+    fn vat_rates_reject_invalid_effective_dates_and_duplicate_scope_keys() {
+        let mut invalid_date: serde_json::Value = serde_json::from_str(EGYPT_JSON).unwrap();
+        invalid_date["vat"]["rates"][0]["effectiveFrom"] = serde_json::json!("2026-99-99");
+        assert_eq!(
+            parse(&invalid_date.to_string()).unwrap_err().code(),
+            "datapack_invalid"
+        );
+
+        let mut duplicate_scope: serde_json::Value = serde_json::from_str(EGYPT_JSON).unwrap();
+        duplicate_scope["vat"]["rates"][0]["appliesTo"] =
+            serde_json::json!(["eta:vat:default", "eta:vat:default"]);
+        assert_eq!(
+            parse(&duplicate_scope.to_string()).unwrap_err().code(),
+            "datapack_invalid"
+        );
+    }
+
+    #[test]
     fn schedule_tax_rules_support_percentage_and_fixed_unit_values() {
         let mut value: serde_json::Value = serde_json::from_str(BUNDLED_JSON).unwrap();
         value["countryCode"] = serde_json::json!("EG");
