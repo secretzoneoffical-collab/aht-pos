@@ -19,6 +19,7 @@ import { useCategories, usePriceLevels, useTaxRates, useUnits } from "@/lib/ipc/
 import { toAppError } from "@/lib/ipc/client";
 import { useScaleItems, useSetScaleItem } from "@/lib/ipc/labels";
 import { useTillLink } from "@/lib/ipc/lan";
+import { useDatapack } from "@/lib/ipc/app";
 import { usePackState } from "@/lib/ipc/pack-state";
 import {
   useArchiveProduct,
@@ -66,7 +67,8 @@ export function ProductDialog({
   const rates = useTaxRates();
   const categories = useCategories();
   const levels = usePriceLevels();
-  if (!units.data || !rates.data || !categories.data || !levels.data) return null;
+  const datapack = useDatapack();
+  if (!units.data || !rates.data || !categories.data || !levels.data || !datapack.data) return null;
   return (
     <ProductEditor
       product={product}
@@ -76,6 +78,7 @@ export function ProductDialog({
       rates={rates.data.filter((r) => r.active)}
       categories={categories.data.filter((c) => !c.archived)}
       levels={levels.data.filter((l) => !l.isDefault && !l.archived)}
+      countryCode={datapack.data.countryCode}
     />
   );
 }
@@ -88,6 +91,7 @@ function ProductEditor({
   rates,
   categories,
   levels,
+  countryCode,
 }: {
   product: Product | null;
   session: Session;
@@ -96,6 +100,7 @@ function ProductEditor({
   rates: TaxRate[];
   categories: Category[];
   levels: PriceLevel[];
+  countryCode: string;
 }) {
   const { t } = useTranslation();
   const lang = useLang();
@@ -119,7 +124,12 @@ function ProductEditor({
   // A new product's first prices need `products.edit` only; changing an existing product's prices
   // needs `products.price` (the backend keeps the stored ones otherwise, spec §4.5).
   const pricesLocked = product !== null && !can("products.price");
-  const defaultRate = rates.find((r) => r.rateBp === 1_900)?.id ?? rates[0]?.id ?? "";
+  // Never carry Algeria's 19% default into an Egyptian shop just because an old rate
+  // remains in a migrated database. Known country profiles require their own standard code.
+  const defaultTaxCode = countryCode === "EG" ? "VAT14" : countryCode === "DZ" ? "TVA19" : null;
+  const defaultRate = defaultTaxCode
+    ? (rates.find((r) => r.code === defaultTaxCode)?.id ?? "")
+    : (rates[0]?.id ?? "");
   const { register, control, handleSubmit, formState, setValue } = useForm<ProductForm>({
     resolver: productResolver,
     defaultValues: product ? toForm(product, lang) : emptyForm(units[0]?.id ?? "", defaultRate),
