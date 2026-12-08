@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { MODULE_GROUPS, TILL_MODES, modulesForCountry, withModule } from "@/features/packs/modules";
 import { usePackState, useResetModules, useSetModules, useSetTillMode } from "@/lib/ipc/packs";
 import { useDatapack } from "@/lib/ipc/app";
+import type { Module } from "@/lib/ipc/types";
 import { useErrorText } from "@/lib/use-error-text";
 import { ApplyTemplateDialog } from "./ApplyTemplateDialog";
 
