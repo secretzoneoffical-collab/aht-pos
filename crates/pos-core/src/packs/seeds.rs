@@ -59,7 +59,7 @@ pub fn run(
         // with one declared standard VAT rate, use that country's rate for ordinary taxable
         // template services. Never translate an Algerian exemption (EXO) into a taxable rate:
         // without a verified local exemption rule, leave that special service unseeded.
-        let Some(tax_code) = service_tax_code(pack, service) else {
+        let Some(tax_code) = service_tax_code(pack, service.tax_code) else {
             continue;
         };
         if service_product_named(
@@ -88,11 +88,11 @@ pub fn run(
 }
 
 /// Resolve a shared template's legacy tax code against the active country's VAT pack.
-fn service_tax_code<'a>(pack: &'a Pack, service: &'a SeedService) -> Option<&'a str> {
-    if pack.vat.rates.iter().any(|rate| rate.code == service.tax_code) {
-        return Some(service.tax_code);
+pub(crate) fn service_tax_code<'a>(pack: &'a Pack, legacy_code: &'a str) -> Option<&'a str> {
+    if pack.vat.rates.iter().any(|rate| rate.code == legacy_code) {
+        return Some(legacy_code);
     }
-    if service.tax_code == "EXO" || pack.vat.rates.len() != 1 {
+    if legacy_code == "EXO" || pack.vat.rates.len() != 1 {
         return None;
     }
     Some(pack.vat.rates[0].code.as_str())
@@ -200,8 +200,8 @@ mod tests {
             ..taxable
         };
 
-        assert_eq!(service_tax_code(&pack, &taxable), Some("VAT14"));
-        assert_eq!(service_tax_code(&pack, &exempt), None);
+        assert_eq!(service_tax_code(&pack, taxable.tax_code), Some("VAT14"));
+        assert_eq!(service_tax_code(&pack, exempt.tax_code), None);
     }
 
     #[test]
@@ -215,6 +215,6 @@ mod tests {
             price: 0,
             open_price: true,
         };
-        assert_eq!(service_tax_code(&pack, &service), Some("TVA19"));
+        assert_eq!(service_tax_code(&pack, service.tax_code), Some("TVA19"));
     }
 }
