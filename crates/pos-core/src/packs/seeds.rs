@@ -92,10 +92,7 @@ pub(crate) fn service_tax_code<'a>(pack: &'a Pack, legacy_code: &'a str) -> Opti
     if pack.vat.rates.iter().any(|rate| rate.code == legacy_code) {
         return Some(legacy_code);
     }
-    if legacy_code == "EXO" {
-        return None;
-    }
-    // Template services should use the sole positive standard rate. A country pack may also
+    // Template services use the sole positive standard rate. A country pack may also
     // expose VAT0 as the product-level "VAT off" choice without making taxable defaults ambiguous.
     let mut standard = pack.vat.rates.iter().filter(|rate| rate.rate_bp > 0);
     let rate = standard.next()?;
@@ -191,7 +188,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn egypt_template_services_use_the_single_standard_vat_rate_not_algerian_codes() {
+    fn egypt_template_services_default_to_vat14_including_legacy_exempt_templates() {
         let pack = crate::datapack::parse(crate::datapack::EGYPT_JSON).unwrap();
         let taxable = SeedService {
             code: "TEST-TAXABLE",
@@ -201,13 +198,13 @@ mod tests {
             price: 0,
             open_price: true,
         };
-        let exempt = SeedService {
+        let formerly_exempt = SeedService {
             tax_code: "EXO",
             ..taxable
         };
 
         assert_eq!(service_tax_code(&pack, taxable.tax_code), Some("VAT14"));
-        assert_eq!(service_tax_code(&pack, exempt.tax_code), None);
+        assert_eq!(service_tax_code(&pack, formerly_exempt.tax_code), Some("VAT14"));
     }
 
     #[test]
