@@ -106,6 +106,25 @@ fn modules_switch_on_and_off_and_gate_their_features() {
 }
 
 #[test]
+fn non_algerian_profiles_cannot_enable_algeria_only_modules() {
+    let shop = shop();
+    let mut pack = shop.pack.clone();
+    pack.country_code = "EG".into();
+    for module in [Module::RegulatedPrices, Module::Flexy, Module::Zakat] {
+        let actor = shop.owner.actor();
+        let err = shop
+            .db
+            .write(move |tx| switch_modules(tx, &actor, &pack, &[module]))
+            .unwrap_err();
+        assert_eq!(
+            err.code(),
+            "report_country_unsupported",
+            "module {module:?}"
+        );
+    }
+}
+
+#[test]
 fn applying_a_template_seeds_once_and_journals_once() {
     let shop = shop();
     let (actor, pack) = (shop.owner.actor(), shop.pack.clone());
