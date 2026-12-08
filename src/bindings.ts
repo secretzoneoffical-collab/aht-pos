@@ -5189,9 +5189,10 @@ export type Pack = {
 	validFrom: string,
 	notes: string[],
 	currency: Currency,
-	/**  Accepted NIF digit counts (15, or 18 for a secondary establishment). */
+	/**  Accepted country-specific tax registration number digit counts. */
 	nifLengths: number[],
 	vat: Vat,
+	scheduleTaxes: ScheduleTax[],
 	stampDuty: StampDuty,
 	ifu: Ifu,
 	zakat: Zakat,
@@ -9212,7 +9213,28 @@ export type VatRate = {
 	nameFr: string,
 	nameEn: string,
 	source: string,
+	appliesTo: string[],
+	effectiveFrom: string | null,
+	effectiveUntil: string | null,
 };
+
+export type ScheduleTax = {
+	code: string,
+	nameAr: string,
+	nameFr: string,
+	nameEn: string,
+	calculation: ScheduleTaxCalculation,
+	etaTaxTypeCode: string | null,
+	rateBp: number | null,
+	amountPerUnit: Money | null,
+	unitCode: string | null,
+	appliesTo: string[],
+	effectiveFrom: string,
+	effectiveUntil: string | null,
+	source: string,
+};
+
+export type ScheduleTaxCalculation = "percentage" | "fixed_per_unit";
 
 export type VfdCharset = "ascii" | "pc858";
 
