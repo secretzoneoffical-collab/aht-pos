@@ -6,6 +6,7 @@ use crate::lan::route::forward;
 use crate::state::{AppState, SharedState};
 use pos_core::auth::Permission;
 use pos_core::catalog::products::{self, Product, ProductInput};
+use pos_core::catalog::tax_rates;
 use pos_core::catalog::search::{self, CatalogQuery, ProductHit, ScanHit, SearchQuery};
 use pos_core::error::AppError;
 use pos_core::money::Money;
@@ -138,6 +139,38 @@ pub(crate) fn get(st: &AppState, id: String) -> Result<Product, AppError> {
     Ok(product)
 }
 
+/// Egypt only permits VAT codes declared by its active country pack for new product tax
+/// assignments. An existing product may retain its legacy code while being edited for unrelated
+/// fields; changing its tax assignment must move it to a code in the active pack.
+fn require_pack_tax_rate(
+    st: &AppState,
+    tax_rate_id: &str,
+    existing_product_id: Option<&str>,
+) -> Result<(), AppError> {
+    if st.datapack.is_algerian() {
+        return Ok(());
+    }
+    let pack = st.datapack.clone();
+    let tax_rate_id = tax_rate_id.to_owned();
+    let existing_product_id = existing_product_id.map(str::to_owned);
+    st.db.read(move |conn| {
+        let rate = tax_rates::get(conn, &tax_rate_id)?;
+        let retained_legacy_code = if let Some(product_id) = existing_product_id {
+            let existing = products::get(conn, &product_id)?;
+            let existing_rate = tax_rates::get(conn, &existing.tax_rate_id)?;
+            existing_rate.code == rate.code
+        } else {
+            false
+        };
+        let belongs_to_pack = pack.vat.rates.iter().any(|item| item.code == rate.code);
+        if belongs_to_pack || retained_legacy_code {
+            Ok(())
+        } else {
+            Err(AppError::validation("taxRateId", "tax_rate_country_unsupported"))
+        }
+    })
+}
+
 /// `products.edit` alone may set a new product's first prices: `products.price` guards changing
 /// an existing price (`set_price`, `update`), and a storekeeper must be able to add the goods
 /// they receive. The first prices are in the `product.created` journal entry. On a till the
@@ -147,6 +180,7 @@ pub(crate) fn create(st: &AppState, input: ProductInput) -> Result<Product, AppE
         return Ok(done);
     }
     let session = st.require(Permission::ProductsEdit)?;
+    require_pack_tax_rate(st, &input.tax_rate_id, None)?;
     let actor = session.actor();
     let mut product = st.db.write(move |tx| products::create(tx, &actor, input))?;
     redact::product(&mut product, &session);
@@ -166,6 +200,7 @@ pub(crate) fn update(
         return Ok(done);
     }
     let session = st.require(Permission::ProductsEdit)?;
+    require_pack_tax_rate(st, &input.tax_rate_id, Some(&id))?;
     let actor = session.actor();
     let keep_cost = !redact::sees_costs(&session);
     let keep_prices = !session.has(Permission::ProductsPrice);
@@ -189,6 +224,8 @@ pub(crate) fn update(
 /// The copy carries the source's prices unchanged, so `products.edit` is enough.
 pub(crate) fn duplicate(st: &AppState, id: String) -> Result<Product, AppError> {
     let session = st.require(Permission::ProductsEdit)?;
+    let source = st.db.read({ let id = id.clone(); move |conn| products::get(conn, &id) })?;
+    require_pack_tax_rate(st, &source.tax_rate_id, None)?;
     let actor = session.actor();
     let mut product = st
         .db
