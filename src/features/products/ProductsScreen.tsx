@@ -24,6 +24,7 @@ import { useCategories } from "@/lib/ipc/catalog";
 import { useTillLink } from "@/lib/ipc/lan";
 import { usePackState } from "@/lib/ipc/pack-state";
 import { useProduct, useProductCatalog, useProductSearch } from "@/lib/ipc/products";
+import { useDatapack } from "@/lib/ipc/app";
 import type { ArchiveFilter, Module, Permission, ProductHit, Session } from "@/lib/ipc/types";
 import { localizedName } from "@/lib/names";
 import { formatQty } from "@/lib/numeric";
@@ -68,11 +69,13 @@ export function ProductsScreen({ session }: { session: Session }) {
   const { t } = useTranslation();
   const [params, setParams] = useSearchParams();
   const modules = usePackState().data?.modules ?? [];
+  const { data: datapack } = useDatapack();
+  const algerianProfile = datapack?.countryCode === "DZ";
   const can = (p: Permission) => session.permissions.includes(p);
   const on = (m: Module) => modules.includes(m);
   const tabs: Tab[] = [
     "catalogue",
-    ...(on("pharmacy") && can("products.edit") ? (["chifa"] as const) : []),
+    ...(algerianProfile && on("pharmacy") && can("products.edit") ? (["chifa"] as const) : []),
     ...(on("pharmacy") && can("pharmacy.register") ? (["register"] as const) : []),
     ...(on("regulated_prices") ? (["regulated"] as const) : []),
     ...(on("department_keys") ? (["departments"] as const) : []),
