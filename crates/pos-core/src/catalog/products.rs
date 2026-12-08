@@ -715,12 +715,16 @@ pub(crate) fn align_tax_rates_with_pack(
     let standard_id = tax_rates::by_code(tx, &rate.code)?
         .ok_or_else(|| AppError::conflict("tax_rate_not_found"))?
         .id;
-    let country_codes: BTreeSet<&str> = pack.vat.rates.iter().map(|rate| rate.code.as_str()).collect();
+    let country_codes: BTreeSet<&str> = pack
+        .vat
+        .rates
+        .iter()
+        .map(|rate| rate.code.as_str())
+        .collect();
     let legacy: Vec<(String, String)> = {
         let mut stmt = tx.prepare(
             "SELECT p.id, t.code FROM products p
-             JOIN tax_rates t ON t.id = p.tax_rate_id
-             WHERE p.archived_at IS NULL",
+             JOIN tax_rates t ON t.id = p.tax_rate_id",
         )?;
         stmt.query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
             .collect::<Result<Vec<_>, _>>()?
@@ -735,9 +739,14 @@ pub(crate) fn align_tax_rates_with_pack(
             "UPDATE products SET tax_rate_id = ?2, updated_at = ?3 WHERE id = ?1",
             params![product_id, standard_id, now],
         )?;
-        changed.push(json!({ "productId": product_id, "from": old_code, "to": rate.code }));
+        changed.push(json!({
+            "productId": product_id,
+            "from": old_code,
+            "to": rate.code
+        }));
     }
-    if !changed.is_empty() {
+    let count = changed.len();
+    if count > 0 {
         audit::append(
             tx,
             &Actor::system(None).event(
@@ -748,7 +757,7 @@ pub(crate) fn align_tax_rates_with_pack(
             ),
         )?;
     }
-    Ok(changed.len())
+    Ok(count)
 }
 
 /// Replaces every field, barcode, price and component (prices of archived levels stay as
