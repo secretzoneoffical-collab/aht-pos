@@ -713,6 +713,13 @@ mod tests {
             save_input(&db, input).unwrap().nif.as_deref(),
             Some("123456789")
         );
+        let mut legacy_length = CompanyInput::named(Lang::Fr, "Supérette El Amel");
+        legacy_length.nif = Some("123456789012345".into());
+        assert_eq!(
+            error_of(&db, legacy_length),
+            ("nif".into(), "nif_invalid".into()),
+            "the active Egypt pack accepts 9 digits, not the legacy Algerian 15-digit NIF"
+        );
     }
 
     fn audit_payloads(db: &Db) -> Vec<serde_json::Value> {
