@@ -34,7 +34,7 @@
     "nis": "NIS (15 ou 18 chiffres)",
     "nin": "Numéro national (14 chiffres)",
     "ai": "Article d'imposition (AI)",
-    "rib": "RIB",
+    "rib": "IBAN",
     "tax": "Fiscalité et prix",
     "docLang": "Langue des documents par défaut",
     "priceModeLocked": "Ne change plus dès qu'un produit a un prix ou qu'un ticket a un numéro : tous les prix enregistrés seraient lus de travers.",
