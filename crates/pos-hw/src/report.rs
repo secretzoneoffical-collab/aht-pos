@@ -30,13 +30,19 @@ fn heading(shop: &str, title: String) -> Vec<Row> {
     ]
 }
 
-fn summary_rows(s: &SessionSummary, lang: Lang) -> Vec<Row> {
+fn local_datetime(ms: i64, country_code: &str) -> String {
+    pos_core::time::datetime_with_offset(ms, pos_core::time::country_offset_ms(country_code, ms))
+        .format("%d/%m/%Y %H:%M")
+        .to_string()
+}
+
+fn summary_rows(s: &SessionSummary, lang: Lang, country_code: &str) -> Vec<Row> {
     let l = |key: &str| label(lang, key);
     let a = |m: Money| amount(m, lang);
     let mut rows = vec![
         pair(l("receipt.terminal"), s.terminal_code.clone()),
         pair(l("receipt.cashier"), s.cashier_name.clone()),
-        pair(l("z.opened"), datetime(s.session.opened_at)),
+        pair(l("z.opened"), local_datetime(s.session.opened_at, country_code)),
         Row::Rule,
         pair(l("z.tickets"), s.tickets.to_string()),
         pair(l("z.returns"), s.returns.to_string()),
@@ -135,6 +141,16 @@ fn summary_rows(s: &SessionSummary, lang: Lang) -> Vec<Row> {
 /// the name (the grant's `approver_name` at the close, the user record on a reprint). The line
 /// prints only when the Z records an approval and a name is given.
 pub fn z_layout(z: &ZReport, shop: &str, lang: Lang, approver: Option<&str>) -> Layout {
+    z_layout_in_country(z, shop, lang, approver, "DZ")
+}
+
+pub fn z_layout_in_country(
+    z: &ZReport,
+    shop: &str,
+    lang: Lang,
+    approver: Option<&str>,
+    country_code: &str,
+) -> Layout {
     let l = |key: &str| label(lang, key);
     let a = |m: Money| amount(m, lang);
     let mut rows = heading(shop, l("z.title"));
@@ -143,7 +159,7 @@ pub fn z_layout(z: &ZReport, shop: &str, lang: Lang, approver: Option<&str>) -> 
     if let Some(pending) = z.offline_pending {
         rows.push(strong_pair(l("z.offline"), pending.to_string()));
     }
-    rows.extend(summary_rows(&z.summary, lang));
+    rows.extend(summary_rows(&z.summary, lang, country_code));
     rows.push(Row::Rule);
     rows.push(strong(l("z.count"), Align::Start));
     for c in z.counts.iter().filter(|c| c.count > 0) {
@@ -169,7 +185,7 @@ pub fn z_layout(z: &ZReport, shop: &str, lang: Lang, approver: Option<&str>) -> 
         z.hash.chars().take(16).collect::<String>(),
         Align::Center,
     ));
-    rows.push(pair(l("z.closed"), datetime(z.closed_at)));
+    rows.push(pair(l("z.closed"), local_datetime(z.closed_at, country_code)));
     rows.push(pair(l("receipt.cashier"), z.closed_by_name.clone()));
     if let Some(notes) = &z.notes {
         rows.push(text(notes.clone(), Align::Start));
@@ -181,9 +197,22 @@ pub fn z_layout(z: &ZReport, shop: &str, lang: Lang, approver: Option<&str>) -> 
 }
 
 pub fn x_layout(summary: &SessionSummary, shop: &str, lang: Lang, printed_at: i64) -> Layout {
+    x_layout_in_country(summary, shop, lang, printed_at, "DZ")
+}
+
+pub fn x_layout_in_country(
+    summary: &SessionSummary,
+    shop: &str,
+    lang: Lang,
+    printed_at: i64,
+    country_code: &str,
+) -> Layout {
     let mut rows = heading(shop, label(lang, "z.xTitle"));
-    rows.push(pair(label(lang, "z.printedAt"), datetime(printed_at)));
-    rows.extend(summary_rows(summary, lang));
+    rows.push(pair(
+        label(lang, "z.printedAt"),
+        local_datetime(printed_at, country_code),
+    ));
+    rows.extend(summary_rows(summary, lang, country_code));
     Layout {
         rtl: lang == Lang::Ar,
         rows,
@@ -326,6 +355,20 @@ mod tests {
     use crate::raster::Typesetter;
     use crate::render::{DrawerKick, Job, render};
     use crate::testdata::z_report;
+
+    #[test]
+    fn egypt_x_report_uses_cairo_daylight_time() {
+        let summary = z_report().summary;
+        let layout = x_layout_in_country(
+            &summary,
+            "Shop",
+            Lang::Fr,
+            1_780_315_200_000,
+            "EG",
+        );
+        let texts: Vec<String> = layout.texts().map(str::to_owned).collect();
+        assert!(texts.iter().any(|text| text == "01/06/2026 15:00"));
+    }
 
     #[test]
     fn z_report_fr_80() {
