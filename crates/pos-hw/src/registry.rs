@@ -16,7 +16,7 @@ use crate::layout::Layout;
 use crate::raster::{Typesetter, logo_bitmap};
 use crate::receipt::receipt_layout;
 use crate::render::{DrawerKick, Job, Rendered, render};
-use crate::report::{test_page, x_layout, z_layout};
+use crate::report::{test_page, x_layout, x_layout_in_country, z_layout, z_layout_in_country};
 use crate::serial::{LinkFactory, SerialSettings, SystemLinks};
 use crate::status::{PrinterIssue, PrinterStatus};
 use pos_core::cash::closing::{SessionSummary, ZReport};
