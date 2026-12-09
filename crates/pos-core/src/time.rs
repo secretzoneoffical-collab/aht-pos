@@ -27,7 +27,6 @@ pub fn algiers_datetime(ms: i64) -> NaiveDateTime {
     datetime_with_offset(ms, ALGIERS_OFFSET_MS)
 }
 
-/// Local wall-clock time in Cairo for a UTC timestamp.
 /// The UTC offset used in Cairo at this instant. Egypt observes DST from the last Friday
 /// of April through the last Thursday of October.
 pub fn cairo_offset_ms(ms: i64) -> i64 {
@@ -42,7 +41,7 @@ pub fn cairo_offset_ms(ms: i64) -> i64 {
         } else {
             NaiveDate::from_ymd_opt(year, month + 1, 1).unwrap()
         };
-        let mut last = next_month - chrono::Duration::days(1);
+        let last = next_month - chrono::Duration::days(1);
         let mut day = last;
         while day.month() == month && day.weekday() != weekday {
             day -= chrono::Duration::days(1);
@@ -198,8 +197,8 @@ mod tests {
     }
 
     #[test]
-    fn cairo_business_date_uses_utc_plus_two_without_changing_algiers() {
-        // 2026-06-15T22:30:00Z is 00:30 on 16 June in Cairo, but 23:30 on 15 June in Algiers.
+    fn cairo_business_date_uses_daylight_offset_without_changing_algiers() {
+        // 2026-06-15T22:30:00Z is 01:30 on 16 June in Cairo (DST), but 23:30 in Algiers.
         let instant = 1_781_562_600_000;
         assert_eq!(cairo_offset_ms(instant), CAIRO_DAYLIGHT_OFFSET_MS);
         assert_eq!(
@@ -218,11 +217,46 @@ mod tests {
 
     #[test]
     fn cairo_business_day_cutoff_uses_local_cairo_clock() {
-        // 00:30 Cairo with a 03:00 cutoff belongs to the previous day.
+        // 01:30 Cairo with a 03:00 cutoff belongs to the previous day.
         let instant = 1_781_562_600_000;
         assert_eq!(
             business_date_with_offset_and_cutoff(instant, 3, cairo_offset_ms(instant)),
             NaiveDate::from_ymd_opt(2026, 6, 15).unwrap()
+        );
+    }
+
+
+    #[test]
+    fn cairo_daylight_saving_boundaries_follow_the_last_friday_and_thursday() {
+        let utc = |y, m, d, h| {
+            NaiveDate::from_ymd_opt(y, m, d)
+                .unwrap()
+                .and_hms_opt(h, 0, 0)
+                .unwrap()
+                .and_utc()
+                .timestamp_millis()
+        };
+        // 2026 DST begins at 22:00 UTC on 23 April and ends at 21:00 UTC on 29 October.
+        let starts = utc(2026, 4, 23, 22);
+        let ends = utc(2026, 10, 29, 21);
+        assert_eq!(cairo_offset_ms(starts - 1), CAIRO_STANDARD_OFFSET_MS);
+        assert_eq!(cairo_offset_ms(starts), CAIRO_DAYLIGHT_OFFSET_MS);
+        assert_eq!(cairo_offset_ms(ends - 1), CAIRO_DAYLIGHT_OFFSET_MS);
+        assert_eq!(cairo_offset_ms(ends), CAIRO_STANDARD_OFFSET_MS);
+    }
+
+    #[test]
+    fn cairo_winter_clock_uses_utc_plus_two() {
+        let winter = NaiveDate::from_ymd_opt(2026, 12, 9)
+            .unwrap()
+            .and_hms_opt(12, 0, 0)
+            .unwrap()
+            .and_utc()
+            .timestamp_millis();
+        assert_eq!(cairo_offset_ms(winter), CAIRO_STANDARD_OFFSET_MS);
+        assert_eq!(
+            cairo_datetime(winter).format("%Y-%m-%d %H:%M").to_string(),
+            "2026-12-09 14:00"
         );
     }
 
