@@ -88,3 +88,11 @@ pub(super) fn centimes(n: u64) -> String {
         if n == 1 { "centime" } else { "centimes" }
     )
 }
+
+pub(super) fn pounds(n: u64) -> String {
+    format!("{} {}", number(n), if n == 1 { "pound" } else { "pounds" })
+}
+
+pub(super) fn piastres(n: u64) -> String {
+    format!("{} {}", number(n), if n == 1 { "piastre" } else { "piastres" })
+}
