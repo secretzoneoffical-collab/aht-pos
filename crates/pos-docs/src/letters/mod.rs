@@ -211,6 +211,27 @@ mod tests {
     }
 
     #[test]
+    fn egyptian_pounds_and_piastres_in_three_languages() {
+        let amount = Money(450_050);
+        assert_eq!(
+            amount_in_letters_for_country(Lang::Fr, amount, "EG"),
+            "quatre mille cinq cents livres et cinquante piastres"
+        );
+        assert_eq!(
+            amount_in_letters_for_country(Lang::Ar, amount, "EG"),
+            "أربعة آلاف وخمسمائة جنيه وخمسون قرشاً"
+        );
+        assert_eq!(
+            amount_in_letters_for_country(Lang::En, amount, "EG"),
+            "four thousand five hundred pounds and fifty piastres"
+        );
+        assert_eq!(
+            amount_in_letters_for_country(Lang::Fr, amount, "DZ"),
+            amount_in_letters(Lang::Fr, amount)
+        );
+    }
+
+    #[test]
     fn centimes_alone_and_negative_amounts() {
         assert_eq!(amount_in_letters(Lang::Fr, Money(1)), "un centime");
         assert_eq!(amount_in_letters(Lang::Ar, Money(1)), "سنتيم واحد");
