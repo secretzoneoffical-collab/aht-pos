@@ -912,13 +912,20 @@ pub(crate) fn name_of(alias: &str, lang: Lang) -> String {
 /// Egypt's DST boundaries are calculated per timestamp year, so reports spanning April/October
 /// do not apply one fixed offset to the whole range.
 pub(crate) fn day_of(column: &str, scope: &Scope<'_>) -> String {
-    if !scope.is_egypt {
+    day_of_for_country(column, scope.is_egypt)
+}
+
+/// SQL expression shared by report builders and its focused SQLite boundary tests.
+fn day_of_for_country(column: &str, is_egypt: bool) -> String {
+    if !is_egypt {
         return format!(
             "date(({column} + {}) / 1000, 'unixepoch')",
             crate::time::ALGIERS_OFFSET_MS
         );
     }
     let year = format!("strftime('%Y', ({column}) / 1000, 'unixepoch')");
+    // First Friday of May minus seven days = last Friday of April. The same construction
+    // with Thursday/November gives the last Thursday of October.
     let start = format!(
         "unixepoch(date({year} || '-05-01', 'weekday 5', '-7 days')) * 1000 - {}",
         crate::time::CAIRO_STANDARD_OFFSET_MS
@@ -930,6 +937,51 @@ pub(crate) fn day_of(column: &str, scope: &Scope<'_>) -> String {
     format!(
         "date(({column}) / 1000, 'unixepoch', CASE WHEN ({column}) >= ({start}) AND ({column}) < ({end}) THEN '+3 hours' ELSE '+2 hours' END)"
     )
+}
+
+#[cfg(test)]
+mod timezone_sql_tests {
+    use super::day_of_for_country;
+    use rusqlite::Connection;
+
+    fn date_at(conn: &Connection, expression: &str, instant_ms: i64) -> String {
+        conn.query_row(
+            &format!("SELECT {expression}"),
+            [instant_ms],
+            |row| row.get(0),
+        )
+        .unwrap()
+    }
+
+    fn utc(y: i32, m: u32, d: u32, h: u32, min: u32, sec: u32) -> i64 {
+        chrono::NaiveDate::from_ymd_opt(y, m, d)
+            .unwrap()
+            .and_hms_opt(h, min, sec)
+            .unwrap()
+            .and_utc()
+            .timestamp_millis()
+    }
+
+    #[test]
+    fn cairo_report_dates_follow_both_dst_boundaries() {
+        let conn = Connection::open_in_memory().unwrap();
+        let cairo = day_of_for_country("?1", true);
+        // DST starts at 22:00 UTC on 23 April 2026.
+        assert_eq!(date_at(&conn, &cairo, utc(2026, 4, 23, 21, 59, 59)), "2026-04-23");
+        assert_eq!(date_at(&conn, &cairo, utc(2026, 4, 23, 22, 0, 0)), "2026-04-24");
+        // DST ends at 21:00 UTC on 29 October 2026; local clock returns to 23:00.
+        assert_eq!(date_at(&conn, &cairo, utc(2026, 10, 29, 20, 59, 59)), "2026-10-29");
+        assert_eq!(date_at(&conn, &cairo, utc(2026, 10, 29, 21, 0, 0)), "2026-10-29");
+        assert_eq!(date_at(&conn, &cairo, utc(2026, 10, 29, 22, 0, 0)), "2026-10-30");
+    }
+
+    #[test]
+    fn algeria_report_dates_keep_fixed_utc_plus_one() {
+        let conn = Connection::open_in_memory().unwrap();
+        let algeria = day_of_for_country("?1", false);
+        assert_eq!(date_at(&conn, &algeria, utc(2026, 6, 15, 22, 30, 0)), "2026-06-15");
+        assert_eq!(date_at(&conn, &algeria, utc(2026, 6, 15, 23, 0, 0)), "2026-06-16");
+    }
 }
 
 /// A milli-quantity times a unit price in centimes, rounded half away from zero (integer SQL).
