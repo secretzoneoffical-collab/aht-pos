@@ -6589,6 +6589,8 @@ export type ReceiptRollPage_Serialize = {
 
 export type ReceiptTax = {
 	rateBp: Rate,
+	/** Product-level VAT-off label; present only for Egypt's internal VAT-off option. */
+	vatOffLabel?: string,
 	baseHt: Money,
 	tax: Money,
 };
