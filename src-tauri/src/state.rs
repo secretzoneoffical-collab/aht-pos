@@ -1413,7 +1413,7 @@ pub fn run_expiries(st: &AppState) {
             return;
         }
     }
-    let today = business_date(st.now()).format("%Y-%m-%d").to_string();
+    let today = business_date_with_offset(st.now(), CAIRO_OFFSET_MS).format("%Y-%m-%d").to_string();
     let actor = Actor::system(Some(st.terminal.id.clone()));
     let done = st.db.write(move |tx| {
         let vouchers = pos_core::gift_vouchers::expire_due(tx, &actor, &today)?;
