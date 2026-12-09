@@ -31,7 +31,7 @@
     "items": "Items",
     "subtotalHt": "Total excl. VAT",
     "vat": "VAT",
-    "vatOff": "No VAT applied to this product",
+    "vatOff": "VAT not applied",
     "totalTtc": "Total incl. VAT",
     "stampDuty": "Stamp duty",
     "stampAbsorbed": "Stamp duty paid by the shop",
