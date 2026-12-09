@@ -89,7 +89,7 @@ fn number(n: u64) -> String {
 
 pub(super) fn dinars(n: u64) -> String {
     let noun = if n <= 1 { "dinar" } else { "dinars" };
-    let de = n >= 1_000_000 && n.is_multiple_of(1_000_000);
+    let de = n >= 1_000_000 && n % 1_000_000 == 0;
     format!("{}{} {noun}", number(n), if de { " de" } else { "" })
 }
 
