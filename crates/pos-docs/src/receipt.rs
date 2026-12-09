@@ -62,6 +62,7 @@ pub struct ReceiptLine {
 #[serde(rename_all = "camelCase")]
 pub struct ReceiptTax {
     pub rate_bp: Rate,
+    pub vat_off: bool,
     pub base_ht: Money,
     pub tax: Money,
 }
@@ -339,6 +340,7 @@ pub fn build(src: &ReceiptSource<'_>) -> Result<Receipt, AppError> {
                 .iter()
                 .map(|t| ReceiptTax {
                     rate_bp: t.rate_bp,
+                    vat_off: src.country_code.eq_ignore_ascii_case("EG") && t.rate_bp == Rate::ZERO,
                     base_ht: t.base_ht,
                     tax: t.tax_amount,
                 })
@@ -408,6 +410,7 @@ pub struct ReceiptLabels {
     pub items: String,
     pub subtotal_ht: String,
     pub vat: String,
+    pub vat_off: String,
     pub total_ttc: String,
     pub stamp_duty: String,
     pub stamp_absorbed: String,
@@ -466,6 +469,7 @@ pub fn labels(lang: Lang, doc_type: DocType) -> ReceiptLabels {
         items: l("receipt.items"),
         subtotal_ht: l("receipt.subtotalHt"),
         vat: l("receipt.vat"),
+        vat_off: l("receipt.vatOff"),
         total_ttc: l("receipt.totalTtc"),
         stamp_duty: l("receipt.stampDuty"),
         stamp_absorbed: l("receipt.stampAbsorbed"),
