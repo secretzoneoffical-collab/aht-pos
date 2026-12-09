@@ -359,7 +359,7 @@ fn payment_mode(ctx: &PrintContext, lang: Lang) -> Option<String> {
     })
 }
 
-fn words(ctx: &PrintContext, lang: Lang, show_tax: bool) -> Words {
+fn words(ctx: &PrintContext, lang: Lang, show_tax: bool, country_code: &str) -> Words {
     let doc = &ctx.document;
     let lead = match doc.doc_type {
         DocType::Invoice => Some("a4.legal.inLettersInvoice"),
@@ -386,7 +386,13 @@ fn words(ctx: &PrintContext, lang: Lang, show_tax: bool) -> Words {
     let tax_labels = if show_tax {
         doc.taxes
             .iter()
-            .map(|t| fill(lang, "a4.vat", &[("rate", &percent(t.rate_bp))]))
+            .map(|t| {
+                if country_code.eq_ignore_ascii_case("EG") && t.rate_bp == Rate::ZERO {
+                    word(lang, "a4.vatOff")
+                } else {
+                    fill(lang, "a4.vat", &[("rate", &percent(t.rate_bp))])
+                }
+            })
             .collect()
     } else {
         Vec::new()
@@ -482,7 +488,7 @@ pub fn build_document(
             note: l.note.clone(),
         });
     }
-    let main = words(ctx, lang, show_tax);
+    let main = words(ctx, lang, show_tax, &pack.country_code);
     let invoice = doc.doc_type == DocType::Invoice;
     let paid = doc
         .paid_total
@@ -546,7 +552,7 @@ pub fn build_document(
     let stamp_box = matches!(doc.doc_type, DocType::Invoice | DocType::CreditNote)
         || ctx.settings.layout.show_stamp_box;
     let second = ctx.second_lang.map(|l| {
-        let w = words(ctx, l, show_tax);
+        let w = words(ctx, l, show_tax, &pack.country_code);
         SecondLanguage {
             lang: l,
             rtl: l.is_rtl(),
