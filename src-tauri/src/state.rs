@@ -14,7 +14,7 @@ use pos_core::error::{AppError, ErrorPayload};
 use pos_core::sync::{capture, replica, role};
 use pos_core::terminal::{self, Terminal, TerminalRole};
 use pos_core::till::TillContext;
-use pos_core::time::{business_date, now_ms};
+use pos_core::time::{business_date_with_offset, now_ms, CAIRO_OFFSET_MS};
 use serde::Serialize;
 use serde_json::json;
 use specta::Type;
@@ -612,7 +612,7 @@ impl AppState {
         let (best, skipped) = pos_core::datapack_update::load_best(
             &data_dir.join("datapacks"),
             datapack::egyptian()?,
-            &business_date(now_ms()).format("%Y-%m-%d").to_string(),
+            &business_date_with_offset(now_ms(), CAIRO_OFFSET_MS).format("%Y-%m-%d").to_string(),
             pos_core::datapack_update::DATAPACK_PUBLIC_KEY,
         );
         for skip in skipped {
@@ -677,7 +677,7 @@ impl AppState {
             }
         };
         let stale = newest_at.is_some_and(|at| {
-            (business_date(now) - business_date(at)).num_days() > STALE_AFTER_DAYS
+            (business_date_with_offset(now, CAIRO_OFFSET_MS) - business_date_with_offset(at, CAIRO_OFFSET_MS)).num_days() > STALE_AFTER_DAYS
         });
         BackupStatus {
             last_auto: self.backups.last_auto(),
