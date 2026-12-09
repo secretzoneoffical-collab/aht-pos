@@ -203,11 +203,9 @@ pub fn receipt_layout(r: &Receipt, second: Option<Lang>) -> Layout {
     if r.show_tax {
         rows.push(pair(w.get(|l| &l.subtotal_ht), amount(r.subtotal_ht, lang)));
         for tax in &r.taxes {
-            let tax_label = if tax.vat_off {
-                w.get(|l| &l.vat_off).to_owned()
-            } else {
+            let tax_label = tax.vat_off_label.clone().unwrap_or_else(|| {
                 format!("{} {}", w.get(|l| &l.vat), rate(tax.rate_bp, lang))
-            };
+            });
             rows.push(pair(
                 format!("{} ({})", tax_label, amount(tax.base_ht, lang)),
                 amount(tax.tax, lang),
