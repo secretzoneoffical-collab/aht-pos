@@ -15,16 +15,18 @@ export function DateRangePicker({
   onChange,
   presets = RANGE_PRESETS,
   error,
+  countryCode = "DZ",
 }: {
   value: DateRange;
   onChange: (range: DateRange) => void;
   presets?: readonly RangePreset[];
   error?: string;
+  countryCode?: string;
 }) {
   const { t } = useTranslation();
   const id = useId();
   const [custom, setCustom] = useState(false);
-  const day = today();
+  const day = today(Date.now(), countryCode);
   const preset = custom ? "custom" : presetOf(value, day, presets);
   return (
     <div className="flex flex-wrap items-start gap-3">
