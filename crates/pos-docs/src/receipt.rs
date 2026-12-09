@@ -696,7 +696,7 @@ pub(crate) mod tests {
         assert_eq!(receipt.taxes[0].rate_bp, Rate::ZERO);
         assert_eq!(
             receipt.taxes[0].vat_off_label.as_deref(),
-            Some("TVA non appliquée à ce produit")
+            Some("TVA non appliquée")
         );
         assert_eq!(receipt.taxes[0].tax, Money::ZERO);
     }
