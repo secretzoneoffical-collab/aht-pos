@@ -5918,6 +5918,8 @@ export type PrintLine = {
 	discount: Money,
 	discountBp: Rate,
 	rateBp: Rate,
+	rateLabel?: string,
+	rateLabelAlt?: string,
 	totalHt: Money,
 	totalTtc: Money,
 	components: PrintComponent[],
