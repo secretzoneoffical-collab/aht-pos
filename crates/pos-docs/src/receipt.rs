@@ -671,6 +671,22 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn egypt_receipt_keeps_the_zero_rate_row_visible() {
+        let (mut doc, company) = (ticket(Lang::Fr, TaxRegime::Reel), company());
+        doc.taxes = vec![DocumentTax {
+            rate_bp: Rate::ZERO,
+            base_ht: Money(100_000),
+            tax_amount: Money::ZERO,
+        }];
+        doc.tax_total = Money::ZERO;
+        let receipt = build(&source_for_country(&doc, &company, false, "EG")).unwrap();
+        assert!(receipt.show_tax);
+        assert_eq!(receipt.taxes.len(), 1);
+        assert_eq!(receipt.taxes[0].rate_bp, Rate::ZERO);
+        assert_eq!(receipt.taxes[0].tax, Money::ZERO);
+    }
+
+    #[test]
     fn kits_group_their_components_and_change_is_not_a_tender() {
         let (doc, company) = (ticket(Lang::Fr, TaxRegime::Reel), company());
         let r = build(&source(&doc, &company, true)).unwrap();
