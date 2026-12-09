@@ -6,7 +6,7 @@
 
 use super::labels::{DocumentLabels, document_labels, fill, title, word};
 use super::qr::{QrMatrix, qr};
-use crate::letters::amount_in_letters;
+use crate::letters::amount_in_letters_for_country;
 use crate::receipt::method_label;
 use pos_core::billing::print::PrintContext;
 use pos_core::billing::settings::DocumentLayout;
