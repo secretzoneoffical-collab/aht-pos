@@ -61,7 +61,8 @@
     "logoChoose": "Choisir une image",
     "logoRemove": "Retirer le logo",
     "logoSaved": "Logo enregistré.",
-    "logoRemoved": "Logo retiré."
+    "logoRemoved": "Logo retiré.",
+    "egyptIfuUnsupported": "Le régime IFU est propre à l’Algérie et n’est pas pris en charge par le profil égyptien. Enregistrez la boutique au régime de TVA standard avant d’émettre des documents."
   },
   "salesRules": {
     "payments": "Encaissement",
