@@ -15,7 +15,7 @@ export function DateRangePicker({
   onChange,
   presets = RANGE_PRESETS,
   error,
-  countryCode = "DZ",
+  countryCode = "EG",
 }: {
   value: DateRange;
   onChange: (range: DateRange) => void;
