@@ -2,7 +2,7 @@
 //! receipt printer (RPT-037): language-independent models that `pos-hw` lays out, like the
 //! ticket's `Receipt`.
 
-use crate::letters::amount_in_letters;
+use crate::letters::amount_in_letters_for_country;
 use crate::locales::text;
 use crate::receipt::{ReceiptHeader, method_label, receipt_header};
 use pos_core::company::Company;
@@ -172,7 +172,7 @@ pub fn build_settlement(src: &SettlementSource<'_>) -> Result<SettlementReceipt,
         reference: e.reference.clone(),
         balance_after: e.balance_after,
         settled: src.settled.to_vec(),
-        total_in_letters: amount_in_letters(src.lang, total_received),
+        total_in_letters: amount_in_letters_for_country(src.lang, total_received, src.country_code),
         duplicate: src.duplicate,
         labels: labels(src.lang),
     })
