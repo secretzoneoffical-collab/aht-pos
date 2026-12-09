@@ -372,7 +372,7 @@
     "returns": "Returns",
     "returnsTtc": "Returns incl. VAT",
     "revenue": "Revenue",
-    "rib": "Bank account (RIB)",
+    "rib": "IBAN",
     "runNumber": "Run no.",
     "salePrice": "Sale price",
     "sales": "Sales",
