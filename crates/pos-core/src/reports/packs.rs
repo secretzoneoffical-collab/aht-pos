@@ -90,7 +90,7 @@ pub(super) fn controlled_register(conn: &Connection, s: &Scope<'_>) -> Result<Bu
 
 /// STK-026: waste per day, product and reason, at cost.
 pub(super) fn waste(conn: &Connection, s: &Scope<'_>) -> Result<Built, AppError> {
-    let day = super::day_of("m.created_at");
+    let day = super::day_of("m.created_at", s);
     let name = super::name_of("p", s.lang);
     let cost = super::value_sql("-m.qty_delta", "COALESCE(m.unit_cost, 0)");
     let sql = format!(
@@ -333,7 +333,7 @@ pub(super) fn uncollected_tickets(conn: &Connection, s: &Scope<'_>) -> Result<Bu
     let cutoff = (to - chrono::Duration::days(days))
         .format("%Y-%m-%d")
         .to_string();
-    let ready_day = super::day_of("t.ready_at");
+    let ready_day = super::day_of("t.ready_at", s);
     let mut stmt = conn.prepare(&format!(
         "SELECT t.number, c.name, t.item, t.ready_at,
                 (SELECT COALESCE(SUM(d.amount), 0) FROM deposits d
@@ -913,7 +913,7 @@ pub(super) fn payment_types(conn: &Connection, s: &Scope<'_>) -> Result<Built, A
 /// the customer's code (the name never enters the report), what (`privacy.accessed`,
 /// `exported`, `anonymised`, `consent_set`) and why (the purpose, or the consent's channel).
 pub(super) fn personal_data_access(conn: &Connection, s: &Scope<'_>) -> Result<Built, AppError> {
-    let on = super::day_of("a.at");
+    let on = super::day_of("a.at", s);
     let sql = format!(
         "SELECT a.at, COALESCE(u.display_name, a.user_id), c.code, a.action,
                 COALESCE(json_extract(a.payload, '$.purpose'), json_extract(a.payload, '$.channel'))
@@ -921,14 +921,13 @@ pub(super) fn personal_data_access(conn: &Connection, s: &Scope<'_>) -> Result<B
          LEFT JOIN users u ON u.id = a.user_id
          LEFT JOIN customers c ON c.id = a.entity_id
          WHERE a.action IN ('privacy.accessed', 'privacy.exported', 'privacy.anonymised', 'privacy.consent_set')
-           AND a.at >= unixepoch(:day_from) * 1000 - {offset}
-           AND a.at < unixepoch(:day_to, '+1 day') * 1000 - {offset}
+           AND a.at >= unixepoch(:day_from) * 1000 - 10800000
+           AND a.at < unixepoch(:day_to, '+1 day') * 1000 - 7200000
            AND {on} BETWEEN :day_from AND :day_to
            AND (:user_id IS NULL OR a.user_id = :user_id)
            AND (:customer_id IS NULL OR a.entity_id = :customer_id)
          ORDER BY a.seq
          LIMIT :row_limit + 1",
-        offset = crate::time::ALGIERS_OFFSET_MS,
     );
     let found = rows(conn, &sql, s, |r| {
         Ok(vec![
