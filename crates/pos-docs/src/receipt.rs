@@ -656,6 +656,14 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn egypt_receipt_uses_cairo_daylight_time() {
+        let (mut doc, company) = (ticket(Lang::Fr, TaxRegime::Reel), company());
+        doc.validated_at = Some(1_780_315_200_000); // 2026-06-01 12:00 UTC
+        let receipt = build(&source_for_country(&doc, &company, false, "EG")).unwrap();
+        assert_eq!(receipt.local_time, "01/06/2026 15:00");
+    }
+
+    #[test]
     fn french_ticket_model() {
         let (doc, company) = (ticket(Lang::Fr, TaxRegime::Reel), company());
         let receipt = build(&source(&doc, &company, false)).unwrap();
