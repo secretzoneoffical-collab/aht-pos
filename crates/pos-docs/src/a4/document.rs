@@ -274,8 +274,10 @@ pub fn party_block(p: &DocumentParty, pack: &Pack, lang: Lang) -> PartyBlock {
         push(IdKind::AeCard, &p.ae_card);
     }
     push(IdKind::Nif, &p.nif);
-    push(IdKind::Nis, &p.nis);
-    push(IdKind::Ai, &p.ai);
+    if pack.is_algeria() {
+        push(IdKind::Nis, &p.nis);
+        push(IdKind::Ai, &p.ai);
+    }
     push(IdKind::Nin, &p.nin);
     push(IdKind::Rib, &p.rib);
     PartyBlock {
