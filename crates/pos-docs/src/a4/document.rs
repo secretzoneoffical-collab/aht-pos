@@ -687,6 +687,7 @@ mod tests {
         pack.country_code = "EG".into();
         let model = build_document(&ctx, &pack, None).unwrap();
         assert_eq!(model.printed_at, "01/06/2026 15:00");
+        assert!(model.in_letters.as_deref().unwrap_or_default().contains("livre"));
     }
 
     #[test]
