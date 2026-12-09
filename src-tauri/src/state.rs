@@ -609,12 +609,18 @@ impl AppState {
         }
         // PLT-024: the newest signed pack in force from this PC's `datapacks` folder, else the
         // bundled one; a file that fails its signature or its checks is named, never used.
+        let default_pack = datapack::egyptian()?;
+        let pack_now = now_ms();
+        let default_today = business_date_with_offset(
+            pack_now,
+            country_offset_ms(&default_pack.country_code, pack_now),
+        )
+        .format("%Y-%m-%d")
+        .to_string();
         let (best, skipped) = pos_core::datapack_update::load_best(
             &data_dir.join("datapacks"),
-            datapack::egyptian()?,
-            &business_date_with_offset(now_ms(), country_offset_ms("EG", now_ms()))
-                .format("%Y-%m-%d")
-                .to_string(),
+            default_pack,
+            &default_today,
             pos_core::datapack_update::DATAPACK_PUBLIC_KEY,
         );
         for skip in skipped {
