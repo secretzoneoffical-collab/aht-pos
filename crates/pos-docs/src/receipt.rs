@@ -424,6 +424,9 @@ pub struct ReceiptLabels {
     pub items: String,
     pub subtotal_ht: String,
     pub vat: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub vat_off: Option<String>,
     pub total_ttc: String,
     pub stamp_duty: String,
     pub stamp_absorbed: String,
@@ -482,6 +485,7 @@ pub fn labels(lang: Lang, doc_type: DocType) -> ReceiptLabels {
         items: l("receipt.items"),
         subtotal_ht: l("receipt.subtotalHt"),
         vat: l("receipt.vat"),
+        vat_off: None,
         total_ttc: l("receipt.totalTtc"),
         stamp_duty: l("receipt.stampDuty"),
         stamp_absorbed: l("receipt.stampAbsorbed"),
