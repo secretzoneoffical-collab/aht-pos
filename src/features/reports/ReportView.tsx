@@ -14,6 +14,7 @@ import { useReport, useReportCatalog } from "@/lib/ipc/reports";
 import type { ReportInfo, ReportRequest, ReportView as View } from "@/lib/ipc/types";
 import { useErrorText } from "@/lib/use-error-text";
 import { useLang } from "@/lib/use-language";
+import { useDatapack } from "@/lib/ipc/app";
 import { type FilterState, ReportFilters, initialFilters, missingFilter, requestOf } from "./ReportFilters";
 
 /** Ranked names drawn at most (the table keeps every row). */
@@ -60,12 +61,18 @@ function BackLink() {
 }
 
 function ReportScreen({ info }: { info: ReportInfo }) {
+  const datapack = useDatapack();
+  if (datapack.isPending) return <Splash inline />;
+  return <ReportScreenReady info={info} countryCode={datapack.data?.countryCode ?? "DZ"} />;
+}
+
+function ReportScreenReady({ info, countryCode }: { info: ReportInfo; countryCode: string }) {
   const { t } = useTranslation();
   const lang = useLang();
   const errorText = useErrorText();
   const [params] = useSearchParams();
-  const [filters, setFilters] = useState<FilterState>(() => initialFilters(params));
-  const request = requestOf(info, filters);
+  const [filters, setFilters] = useState<FilterState>(() => initialFilters(params, countryCode));
+  const request = requestOf(info, filters, countryCode);
   // the names in the rows come in the UI language; an export sets its own
   const report = useReport(request ? { ...request, lang } : null);
   const missing = missingFilter(info, filters);
@@ -97,7 +104,7 @@ function ReportScreen({ info }: { info: ReportInfo }) {
         <h1 className="text-3xl font-bold">{info.title}</h1>
         {view ? <p className="text-ink-2">{view.subtitle}</p> : null}
       </div>
-      <ReportFilters info={info} value={filters} onChange={setFilters} />
+      <ReportFilters info={info} value={filters} onChange={setFilters} countryCode={countryCode} />
       {body}
     </div>
   );
