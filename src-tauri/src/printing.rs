@@ -579,7 +579,12 @@ fn run_layout(hw: &Registry, request: &PrintRequest, layout: &Layout) -> Result<
 /// the receipt printer), with the demo shop's mention, then marked printed in a write
 /// of its own. A failure leaves it unprinted: `kitchen_reprint` sends it again. A station printer
 /// that only takes pages is `printer_driver_only` (a kitchen ticket is never printed as a page).
-fn run_kitchen(db: &Db, hw: &Registry, kitchen_id: &str) -> Result<(), AppError> {
+fn run_kitchen(
+    db: &Db,
+    hw: &Registry,
+    kitchen_id: &str,
+    country_code: &str,
+) -> Result<(), AppError> {
     let id = kitchen_id.to_owned();
     let (ticket, lang, demo) = db.read(move |c| {
         let lang: Lang = pos_core::settings::get(c, "restaurant.kitchen_lang")?;
@@ -587,7 +592,7 @@ fn run_kitchen(db: &Db, hw: &Registry, kitchen_id: &str) -> Result<(), AppError>
         Ok((kitchen::get(c, &id)?, lang, demo))
     })?;
     let layout = pos_hw::slips::with_demo(
-        pos_hw::slips::kitchen_layout(&pos_docs::slips::kitchen_slip(&ticket, lang)),
+        pos_hw::slips::kitchen_layout(&pos_docs::slips::kitchen_slip_for_country(&ticket, lang, country_code)),
         lang,
         demo,
     );
@@ -634,7 +639,7 @@ fn run(
     // the receipt through it
     let mut page: Option<(String, u16)> = None;
     if request.slip == Some(PackSlip::Kitchen) {
-        let Err(error) = run_kitchen(db, hw, &request.document_id) else {
+        let Err(error) = run_kitchen(db, hw, &request.document_id, country_code) else {
             return;
         };
         tracing::warn!(kitchen = %request.document_id, %error, "kitchen ticket not printed");
