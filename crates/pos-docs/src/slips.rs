@@ -39,7 +39,7 @@ pub struct KitchenSlip {
     pub order_no: Option<i64>,
     pub covers: String,
     pub waiter: String,
-    /// `HH:MM`, Algiers.
+    /// `HH:MM` in the active country profile.
     pub time: String,
     pub seq: String,
     pub lines: Vec<KitchenSlipLine>,
@@ -74,8 +74,15 @@ fn place(
 }
 
 pub fn kitchen_slip(k: &KitchenTicket, lang: Lang) -> KitchenSlip {
+    kitchen_slip_for_country(k, lang, "DZ")
+}
+
+pub fn kitchen_slip_for_country(k: &KitchenTicket, lang: Lang, country_code: &str) -> KitchenSlip {
     let cancel = k.kind == KitchenKind::Cancel;
-    let time = pos_core::time::algiers_datetime(k.created_at)
+    let time = pos_core::time::datetime_with_offset(
+        k.created_at,
+        pos_core::time::country_offset_ms(country_code, k.created_at),
+    )
         .format("%H:%M")
         .to_string();
     KitchenSlip {
@@ -199,7 +206,7 @@ pub struct IntakeSlip {
     pub shop: String,
     pub title: String,
     pub number: String,
-    /// `DD/MM/YYYY HH:MM`, Algiers.
+    /// `DD/MM/YYYY HH:MM` in the active country profile.
     pub date: String,
     pub customer: String,
     /// (label, value): the item, brand and model, IMEI or serial number, accessories, condition,
@@ -226,6 +233,17 @@ pub fn intake_slip(
     conditions: Option<&str>,
     lang: Lang,
     now: i64,
+) -> IntakeSlip {
+    intake_slip_for_country(ticket, shop, conditions, lang, now, "DZ")
+}
+
+pub fn intake_slip_for_country(
+    ticket: &ServiceTicket,
+    shop: &str,
+    conditions: Option<&str>,
+    lang: Lang,
+    now: i64,
+    country_code: &str,
 ) -> IntakeSlip {
     let l = |key: &str| label(lang, key);
     let model = [ticket.brand.as_deref(), ticket.model.as_deref()]
@@ -266,9 +284,12 @@ pub fn intake_slip(
             "slip.intake.service"
         }),
         number: ticket.number.clone(),
-        date: pos_core::time::algiers_datetime(now)
-            .format("%d/%m/%Y %H:%M")
-            .to_string(),
+        date: pos_core::time::datetime_with_offset(
+            now,
+            pos_core::time::country_offset_ms(country_code, now),
+        )
+        .format("%d/%m/%Y %H:%M")
+        .to_string(),
         customer: ticket.customer_name.clone(),
         rows,
         estimate_label: l("slip.intake.estimate"),
