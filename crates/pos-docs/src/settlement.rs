@@ -347,6 +347,7 @@ mod tests {
         })
         .unwrap();
         assert_eq!(receipt.local_time, "01/06/2026 15:00");
+        assert!(receipt.total_in_letters.contains("livre"));
     }
 
     #[test]
