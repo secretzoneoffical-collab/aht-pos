@@ -150,7 +150,7 @@ pub(super) fn profit_and_loss(conn: &Connection, s: &Scope<'_>) -> Result<Built,
     // Negative adjustments for damage, loss, theft and expiry, and count differences, at the cost
     // of the movement (the product's cost when the movement has none): a signed sum, ≤ 0 when the
     // shop lost goods.
-    let moved_on = day_of("m.created_at");
+    let moved_on = day_of("m.created_at", s);
     let losses = format!(
         "SELECT SUM((m.qty_delta * COALESCE(m.unit_cost, p.cost_price)
                      + CASE WHEN m.qty_delta < 0 THEN -500 ELSE 500 END) / 1000)
