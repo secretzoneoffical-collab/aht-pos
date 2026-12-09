@@ -18,6 +18,7 @@
   "letters": {
     "negative": "minus {{amount}}",
     "dinarsAndCentimes": "{{dinars}} and {{centimes}}"
+"poundsAndPiastres": "{{pounds}} and {{piastres}}"
   },
   "receipt": {
     "duplicate": "DUPLICATE",
