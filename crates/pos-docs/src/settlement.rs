@@ -324,6 +324,27 @@ mod tests {
     }
 
     #[test]
+    fn egypt_settlement_receipt_uses_cairo_daylight_time() {
+        let company = company();
+        let mut entry = entry();
+        entry.created_at = 1_780_315_200_000; // 2026-06-01 12:00 UTC
+        let receipt = build_settlement(&SettlementSource {
+            company: &company,
+            customer_name: "Karim",
+            customer_phone: None,
+            entry: &entry,
+            settled: &[],
+            cashier_name: "Yacine",
+            terminal_code: "C1",
+            lang: Lang::Fr,
+            duplicate: false,
+            country_code: "EG",
+        })
+        .unwrap();
+        assert_eq!(receipt.local_time, "01/06/2026 15:00");
+    }
+
+    #[test]
     fn a_settlement_receipt_carries_the_duty_and_both_balances() {
         let company = company();
         let entry = entry();
@@ -341,6 +362,7 @@ mod tests {
             terminal_code: "C1",
             lang: Lang::Fr,
             duplicate: false,
+            country_code: "DZ",
         })
         .unwrap();
         assert_eq!(r.number, "RV2026-000001");
@@ -377,6 +399,7 @@ mod tests {
             terminal_code: "C1",
             lang: Lang::Ar,
             duplicate: true,
+            country_code: "DZ",
         })
         .unwrap();
         assert!(ar.rtl && ar.duplicate);
