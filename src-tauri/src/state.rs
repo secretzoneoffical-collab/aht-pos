@@ -612,7 +612,9 @@ impl AppState {
         let (best, skipped) = pos_core::datapack_update::load_best(
             &data_dir.join("datapacks"),
             datapack::egyptian()?,
-            &business_date_with_offset(now_ms(), cairo_offset_ms(now_ms())).format("%Y-%m-%d").to_string(),
+            &business_date_with_offset(now_ms(), cairo_offset_ms(now_ms()))
+                .format("%Y-%m-%d")
+                .to_string(),
             pos_core::datapack_update::DATAPACK_PUBLIC_KEY,
         );
         for skip in skipped {
@@ -642,7 +644,12 @@ impl AppState {
             tracing::warn!(%error, "could not create the media folder");
         }
         let hw = Arc::new(pos_hw::Registry::open(&paths.hardware_config));
-        let printer = PrintQueue::start(db.clone(), hw.clone(), notify, datapack.country_code.clone());
+        let printer = PrintQueue::start(
+            db.clone(),
+            hw.clone(),
+            notify,
+            datapack.country_code.clone(),
+        );
         // Do not initialize the inherited DZBuild cloud client. AHT cloud is not configured yet.
         let cloud = None;
         Ok(AppState {
@@ -937,7 +944,12 @@ impl AppState {
         db.write(move |tx| pos_core::catalog::ensure_defaults(tx, &pack))
             .unwrap();
         let hw = Arc::new(pos_hw::Registry::default());
-        let printer = PrintQueue::start(db.clone(), hw.clone(), crate::printing::silent(), datapack.country_code.clone());
+        let printer = PrintQueue::start(
+            db.clone(),
+            hw.clone(),
+            crate::printing::silent(),
+            datapack.country_code.clone(),
+        );
         let media = PathBuf::from(&paths.media);
         let cloud =
             crate::cloud::CloudRuntime::new(db.clone(), &terminal, config, secrets, media).unwrap();
@@ -1413,7 +1425,10 @@ pub fn run_expiries(st: &AppState) {
             return;
         }
     }
-    let today = business_date_with_offset(st.now(), cairo_offset_ms(st.now())).format("%Y-%m-%d").to_string();
+    let now = st.now();
+    let today = business_date_with_offset(now, cairo_offset_ms(now))
+        .format("%Y-%m-%d")
+        .to_string();
     let actor = Actor::system(Some(st.terminal.id.clone()));
     let done = st.db.write(move |tx| {
         let vouchers = pos_core::gift_vouchers::expire_due(tx, &actor, &today)?;
