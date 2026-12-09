@@ -3,7 +3,7 @@
 //! the words around them come from [`labels`] in the print language, and `pos-hw` (M1b) turns
 //! both into ESC/POS bytes or an Arabic raster.
 
-use crate::letters::amount_in_letters;
+use crate::letters::amount_in_letters_for_country;
 use crate::locales;
 use pos_core::company::{Company, TaxRegime};
 use pos_core::documents::{DocStatus, DocType, Document};
@@ -379,7 +379,7 @@ pub fn build(src: &ReceiptSource<'_>) -> Result<Receipt, AppError> {
             })
             .collect(),
         change: doc.change_given,
-        total_in_letters: amount_in_letters(lang, doc.total_due),
+        total_in_letters: amount_in_letters_for_country(lang, doc.total_due, src.country_code),
         original_number: src.original_number.map(str::to_owned),
         note: doc.note.clone(),
         footer_text: in_lang_opt(
