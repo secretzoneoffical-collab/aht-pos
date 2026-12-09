@@ -4,15 +4,17 @@ use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, Utc};
 
 /// Africa/Algiers offset from UTC in milliseconds (no DST).
 pub const ALGIERS_OFFSET_MS: i64 = 3_600_000;
-/// Africa/Cairo offset from UTC in milliseconds (Egypt standard time, UTC+2).
-pub const CAIRO_OFFSET_MS: i64 = 7_200_000;
+/// Africa/Cairo standard-time offset from UTC in milliseconds.
+pub const CAIRO_STANDARD_OFFSET_MS: i64 = 7_200_000;
+/// Africa/Cairo daylight-time offset from UTC in milliseconds.
+pub const CAIRO_DAYLIGHT_OFFSET_MS: i64 = 10_800_000;
 
 /// Current time as unix milliseconds UTC.
 pub fn now_ms() -> i64 {
     Utc::now().timestamp_millis()
 }
 
-/// Local wall-clock time in Algiers for a UTC timestamp.
+/// Local wall-clock time at a fixed UTC offset.
 /// Out-of-range timestamps (±262 000 years) collapse to `NaiveDateTime::MIN`.
 pub fn datetime_with_offset(ms: i64, offset_ms: i64) -> NaiveDateTime {
     DateTime::<Utc>::from_timestamp_millis(ms.saturating_add(offset_ms))
@@ -26,8 +28,43 @@ pub fn algiers_datetime(ms: i64) -> NaiveDateTime {
 }
 
 /// Local wall-clock time in Cairo for a UTC timestamp.
+/// The UTC offset used in Cairo at this instant. Egypt observes DST from the last Friday
+/// of April through the last Thursday of October.
+pub fn cairo_offset_ms(ms: i64) -> i64 {
+    use chrono::Weekday;
+    let Some(utc) = DateTime::<Utc>::from_timestamp_millis(ms) else {
+        return CAIRO_STANDARD_OFFSET_MS;
+    };
+    let year = utc.year();
+    let last_weekday = |month: u32, weekday: Weekday| {
+        let next_month = if month == 12 {
+            NaiveDate::from_ymd_opt(year + 1, 1, 1).unwrap()
+        } else {
+            NaiveDate::from_ymd_opt(year, month + 1, 1).unwrap()
+        };
+        let mut last = next_month - chrono::Duration::days(1);
+        let mut day = last;
+        while day.month() == month && day.weekday() != weekday {
+            day -= chrono::Duration::days(1);
+        }
+        day
+    };
+    let start_day = last_weekday(4, Weekday::Fri);
+    let end_day = last_weekday(10, Weekday::Thu);
+    let start_utc = start_day.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp_millis()
+        - CAIRO_STANDARD_OFFSET_MS;
+    let end_utc = end_day.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp_millis()
+        - CAIRO_DAYLIGHT_OFFSET_MS;
+    if ms >= start_utc && ms < end_utc {
+        CAIRO_DAYLIGHT_OFFSET_MS
+    } else {
+        CAIRO_STANDARD_OFFSET_MS
+    }
+}
+
+/// Local wall-clock time in Cairo, including Egypt's seasonal daylight-saving transition.
 pub fn cairo_datetime(ms: i64) -> NaiveDateTime {
-    datetime_with_offset(ms, CAIRO_OFFSET_MS)
+    datetime_with_offset(ms, cairo_offset_ms(ms))
 }
 
 /// The Algiers day `[00:00, 24:00)` as Unix ms UTC (the appointment book's day).
@@ -164,8 +201,9 @@ mod tests {
     fn cairo_business_date_uses_utc_plus_two_without_changing_algiers() {
         // 2026-06-15T22:30:00Z is 00:30 on 16 June in Cairo, but 23:30 on 15 June in Algiers.
         let instant = 1_781_562_600_000;
+        assert_eq!(cairo_offset_ms(instant), CAIRO_DAYLIGHT_OFFSET_MS);
         assert_eq!(
-            business_date_with_offset(instant, CAIRO_OFFSET_MS),
+            business_date_with_offset(instant, cairo_offset_ms(instant)),
             NaiveDate::from_ymd_opt(2026, 6, 16).unwrap()
         );
         assert_eq!(
@@ -174,7 +212,7 @@ mod tests {
         );
         assert_eq!(
             cairo_datetime(instant).format("%Y-%m-%d %H:%M").to_string(),
-            "2026-06-16 00:30"
+            "2026-06-16 01:30"
         );
     }
 
@@ -183,7 +221,7 @@ mod tests {
         // 00:30 Cairo with a 03:00 cutoff belongs to the previous day.
         let instant = 1_781_562_600_000;
         assert_eq!(
-            business_date_with_offset_and_cutoff(instant, 3, CAIRO_OFFSET_MS),
+            business_date_with_offset_and_cutoff(instant, 3, cairo_offset_ms(instant)),
             NaiveDate::from_ymd_opt(2026, 6, 15).unwrap()
         );
     }
