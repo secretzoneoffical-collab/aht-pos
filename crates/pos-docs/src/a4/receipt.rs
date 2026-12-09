@@ -1,7 +1,7 @@
 //! The PDF of a ticket or a return note (SAL-052 "receipt as PDF"): the receipt model and its
 //! words, rendered at 80 mm by the print host.
 
-use crate::receipt::{Receipt, ReceiptLabels, labels, method_label};
+use crate::receipt::{Receipt, ReceiptLabels, label, labels, method_label};
 use pos_core::lang::Lang;
 use serde::Serialize;
 use specta::Type;
@@ -22,7 +22,14 @@ pub struct ReceiptPage {
 pub fn receipt_page(receipt: Receipt, second: Option<Lang>) -> ReceiptPage {
     let doc_type = receipt.doc_type;
     let second = second.filter(|l| *l != receipt.lang);
-    let labels_in = |lang: Lang| labels(lang, doc_type);
+    let has_vat_off = receipt.taxes.iter().any(|tax| tax.vat_off_label.is_some());
+    let labels_in = |lang: Lang| {
+        let mut words = labels(lang, doc_type);
+        if has_vat_off {
+            words.vat_off = Some(label(lang, "receipt.vatOff"));
+        }
+        words
+    };
     let methods_in = |lang: Lang| {
         receipt
             .payments
