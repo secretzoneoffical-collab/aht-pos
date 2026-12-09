@@ -561,7 +561,34 @@ mod tests {
 
     #[test]
     fn egypt_intake_slip_uses_cairo_time() {
-        let ticket = pos_core::service_tickets::tests_fixture();
+        let ticket = pos_core::service_tickets::ServiceTicket {
+            id: "t1".into(),
+            number: "SR2026-000001".into(),
+            kind: pos_core::service_tickets::ServiceKind::Repair,
+            customer_id: "c1".into(),
+            customer_name: "Karim".into(),
+            item: "Phone".into(),
+            brand: None,
+            model: None,
+            serial_no: None,
+            accessories: None,
+            condition: None,
+            fault: "Screen".into(),
+            estimate: None,
+            promised_on: None,
+            technician_id: None,
+            technician_name: None,
+            status: pos_core::service_tickets::ServiceStatus::Received,
+            ready_at: None,
+            closed_at: None,
+            document_id: None,
+            lang: Lang::En,
+            business_date: "2026-09-28".into(),
+            created_at: 1_790_593_200_000,
+            items: vec![],
+            deposits: Money::ZERO,
+            events: vec![],
+        };
         let slip = intake_slip_for_country(
             &ticket,
             "Shop",
