@@ -684,7 +684,10 @@ impl AppState {
             }
         };
         let stale = newest_at.is_some_and(|at| {
-            (business_date_with_offset(now, country_offset_ms(&st.datapack.country_code, now)) - business_date_with_offset(at, cairo_offset_ms(at))).num_days() > STALE_AFTER_DAYS
+            (business_date_with_offset(now, country_offset_ms(&self.datapack.country_code, now))
+                - business_date_with_offset(at, country_offset_ms(&self.datapack.country_code, at)))
+                .num_days()
+                > STALE_AFTER_DAYS
         });
         BackupStatus {
             last_auto: self.backups.last_auto(),
@@ -1426,7 +1429,7 @@ pub fn run_expiries(st: &AppState) {
         }
     }
     let now = st.now();
-    let today = business_date_with_offset(now, cairo_offset_ms(now))
+    let today = business_date_with_offset(now, country_offset_ms(&st.datapack.country_code, now))
         .format("%Y-%m-%d")
         .to_string();
     let actor = Actor::system(Some(st.terminal.id.clone()));
