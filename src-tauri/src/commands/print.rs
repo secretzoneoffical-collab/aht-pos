@@ -195,7 +195,7 @@ pub(crate) fn page_of(
     duplicate: Option<i64>,
 ) -> Result<(HostPage, Paper), AppError> {
     if matches!(doc.doc_type, DocType::Ticket | DocType::ReturnNote) {
-        let (receipt, _) = load_receipt(&st.db, &doc.id, true, options.lang)?;
+        let (receipt, _) = load_receipt(&st.db, &doc.id, true, options.lang, &st.datapack.country_code)?;
         let second = if options.monolingual {
             None
         } else {
@@ -368,7 +368,7 @@ pub(crate) fn print_receipt_roll(
     if !st.printer.is_pending(&doc.id)? {
         return Err(AppError::conflict("print_not_pending"));
     }
-    let (receipt, _) = load_receipt(&st.db, &doc.id, false, None)?;
+    let (receipt, _) = load_receipt(&st.db, &doc.id, false, None, &st.datapack.country_code)?;
     let lang = receipt.lang;
     let page = HostPage::ReceiptRoll(Box::new(crate::print_host::ReceiptRollPage {
         page: pos_docs::a4::receipt::receipt_page(receipt, None),
