@@ -294,6 +294,7 @@ pub(crate) fn print_statement(
 ) -> Result<PrintOutcome, AppError> {
     let session = st.require(Permission::CreditView)?;
     let now = st.now();
+    let country_code = st.datapack.country_code.clone();
     let journaled = customer_id.clone();
     let printed = st.db.read(move |c| {
         let company = company::get(c)?.ok_or_else(|| AppError::conflict("setup_required"))?;
@@ -306,7 +307,7 @@ pub(crate) fn print_statement(
             &statement,
             lang,
             now,
-            &st.datapack.country_code,
+            &country_code,
         ))
     })?;
     let outcome = st
