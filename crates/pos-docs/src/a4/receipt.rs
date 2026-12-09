@@ -52,6 +52,23 @@ mod tests {
     use crate::receipt::tests::sample_receipt;
 
     #[test]
+    fn egypt_vat_off_label_is_bilingual_on_receipt_pages() {
+        let mut receipt = sample_receipt(Lang::Fr);
+        receipt.taxes = vec![crate::receipt::ReceiptTax {
+            rate_bp: pos_core::money::Rate::ZERO,
+            vat_off_label: Some("TVA non appliquée".into()),
+            base_ht: pos_core::money::Money(100),
+            tax: pos_core::money::Money::ZERO,
+        }];
+        let page = receipt_page(receipt, Some(Lang::Ar));
+        assert_eq!(page.labels.vat_off.as_deref(), Some("TVA non appliquée"));
+        assert_eq!(
+            page.second.as_ref().and_then(|labels| labels.vat_off.as_deref()),
+            Some("لم تُطبق ضريبة القيمة المضافة")
+        );
+    }
+
+    #[test]
     fn a_receipt_page_carries_its_words_and_a_second_language_only_when_it_differs() {
         let page = receipt_page(sample_receipt(Lang::Fr), Some(Lang::Ar));
         assert_eq!(page.labels.title, "Ticket de caisse");
