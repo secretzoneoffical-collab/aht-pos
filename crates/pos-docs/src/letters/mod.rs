@@ -215,15 +215,15 @@ mod tests {
         let amount = Money(450_050);
         assert_eq!(
             amount_in_letters_for_country(Lang::Fr, amount, "EG"),
-            "quatre mille cinq cents livres et cinquante piastres"
+            "quatre mille cinq cents livres égyptiennes et cinquante piastres égyptiennes"
         );
         assert_eq!(
             amount_in_letters_for_country(Lang::Ar, amount, "EG"),
-            "أربعة آلاف وخمسمائة جنيه وخمسون قرشاً"
+            "أربعة آلاف وخمسمائة جنيهات مصرية وخمسون قرشاً مصرياً"
         );
         assert_eq!(
             amount_in_letters_for_country(Lang::En, amount, "EG"),
-            "four thousand five hundred pounds and fifty piastres"
+            "four thousand five hundred Egyptian pounds and fifty Egyptian piastres"
         );
         assert_eq!(
             amount_in_letters_for_country(Lang::Fr, amount, "DZ"),
