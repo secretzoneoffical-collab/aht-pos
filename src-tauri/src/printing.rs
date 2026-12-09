@@ -531,7 +531,12 @@ fn kick(hw: &Registry) -> Result<(), AppError> {
 /// like a sale's, when no receipt is printed). A kick that fails once the receipt is out is only
 /// logged: the receipt printed, so it must not be pending a retry that would print a second
 /// original.
-fn run_versement(db: &Db, hw: &Registry, request: &PrintRequest, country_code: &str) -> Result<(), AppError> {
+fn run_versement(
+    db: &Db,
+    hw: &Registry,
+    request: &PrintRequest,
+    country_code: &str,
+) -> Result<(), AppError> {
     if !request.receipt {
         return if request.cash_moved { kick(hw) } else { Ok(()) };
     }
@@ -647,7 +652,8 @@ fn run(
     let result = if request.versement {
         run_versement(db, hw, &request, country_code)
     } else if request.receipt {
-        load_receipt(db, &request.document_id, false, None, country_code).and_then(|(receipt, logo)| {
+        load_receipt(db, &request.document_id, false, None, country_code)
+            .and_then(|(receipt, logo)| {
             hw.print_receipt(&receipt, logo.as_deref(), request.cash_moved)
                 .map(|_| ())
                 .map_err(|error| {
