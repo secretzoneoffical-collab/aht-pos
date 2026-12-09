@@ -100,3 +100,13 @@ pub(super) fn centimes(n: u64) -> String {
         if n <= 1 { "centime" } else { "centimes" }
     )
 }
+
+pub(super) fn pounds(n: u64) -> String {
+    let noun = if n <= 1 { "livre" } else { "livres" };
+    let de = n >= 1_000_000 && n.is_multiple_of(1_000_000);
+    format!("{}{} {noun}", number(n), if de { " de" } else { "" })
+}
+
+pub(super) fn piastres(n: u64) -> String {
+    format!("{} {}", number(n), if n <= 1 { "piastre" } else { "piastres" })
+}
