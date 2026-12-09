@@ -342,7 +342,8 @@ pub fn build(src: &ReceiptSource<'_>) -> Result<Receipt, AppError> {
                 .iter()
                 .map(|t| ReceiptTax {
                     rate_bp: t.rate_bp,
-                    vat_off_label: (src.country_code.eq_ignore_ascii_case("EG") && t.rate_bp == Rate::ZERO)
+                    vat_off_label: (src.country_code.eq_ignore_ascii_case("EG")
+                        && t.rate_bp == Rate::ZERO)
                         .then(|| label(lang, "receipt.vatOff")),
                     base_ht: t.base_ht,
                     tax: t.tax_amount,
@@ -648,7 +649,12 @@ pub(crate) mod tests {
         source_for_country(doc, company, duplicate, "DZ")
     }
 
-    fn source_for_country<'a>(doc: &'a Document, company: &'a Company, duplicate: bool, country_code: &'a str) -> ReceiptSource<'a> {
+    fn source_for_country<'a>(
+        doc: &'a Document,
+        company: &'a Company,
+        duplicate: bool,
+        country_code: &'a str,
+    ) -> ReceiptSource<'a> {
         ReceiptSource {
             document: doc,
             company,
@@ -688,7 +694,10 @@ pub(crate) mod tests {
         assert!(receipt.show_tax);
         assert_eq!(receipt.taxes.len(), 1);
         assert_eq!(receipt.taxes[0].rate_bp, Rate::ZERO);
-        assert_eq!(receipt.taxes[0].vat_off_label.as_deref(), Some("TVA non appliquée à ce produit"));
+        assert_eq!(
+            receipt.taxes[0].vat_off_label.as_deref(),
+            Some("TVA non appliquée à ce produit")
+        );
         assert_eq!(receipt.taxes[0].tax, Money::ZERO);
     }
 
