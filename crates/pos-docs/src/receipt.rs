@@ -217,6 +217,7 @@ pub struct ReceiptSource<'a> {
     pub terminal_code: &'a str,
     pub original_number: Option<&'a str>,
     pub duplicate: bool,
+    pub country_code: &'a str,
 }
 
 fn in_lang<'a>(lang: Lang, ar: &'a str, fr: &'a str, en: &'a str) -> &'a str {
@@ -311,9 +312,12 @@ pub fn build(src: &ReceiptSource<'_>) -> Result<Receipt, AppError> {
     let local_time = doc
         .validated_at
         .map(|ms| {
-            pos_core::time::algiers_datetime(ms)
-                .format("%d/%m/%Y %H:%M")
-                .to_string()
+            let local = if src.country_code.eq_ignore_ascii_case("EG") {
+                pos_core::time::cairo_datetime(ms)
+            } else {
+                pos_core::time::algiers_datetime(ms)
+            };
+            local.format("%d/%m/%Y %H:%M").to_string()
         })
         .unwrap_or_default();
     Ok(Receipt {
@@ -636,6 +640,10 @@ pub(crate) mod tests {
     }
 
     fn source<'a>(doc: &'a Document, company: &'a Company, duplicate: bool) -> ReceiptSource<'a> {
+        source_for_country(doc, company, duplicate, "DZ")
+    }
+
+    fn source_for_country<'a>(doc: &'a Document, company: &'a Company, duplicate: bool, country_code: &'a str) -> ReceiptSource<'a> {
         ReceiptSource {
             document: doc,
             company,
@@ -643,6 +651,7 @@ pub(crate) mod tests {
             terminal_code: "C1",
             original_number: None,
             duplicate,
+            country_code,
         }
     }
 
