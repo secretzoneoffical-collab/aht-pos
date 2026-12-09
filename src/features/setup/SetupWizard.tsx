@@ -304,15 +304,12 @@ export function SetupWizard() {
                 />
               </Field>
               <TemplateStep value={shop.activity} onChange={(activity) => setShop({ ...shop, activity })} />
-              <RadioCards
-                legend={t("setup:shop.regime")}
-                name="taxRegime"
-                value={shop.taxRegime}
-                onChange={(taxRegime) => setShop({ ...shop, taxRegime })}
-                options={[
-                  { value: "reel", label: t("setup:shop.regimeReel"), hint: t("setup:shop.regimeReelHint") },
-                ]}
-              />
+              <Field id="shop-regime" label={t("setup:shop.regime")}>
+                <div className="rounded-md border px-3 py-2">
+                  <p className="text-sm font-medium">{t("setup:shop.regimeReel")}</p>
+                  <p className="text-xs text-muted-foreground">{t("setup:shop.regimeReelHint")}</p>
+                </div>
+              </Field>
               <RadioCards
                 legend={t("setup:shop.priceMode")}
                 name="priceMode"
