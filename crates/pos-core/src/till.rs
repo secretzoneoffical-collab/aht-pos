@@ -136,8 +136,14 @@ impl TillContext {
 
     /// The business day of `now`, turning at the shop's cut-off hour.
     pub fn business_date(&self) -> NaiveDate {
-        self.ticket_day
-            .unwrap_or_else(|| time::business_date_with(self.now, self.day_cutoff_hours))
+        self.ticket_day.unwrap_or_else(|| {
+            let offset = if self.pack.country_code == "EG" {
+                time::CAIRO_OFFSET_MS
+            } else {
+                time::ALGIERS_OFFSET_MS
+            };
+            time::business_date_with_offset_and_cutoff(self.now, self.day_cutoff_hours, offset)
+        })
     }
 
     /// `YYYY-MM-DD` of [`Self::business_date`].
