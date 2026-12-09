@@ -250,7 +250,11 @@ export function LinesTable({ m }: { m: DocumentPrintModel }) {
             ) : null}
             {m.showPrices && m.showTax ? (
               <td className="doc-num">
-                <Ltr>{docRate(l.rateBp, lang)}</Ltr>
+                <Twin
+                  text={l.rateLabel ?? <Ltr>{docRate(l.rateBp, lang)}</Ltr>}
+                  alt={l.rateLabelAlt}
+                  second={m.second}
+                />
               </td>
             ) : null}
             {m.showPrices ? (
