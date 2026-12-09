@@ -225,6 +225,7 @@ pub fn build_statement_print(
     statement: &Statement,
     lang: Lang,
     printed_at: i64,
+    country_code: &str,
 ) -> StatementPrint {
     let mut balance = statement.opening;
     let lines = statement
@@ -254,9 +255,13 @@ pub fn build_statement_print(
         lines,
         closing_label: word(lang, "statement.closing"),
         closing: statement.closing,
-        printed_at: algiers_datetime(printed_at)
-            .format("%d/%m/%Y %H:%M")
-            .to_string(),
+        printed_at: if country_code.eq_ignore_ascii_case("EG") {
+            cairo_datetime(printed_at)
+        } else {
+            algiers_datetime(printed_at)
+        }
+        .format("%d/%m/%Y %H:%M")
+        .to_string(),
     }
 }
 
@@ -431,6 +436,7 @@ mod tests {
             &statement,
             Lang::Fr,
             1_790_593_200_000,
+            "DZ",
         );
         assert_eq!(p.period, "01/09/2026 – 30/09/2026");
         assert_eq!(p.lines[0].label, "Vente à crédit");
