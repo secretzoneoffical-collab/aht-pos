@@ -17,8 +17,8 @@
   },
   "letters": {
     "negative": "ناقص {{amount}}",
-    "dinarsAndCentimes": "{{dinars}} و{{centimes}}"
-"poundsAndPiastres": "{{pounds}} و{{piastres}}"
+    "dinarsAndCentimes": "{{dinars}} و{{centimes}}",
+    "poundsAndPiastres": "{{pounds}} و{{piastres}}"
   },
   "receipt": {
     "duplicate": "نسخة مكررة",
@@ -986,7 +986,7 @@
     "subtotalHt": "المجموع خارج الرسوم",
     "discountTotal": "مجموع التخفيضات",
     "vat": "الرسم على القيمة المضافة {{rate}}",
-    "vatOff": "لا تُطبق ضريبة قيمة مضافة على هذا المنتج",
+    "vatOff": "لم تُطبق ضريبة القيمة المضافة",
     "totalTtcLabel": "المجموع بكل الرسوم",
     "stampDuty": "حقوق الطابع",
     "stampAbsorbed": "حقوق الطابع على عاتق البائع",
