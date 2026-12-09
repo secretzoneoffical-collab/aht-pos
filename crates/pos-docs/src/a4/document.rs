@@ -806,7 +806,8 @@ mod tests {
 
     #[test]
     fn egypt_product_vat_off_is_not_a_buyer_exemption() {
-        let ctx = testdata::exempt();
+        let mut ctx = testdata::exempt();
+        ctx.second_lang = Some(Lang::Ar);
         let mut pack = pack();
         pack.country_code = "EG".into();
         let model = build_document(&ctx, &pack, None).unwrap();
@@ -816,6 +817,7 @@ mod tests {
         assert_eq!(model.totals.taxes[0].rate_bp, Rate::ZERO);
         assert_eq!(model.totals.taxes[0].label, "TVA non appliquée");
         assert_eq!(model.lines[0].rate_label.as_deref(), Some("TVA non appliquée"));
+        assert_eq!(model.lines[0].rate_label_alt.as_deref(), Some("لم تُطبق ضريبة القيمة المضافة"));
     }
 
     #[test]
