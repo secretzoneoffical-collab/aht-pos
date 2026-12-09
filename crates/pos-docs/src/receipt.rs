@@ -253,6 +253,16 @@ fn in_lang_opt(
 /// The shop's identity at the top of a receipt, in `lang` (also the versement receipt and the
 /// statement of [`crate::settlement`]).
 pub fn receipt_header(company: &Company, lang: Lang) -> ReceiptHeader {
+    receipt_header_for_country(company, lang, "DZ")
+}
+
+/// The country-specific company identifiers on a thermal or A4 receipt.
+pub fn receipt_header_for_country(
+    company: &Company,
+    lang: Lang,
+    country_code: &str,
+) -> ReceiptHeader {
+    let algeria = country_code.eq_ignore_ascii_case("DZ");
     ReceiptHeader {
         name: in_lang(lang, &company.name_ar, &company.name_fr, &company.name_en).to_owned(),
         legal_form: company.legal_form.clone(),
@@ -260,8 +270,8 @@ pub fn receipt_header(company: &Company, lang: Lang) -> ReceiptHeader {
         phone: company.phone.clone(),
         rc: company.rc.clone(),
         nif: company.nif.clone(),
-        nis: company.nis.clone(),
-        ai: company.ai.clone(),
+        nis: algeria.then(|| company.nis.clone()).flatten(),
+        ai: algeria.then(|| company.ai.clone()).flatten(),
         header_text: in_lang_opt(
             lang,
             &company.receipt_header_ar,
@@ -331,7 +341,7 @@ pub fn build(src: &ReceiptSource<'_>) -> Result<Receipt, AppError> {
         local_time,
         cashier: src.cashier_name.to_owned(),
         terminal_code: src.terminal_code.to_owned(),
-        header: receipt_header(company, lang),
+        header: receipt_header_for_country(company, lang, src.country_code),
         lines,
         item_count,
         show_tax: reel,
