@@ -678,10 +678,14 @@ pub(crate) mod tests {
 
     #[test]
     fn egypt_receipt_uses_cairo_daylight_time() {
-        let (mut doc, company) = (ticket(Lang::Fr, TaxRegime::Reel), company());
+        let (mut doc, mut company) = (ticket(Lang::Fr, TaxRegime::Reel), company());
+        company.nis = Some("legacy-nis".into());
+        company.ai = Some("legacy-ai".into());
         doc.validated_at = Some(1_780_315_200_000); // 2026-06-01 12:00 UTC
         let receipt = build(&source_for_country(&doc, &company, false, "EG")).unwrap();
         assert_eq!(receipt.local_time, "01/06/2026 15:00");
+        assert!(receipt.header.nis.is_none());
+        assert!(receipt.header.ai.is_none());
         assert!(receipt.total_in_letters.contains("livre"));
         assert!(!receipt.total_in_letters.contains("dinar"));
     }
