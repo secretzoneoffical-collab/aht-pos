@@ -495,6 +495,12 @@ mod tests {
     }
 
     #[test]
+    fn egypt_kitchen_slip_uses_cairo_time() {
+        let slip = kitchen_slip_for_country(&ticket(KitchenKind::Order), Lang::En, "EG");
+        assert_eq!(slip.time, "14:00");
+    }
+
+    #[test]
     fn the_receipt_names_the_service_and_the_place_in_its_language() {
         use pos_core::restaurant::bill::DiningInfo;
         let table = DiningInfo {
@@ -551,6 +557,20 @@ mod tests {
                 .iter()
                 .any(|(k, v)| k == "IMEI" && v == "356938035643809")
         );
+    }
+
+    #[test]
+    fn egypt_intake_slip_uses_cairo_time() {
+        let ticket = pos_core::service_tickets::tests_fixture();
+        let slip = intake_slip_for_country(
+            &ticket,
+            "Shop",
+            None,
+            Lang::En,
+            1_790_593_200_000,
+            "EG",
+        );
+        assert!(slip.date.ends_with("14:00"));
     }
 
     #[test]
