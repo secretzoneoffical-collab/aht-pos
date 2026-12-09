@@ -414,7 +414,8 @@ pub fn build_document(
         .counterpart
         .as_ref()
         .and_then(|c| c.vat_exempt_ref.clone())
-        .filter(|_| reel && doc.taxes.iter().all(|t| t.rate_bp == Rate::ZERO));
+        // Product-level VAT-off in Egypt is not a statutory buyer exemption.
+        .filter(|_| pack.is_algeria() && reel && doc.taxes.iter().all(|t| t.rate_bp == Rate::ZERO));
     let price_basis_ht = reel && doc.doc_type != DocType::Transfer;
     let show_tax = price_basis_ht && exempt_ref.is_none();
     let show_prices = match doc.doc_type {
@@ -765,6 +766,18 @@ mod tests {
         assert_eq!(m.lines[0].unit_price_ttc, Money(119_000));
         let json = serde_json::to_string(&m).unwrap();
         assert!(!json.contains("TVA 19"), "no TVA label anywhere");
+    }
+
+    #[test]
+    fn egypt_product_vat_off_is_not_a_buyer_exemption() {
+        let ctx = testdata::exempt();
+        let mut pack = pack();
+        pack.country_code = "EG".into();
+        let model = build_document(&ctx, &pack, None).unwrap();
+        assert!(model.show_tax, "Egypt keeps the VAT section visible");
+        assert!(model.exempt_mention.is_none(), "product VAT-off is not buyer exemption");
+        assert_eq!(model.totals.taxes.len(), 1);
+        assert_eq!(model.totals.taxes[0].rate_bp, Rate::ZERO);
     }
 
     #[test]
