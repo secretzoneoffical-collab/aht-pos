@@ -682,6 +682,18 @@ mod tests {
     }
 
     #[test]
+    fn egypt_party_block_omits_legacy_algerian_identifiers() {
+        let mut seller = testdata::seller();
+        seller.nis = Some("legacy-nis".into());
+        seller.ai = Some("legacy-ai".into());
+        let mut pack = pack();
+        pack.country_code = "EG".into();
+        let block = party_block(&seller, &pack, Lang::Fr);
+        assert!(!block.ids.iter().any(|id| id.kind == IdKind::Nis));
+        assert!(!block.ids.iter().any(|id| id.kind == IdKind::Ai));
+    }
+
+    #[test]
     fn egypt_invoice_printed_at_uses_cairo_daylight_time() {
         let mut ctx = testdata::invoice();
         ctx.printed_at = 1_780_315_200_000; // 2026-06-01 12:00 UTC
