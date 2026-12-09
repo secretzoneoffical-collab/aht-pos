@@ -2,8 +2,10 @@
 
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, Utc};
 
-/// Africa/Algiers offset from UTC in milliseconds.
+/// Africa/Algiers offset from UTC in milliseconds (no DST).
 pub const ALGIERS_OFFSET_MS: i64 = 3_600_000;
+/// Africa/Cairo offset from UTC in milliseconds (Egypt standard time, UTC+2).
+pub const CAIRO_OFFSET_MS: i64 = 7_200_000;
 
 /// Current time as unix milliseconds UTC.
 pub fn now_ms() -> i64 {
@@ -12,10 +14,20 @@ pub fn now_ms() -> i64 {
 
 /// Local wall-clock time in Algiers for a UTC timestamp.
 /// Out-of-range timestamps (±262 000 years) collapse to `NaiveDateTime::MIN`.
-pub fn algiers_datetime(ms: i64) -> NaiveDateTime {
-    DateTime::<Utc>::from_timestamp_millis(ms.saturating_add(ALGIERS_OFFSET_MS))
+pub fn datetime_with_offset(ms: i64, offset_ms: i64) -> NaiveDateTime {
+    DateTime::<Utc>::from_timestamp_millis(ms.saturating_add(offset_ms))
         .map(|d| d.naive_utc())
         .unwrap_or(NaiveDateTime::MIN)
+}
+
+/// Local wall-clock time in Algiers for a UTC timestamp.
+pub fn algiers_datetime(ms: i64) -> NaiveDateTime {
+    datetime_with_offset(ms, ALGIERS_OFFSET_MS)
+}
+
+/// Local wall-clock time in Cairo for a UTC timestamp.
+pub fn cairo_datetime(ms: i64) -> NaiveDateTime {
+    datetime_with_offset(ms, CAIRO_OFFSET_MS)
 }
 
 /// The Algiers day `[00:00, 24:00)` as Unix ms UTC (the appointment book's day).
@@ -30,14 +42,28 @@ pub fn algiers_day_bounds(day: NaiveDate) -> (i64, i64) {
 
 /// Business date of a timestamp in Algiers.
 pub fn business_date(ms: i64) -> NaiveDate {
-    algiers_datetime(ms).date()
+    business_date_with_offset(ms, ALGIERS_OFFSET_MS)
+}
+
+/// Calendar date at the supplied fixed local UTC offset.
+pub fn business_date_with_offset(ms: i64, offset_ms: i64) -> NaiveDate {
+    datetime_with_offset(ms, offset_ms).date()
 }
 
 /// The business day of `ms` when the day turns at `cutoff_hours` o'clock (CFG-008, at most 6):
 /// a sale at 01:30 with a 03:00 cut-off belongs to the day before — except on 1 January, where
 /// the calendar day stays (numbering and the fiscal year never go back a year).
 pub fn business_date_with(ms: i64, cutoff_hours: u8) -> NaiveDate {
-    let local = algiers_datetime(ms);
+    business_date_with_offset_and_cutoff(ms, cutoff_hours, ALGIERS_OFFSET_MS)
+}
+
+/// The business day at a fixed UTC offset, with the configured cut-off hour (at most 6).
+pub fn business_date_with_offset_and_cutoff(
+    ms: i64,
+    cutoff_hours: u8,
+    offset_ms: i64,
+) -> NaiveDate {
+    let local = datetime_with_offset(ms, offset_ms);
     let shifted = (local - chrono::Duration::hours(i64::from(cutoff_hours.min(6)))).date();
     if shifted.year() < local.date().year() {
         local.date()
@@ -131,6 +157,34 @@ mod tests {
         assert_eq!(
             local.format("%Y-%m-%d %H:%M").to_string(),
             "2026-09-28 13:00"
+        );
+    }
+
+    #[test]
+    fn cairo_business_date_uses_utc_plus_two_without_changing_algiers() {
+        // 2026-06-15T22:30:00Z is 00:30 on 16 June in Cairo, but 23:30 on 15 June in Algiers.
+        let instant = 1_781_562_600_000;
+        assert_eq!(
+            business_date_with_offset(instant, CAIRO_OFFSET_MS),
+            NaiveDate::from_ymd_opt(2026, 6, 16).unwrap()
+        );
+        assert_eq!(
+            business_date(instant),
+            NaiveDate::from_ymd_opt(2026, 6, 15).unwrap()
+        );
+        assert_eq!(
+            cairo_datetime(instant).format("%Y-%m-%d %H:%M").to_string(),
+            "2026-06-16 00:30"
+        );
+    }
+
+    #[test]
+    fn cairo_business_day_cutoff_uses_local_cairo_clock() {
+        // 00:30 Cairo with a 03:00 cutoff belongs to the previous day.
+        let instant = 1_781_562_600_000;
+        assert_eq!(
+            business_date_with_offset_and_cutoff(instant, 3, CAIRO_OFFSET_MS),
+            NaiveDate::from_ymd_opt(2026, 6, 15).unwrap()
         );
     }
 
