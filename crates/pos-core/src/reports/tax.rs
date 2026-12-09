@@ -810,6 +810,33 @@ mod tests {
     }
 
     #[test]
+    fn egypt_vat_by_rate_keeps_14_percent_and_product_vat_off_separate() {
+        let mut m = month();
+        m.shop.pack.country_code = "EG".into();
+        m.shop
+            .db
+            .write(|tx| {
+                tx.execute(
+                    "UPDATE document_taxes SET rate_bp = 1400 WHERE rate_bp > 0",
+                    [],
+                )?;
+                Ok(())
+            })
+            .unwrap();
+        let r = report(&m, ReportKind::VatByRate);
+        let rate = r.table.column("rate").unwrap();
+        let tax = r.table.column("tax").unwrap();
+        let by_rate: Vec<(i64, i64)> = r
+            .table
+            .rows
+            .iter()
+            .map(|row| (row[rate].as_i64().unwrap(), row[tax].as_i64().unwrap()))
+            .collect();
+        assert_eq!(by_rate, [(1_400, 261_000), (0, 0)]);
+        assert_eq!(total(&r, "tax"), 261_000);
+    }
+
+    #[test]
     fn the_g50_equals_the_vat_statement_and_the_documents() {
         let m = month();
         let pack = m.shop.pack.clone();
