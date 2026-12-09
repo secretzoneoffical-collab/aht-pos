@@ -69,7 +69,7 @@ export interface FilterState {
 }
 
 /** The period a link asked for (`?from=…&to=…`, the dashboard's), else this month and today. */
-export function initialFilters(params: URLSearchParams, countryCode = "DZ"): FilterState {
+export function initialFilters(params: URLSearchParams, countryCode = "EG"): FilterState {
   const day = today(Date.now(), countryCode);
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
