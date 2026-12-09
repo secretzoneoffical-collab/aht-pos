@@ -412,6 +412,31 @@ mod tests {
     }
 
     #[test]
+    fn egypt_statement_printed_at_uses_cairo_daylight_time() {
+        let company = company();
+        let statement = Statement {
+            party_id: "c1".into(),
+            from: "2026-06-01".into(),
+            to: "2026-06-30".into(),
+            opening: Money::ZERO,
+            entries: vec![],
+            debits: Money::ZERO,
+            credits: Money::ZERO,
+            closing: Money::ZERO,
+        };
+        let printed = build_statement_print(
+            &company,
+            "Karim",
+            "C00001",
+            &statement,
+            Lang::Fr,
+            1_780_315_200_000,
+            "EG",
+        );
+        assert_eq!(printed.printed_at, "01/06/2026 15:00");
+    }
+
+    #[test]
     fn a_statement_print_labels_every_entry() {
         let company = company();
         let mut sale = entry();
