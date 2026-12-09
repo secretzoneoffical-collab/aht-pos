@@ -17,7 +17,7 @@ use pos_core::lang::Lang;
 use pos_core::money::Money;
 use pos_docs::slips::{SlipShop, VoucherSlip, VoucherSlipDuty};
 
-/// The Task 13 sample: a 5 000 DA gift voucher sold for cash, 50 DA of duty charged.
+/// The Task 13 sample: a 5 000 EGP gift voucher sold for cash, 50 EGP of duty charged.
 fn voucher(lang: Lang) -> VoucherSlip {
     VoucherSlip {
         lang,
@@ -46,7 +46,7 @@ fn a_voucher_prints_its_amount_code_duty_and_barcode() {
     assert!(texts.contains(&"Supérette El Amel"), "{texts:?}");
     assert!(texts.contains(&"Bon cadeau"));
     assert!(texts.contains(&"BA2026-000001"));
-    assert!(texts.contains(&"5 000,00 DA"), "{texts:?}");
+    assert!(texts.contains(&"5 000,00 EGP"), "{texts:?}");
     assert!(texts.contains(&"Droit de timbre"));
     assert!(texts.iter().any(|t| t.contains("2027-09-28")));
     assert!(
@@ -319,9 +319,9 @@ fn the_addition_shows_its_total_the_shares_and_says_it_is_not_a_receipt() {
         "2 × Brochettes",
         "1 200,00",
         "Total TTC",
-        "1 650,00 DA",
+        "1 650,00 EGP",
         "À payer en espèces (timbre compris)",
-        "1 667,00 DA",
+        "1 667,00 EGP",
         "Partagé en 3 :",
         "550,00",
     ] {
@@ -360,7 +360,7 @@ fn the_repair_intake_and_the_deposit_receipt_carry_their_numbers_conditions_and_
         "Panne / travail",
         "Remplacement écran",
         "Devis",
-        "15 000,00 DA",
+        "15 000,00 EGP",
         "Prêt le",
         "01/10/2026",
         "Tout appareil non retiré après 90 jours…",
@@ -412,13 +412,13 @@ fn the_repair_intake_and_the_deposit_receipt_carry_their_numbers_conditions_and_
         "28/09/2026 10:00",
         "Pour RP2026-000001",
         "Nassim Ould Ali",
-        "5 000,00 DA",
+        "5 000,00 EGP",
         "Droit de timbre",
-        "50,00 DA",
+        "50,00 EGP",
         "Total reçu",
-        "5 050,00 DA",
+        "5 050,00 EGP",
         "Arrhes versées à ce jour",
-        "7 000,00 DA",
+        "7 000,00 EGP",
     ] {
         assert!(all.contains(&text), "{text} in {all:?}");
     }
