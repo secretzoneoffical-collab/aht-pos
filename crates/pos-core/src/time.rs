@@ -72,6 +72,15 @@ pub fn cairo_datetime(ms: i64) -> NaiveDateTime {
     datetime_with_offset(ms, cairo_offset_ms(ms))
 }
 
+/// The local UTC offset for a supported country profile at this instant.
+pub fn country_offset_ms(country_code: &str, ms: i64) -> i64 {
+    if country_code.eq_ignore_ascii_case("EG") {
+        cairo_offset_ms(ms)
+    } else {
+        ALGIERS_OFFSET_MS
+    }
+}
+
 /// The Algiers day `[00:00, 24:00)` as Unix ms UTC (the appointment book's day).
 pub fn algiers_day_bounds(day: NaiveDate) -> (i64, i64) {
     let start = day
