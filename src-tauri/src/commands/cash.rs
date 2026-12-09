@@ -390,7 +390,13 @@ pub(crate) fn print_z(
     };
     let shop = shop_name(&st.db, lang)?;
     st.hw
-        .print_z(&z, &shop, lang, approver.as_deref())
+        .print_z_in_country(
+            &z,
+            &shop,
+            lang,
+            approver.as_deref(),
+            &st.datapack.country_code,
+        )
         .map_err(hw_error)
 }
 
@@ -398,6 +404,12 @@ pub(crate) fn print_x(st: &AppState, lang: Lang) -> Result<PrintOutcome, AppErro
     let summary = x_report(st)?;
     let shop = shop_name(&st.db, lang)?;
     st.hw
-        .print_x(&summary, &shop, lang, st.now())
+        .print_x_in_country(
+            &summary,
+            &shop,
+            lang,
+            st.now(),
+            &st.datapack.country_code,
+        )
         .map_err(hw_error)
 }
