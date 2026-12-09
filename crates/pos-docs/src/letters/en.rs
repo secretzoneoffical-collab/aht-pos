@@ -90,9 +90,9 @@ pub(super) fn centimes(n: u64) -> String {
 }
 
 pub(super) fn pounds(n: u64) -> String {
-    format!("{} {}", number(n), if n == 1 { "pound" } else { "pounds" })
+    format!("{} {}", number(n), if n == 1 { "Egyptian pound" } else { "Egyptian pounds" })
 }
 
 pub(super) fn piastres(n: u64) -> String {
-    format!("{} {}", number(n), if n == 1 { "piastre" } else { "piastres" })
+    format!("{} {}", number(n), if n == 1 { "Egyptian piastre" } else { "Egyptian piastres" })
 }
