@@ -70,13 +70,13 @@ export function countryOffsetMs(countryCode: string, now: number): number {
 }
 
 /** The instant `formatDate` shows as this day in the selected country (noon, far from midnight). */
-export function dayToMs(day: string, countryCode = "DZ"): number {
+export function dayToMs(day: string, countryCode = "EG"): number {
   const noonUtc = toUtc(day) + 12 * 3_600_000;
   return noonUtc - countryOffsetMs(countryCode, noonUtc);
 }
 
 /** Today's business date in the selected country, like pos-core's business calendar. */
-export function today(now: number = Date.now(), countryCode = "DZ"): string {
+export function today(now: number = Date.now(), countryCode = "EG"): string {
   return fromUtc(now + countryOffsetMs(countryCode, now));
 }
 
