@@ -6472,6 +6472,7 @@ export type ReceiptLabels = {
 	items: string,
 	subtotalHt: string,
 	vat: string,
+	vatOff?: string,
 	totalTtc: string,
 	stampDuty: string,
 	stampAbsorbed: string,
