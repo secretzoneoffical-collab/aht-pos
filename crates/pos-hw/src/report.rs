@@ -86,10 +86,12 @@ fn summary_rows(s: &SessionSummary, lang: Lang, country_code: &str) -> Vec<Row> 
     }
     if s.show_tax {
         for t in &s.per_rate {
-            rows.push(pair(
-                format!("{} {}", l("receipt.vat"), rate(t.rate_bp, lang)),
-                a(t.tax),
-            ));
+            let tax_label = if country_code.eq_ignore_ascii_case("EG") && t.rate_bp.0 == 0 {
+                l("receipt.vatOff")
+            } else {
+                format!("{} {}", l("receipt.vat"), rate(t.rate_bp, lang))
+            };
+            rows.push(pair(tax_label, a(t.tax)));
         }
     }
     if s.ifu_mention {
