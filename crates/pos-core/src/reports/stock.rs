@@ -298,7 +298,6 @@ pub(super) fn movements(conn: &Connection, s: &Scope<'_>) -> Result<Built, AppEr
            AND (:category_id IS NULL OR p.category_id = :category_id)
          ORDER BY m.created_at, m.id
          LIMIT :row_limit + 1",
-        offset = crate::time::ALGIERS_OFFSET_MS,
     );
     let found = rows(conn, &sql, s, |r| {
         Ok(vec![
