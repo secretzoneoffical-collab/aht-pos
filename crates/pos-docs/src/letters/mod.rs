@@ -16,6 +16,50 @@ use pos_core::money::Money;
 /// The amount in words in `lang`: dinars, then centimes when there are any; zero is "zéro
 /// dinar" / "صفر دينار" / "zero dinars"; a negative amount (refund) goes through
 /// `letters.negative` ("moins …" / "ناقص …" / "minus …").
+
+/// The amount in words for the selected country's currency (Egyptian pounds and piastres for EG).
+pub fn amount_in_letters_for_country(lang: Lang, amount: Money, country_code: &str) -> String {
+    if !country_code.eq_ignore_ascii_case("EG") {
+        return amount_in_letters(lang, amount);
+    }
+    let abs = amount.0.unsigned_abs();
+    let (pounds, piastres) = (abs / 100, abs % 100);
+    let body = match (pounds, piastres) {
+        (_, 0) => egypt_pounds(lang, pounds),
+        (0, _) => egypt_piastres(lang, piastres),
+        _ => fill(
+            lang,
+            "letters.poundsAndPiastres",
+            "{{pounds}} and {{piastres}}",
+            &[
+                ("pounds", &egypt_pounds(lang, pounds)),
+                ("piastres", &egypt_piastres(lang, piastres)),
+            ],
+        ),
+    };
+    if amount.is_negative() {
+        fill(lang, "letters.negative", "-{{amount}}", &[("amount", &body)])
+    } else {
+        body
+    }
+}
+
+fn egypt_pounds(lang: Lang, n: u64) -> String {
+    match lang {
+        Lang::Fr => fr::pounds(n),
+        Lang::Ar => ar::pounds(n),
+        Lang::En => en::pounds(n),
+    }
+}
+
+fn egypt_piastres(lang: Lang, n: u64) -> String {
+    match lang {
+        Lang::Fr => fr::piastres(n),
+        Lang::Ar => ar::piastres(n),
+        Lang::En => en::piastres(n),
+    }
+}
+
 pub fn amount_in_letters(lang: Lang, amount: Money) -> String {
     let abs = amount.0.unsigned_abs();
     let (d, c) = (abs / 100, abs % 100);
