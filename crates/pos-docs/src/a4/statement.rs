@@ -76,7 +76,7 @@ pub struct StatementA4 {
     pub labels: StatementLabels,
     /// The words of the seller's card (legal form, RC, NIF, NIS, RIB…) and of the page numbers.
     pub party_labels: DocumentLabels,
-    /// `dd/mm/yyyy HH:MM`, Algiers time.
+    /// `dd/mm/yyyy HH:MM` in the active country profile.
     pub printed_at: String,
 }
 
