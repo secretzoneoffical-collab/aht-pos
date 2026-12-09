@@ -58,16 +58,13 @@ pub struct ReceiptLine {
     pub components: Vec<ReceiptComponent>,
 }
 
-fn is_false(value: &bool) -> bool {
-    !*value
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ReceiptTax {
     pub rate_bp: Rate,
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub vat_off: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub vat_off_label: Option<String>,
     pub base_ht: Money,
     pub tax: Money,
 }
@@ -345,7 +342,8 @@ pub fn build(src: &ReceiptSource<'_>) -> Result<Receipt, AppError> {
                 .iter()
                 .map(|t| ReceiptTax {
                     rate_bp: t.rate_bp,
-                    vat_off: src.country_code.eq_ignore_ascii_case("EG") && t.rate_bp == Rate::ZERO,
+                    vat_off_label: (src.country_code.eq_ignore_ascii_case("EG") && t.rate_bp == Rate::ZERO)
+                        .then(|| label(lang, "receipt.vatOff")),
                     base_ht: t.base_ht,
                     tax: t.tax_amount,
                 })
@@ -415,7 +413,6 @@ pub struct ReceiptLabels {
     pub items: String,
     pub subtotal_ht: String,
     pub vat: String,
-    pub vat_off: String,
     pub total_ttc: String,
     pub stamp_duty: String,
     pub stamp_absorbed: String,
@@ -474,7 +471,6 @@ pub fn labels(lang: Lang, doc_type: DocType) -> ReceiptLabels {
         items: l("receipt.items"),
         subtotal_ht: l("receipt.subtotalHt"),
         vat: l("receipt.vat"),
-        vat_off: l("receipt.vatOff"),
         total_ttc: l("receipt.totalTtc"),
         stamp_duty: l("receipt.stampDuty"),
         stamp_absorbed: l("receipt.stampAbsorbed"),
@@ -692,7 +688,7 @@ pub(crate) mod tests {
         assert!(receipt.show_tax);
         assert_eq!(receipt.taxes.len(), 1);
         assert_eq!(receipt.taxes[0].rate_bp, Rate::ZERO);
-        assert!(receipt.taxes[0].vat_off);
+        assert_eq!(receipt.taxes[0].vat_off_label.as_deref(), Some("TVA non appliquée à ce produit"));
         assert_eq!(receipt.taxes[0].tax, Money::ZERO);
     }
 
