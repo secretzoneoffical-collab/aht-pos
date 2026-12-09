@@ -931,7 +931,7 @@ fn day_of_for_country(column: &str, is_egypt: bool) -> String {
         crate::time::CAIRO_STANDARD_OFFSET_MS
     );
     let end = format!(
-        "unixepoch(date({year} || '-11-01', 'weekday 4', '-7 days')) * 1000 - {}",
+        "unixepoch(date({year} || '-11-01', 'weekday 4', '-7 days', '+1 day')) * 1000 - {}",
         crate::time::CAIRO_DAYLIGHT_OFFSET_MS
     );
     format!(
