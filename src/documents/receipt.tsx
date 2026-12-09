@@ -91,7 +91,11 @@ export function ReceiptDocument({ page }: { page: ReceiptPage }) {
         ? r.taxes.map((tax) =>
             row(
               <span>
-                {tax.vatOffLabel ?? <>{word("vat")} <Ltr>{docRate(tax.rateBp, lang)}</Ltr></>} (<Ltr>{docMoney(tax.baseHt, lang)}</Ltr>)
+                {tax.vatOffLabel ?? (
+                  <>
+                    {word("vat")} <Ltr>{docRate(tax.rateBp, lang)}</Ltr>
+                  </>
+                )}{" "}(<Ltr>{docMoney(tax.baseHt, lang)}</Ltr>)
               </span>,
               money(tax.tax),
               String(tax.rateBp),
