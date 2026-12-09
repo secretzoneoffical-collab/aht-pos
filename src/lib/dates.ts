@@ -22,6 +22,8 @@ export interface DateRange {
 const DAY_MS = 86_400_000;
 /** Algeria is UTC+1 all year (pos-core `time::ALGIERS_OFFSET_MS`). */
 const ALGIERS_OFFSET_MS = 3_600_000;
+const CAIRO_STANDARD_OFFSET_MS = 2 * 3_600_000;
+const CAIRO_DAYLIGHT_OFFSET_MS = 3 * 3_600_000;
 const DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 export function isDay(value: string): boolean {
@@ -53,14 +55,29 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((toUtc(to) - toUtc(from)) / DAY_MS) + 1;
 }
 
-/** The instant `formatDate` shows as this day in Algiers (noon, far from either midnight). */
-export function dayToMs(day: string): number {
-  return toUtc(day) + 12 * 3_600_000 - ALGIERS_OFFSET_MS;
+/** The UTC offset for a supported country profile at this instant. */
+export function countryOffsetMs(countryCode: string, now: number): number {
+  if (countryCode.toUpperCase() !== "EG") return ALGIERS_OFFSET_MS;
+  const year = new Date(now).getUTCFullYear();
+  const lastWeekday = (month: number, weekday: number) => {
+    const last = new Date(Date.UTC(year, month + 1, 0));
+    const day = last.getUTCDate() - ((last.getUTCDay() - weekday + 7) % 7);
+    return Date.UTC(year, month, day);
+  };
+  const startUtc = lastWeekday(3, 5) - CAIRO_STANDARD_OFFSET_MS; // last Friday in April, 00:00 standard time
+  const endUtc = lastWeekday(9, 4) + DAY_MS - CAIRO_DAYLIGHT_OFFSET_MS; // midnight after last Thursday in October
+  return now >= startUtc && now < endUtc ? CAIRO_DAYLIGHT_OFFSET_MS : CAIRO_STANDARD_OFFSET_MS;
 }
 
-/** Today's business date: the calendar day in Algiers, like pos-core `time::business_date`. */
-export function today(now: number = Date.now()): string {
-  return fromUtc(now + ALGIERS_OFFSET_MS);
+/** The instant `formatDate` shows as this day in the selected country (noon, far from midnight). */
+export function dayToMs(day: string, countryCode = "DZ"): number {
+  const noonUtc = toUtc(day) + 12 * 3_600_000;
+  return noonUtc - countryOffsetMs(countryCode, noonUtc);
+}
+
+/** Today's business date in the selected country, like pos-core's business calendar. */
+export function today(now: number = Date.now(), countryCode = "DZ"): string {
+  return fromUtc(now + countryOffsetMs(countryCode, now));
 }
 
 /** The days a preset covers on the day `on`. Weeks start on Sunday, like the reports; `custom`
