@@ -870,7 +870,7 @@ impl AppState {
         db.write(move |tx| pos_core::catalog::ensure_defaults(tx, &pack))
             .unwrap();
         let hw = Arc::new(hw);
-        let printer = PrintQueue::start(db.clone(), hw.clone(), notify);
+        let printer = PrintQueue::start(db.clone(), hw.clone(), notify, datapack.country_code.clone());
         let license = crate::license::LicenseRuntime::open(
             &db,
             crate::license::LicenseEnv::for_tests(),
