@@ -18,6 +18,7 @@
   "letters": {
     "negative": "ناقص {{amount}}",
     "dinarsAndCentimes": "{{dinars}} و{{centimes}}"
+"poundsAndPiastres": "{{pounds}} و{{piastres}}"
   },
   "receipt": {
     "duplicate": "نسخة مكررة",
