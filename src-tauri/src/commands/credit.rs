@@ -222,7 +222,7 @@ pub(crate) fn reprint_receipt(
     st.db
         .write(move |tx| credit::record_reprint(tx, &actor, &id).map(|_| ()))?;
     st.printer.forget(&entry_id)?;
-    let receipt = load_settlement(&st.db, &entry_id, true, lang)?;
+    let receipt = load_settlement(&st.db, &entry_id, true, lang, &st.datapack.country_code)?;
     print_settlement(&st.hw, &receipt)
 }
 
@@ -306,6 +306,7 @@ pub(crate) fn print_statement(
             &statement,
             lang,
             now,
+            &st.datapack.country_code,
         ))
     })?;
     let outcome = st
