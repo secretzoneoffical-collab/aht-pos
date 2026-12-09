@@ -34,7 +34,7 @@
     "nis": "Statistical ID (NIS, 15 or 18 digits)",
     "nin": "National ID (14 digits)",
     "ai": "Tax article (AI)",
-    "rib": "Bank account (RIB)",
+    "rib": "International Bank Account Number (IBAN)",
     "tax": "Taxes and prices",
     "docLang": "Default language of documents",
     "priceModeLocked": "Cannot change once a product has a price or a ticket has a number: all saved prices would be read the wrong way.",
