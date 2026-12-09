@@ -270,7 +270,7 @@ pub fn party_block(p: &DocumentParty, pack: &Pack, lang: Lang) -> PartyBlock {
         }
         value.is_some()
     };
-    if !push(IdKind::Rc, &p.rc) {
+    if !push(IdKind::Rc, &p.rc) && pack.is_algeria() {
         push(IdKind::AeCard, &p.ae_card);
     }
     push(IdKind::Nif, &p.nif);
@@ -686,11 +686,13 @@ mod tests {
         let mut seller = testdata::seller();
         seller.nis = Some("legacy-nis".into());
         seller.ai = Some("legacy-ai".into());
+        seller.ae_card = Some("legacy-ae-card".into());
         let mut pack = pack();
         pack.country_code = "EG".into();
         let block = party_block(&seller, &pack, Lang::Fr);
         assert!(!block.ids.iter().any(|id| id.kind == IdKind::Nis));
         assert!(!block.ids.iter().any(|id| id.kind == IdKind::Ai));
+        assert!(!block.ids.iter().any(|id| id.kind == IdKind::AeCard));
     }
 
     #[test]
