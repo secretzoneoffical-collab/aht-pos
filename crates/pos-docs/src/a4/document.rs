@@ -649,9 +649,13 @@ pub fn build_document(
             driver: t.driver_name.clone(),
             vehicle: t.vehicle.clone(),
         }),
-        printed_at: pos_core::time::algiers_datetime(ctx.printed_at)
-            .format("%d/%m/%Y %H:%M")
-            .to_string(),
+        printed_at: if pack.country_code.eq_ignore_ascii_case("EG") {
+            pos_core::time::cairo_datetime(ctx.printed_at)
+        } else {
+            pos_core::time::algiers_datetime(ctx.printed_at)
+        }
+        .format("%d/%m/%Y %H:%M")
+        .to_string(),
     })
 }
 
