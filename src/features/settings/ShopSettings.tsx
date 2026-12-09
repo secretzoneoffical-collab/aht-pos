@@ -15,6 +15,7 @@ import { toAsciiDigits } from "@/lib/digits";
 import { formatAmountInput, parseEGP } from "@/lib/format";
 import { type Lang, LANGS } from "@/lib/i18n";
 import { useCompany, useSetCompanyLogo, useUpdateCompany } from "@/lib/ipc/company";
+import { useDatapack } from "@/lib/ipc/app";
 import { HostOnlyNote } from "@/features/network/HostOnlyNote";
 import { useTillLink } from "@/lib/ipc/lan";
 import { useSetSetting, useSetting } from "@/lib/ipc/settings";
@@ -110,6 +111,7 @@ export function toForm(
   company: Company | null | undefined,
   lang: Lang,
   extras: ShopExtras = { nin: "", social: {} },
+  countryCode = "EG",
 ): ShopForm {
   const s = (value: string | null | undefined) => value ?? "";
   return {
@@ -132,7 +134,7 @@ export function toForm(
     instagram: s(extras.social.instagram),
     tiktok: s(extras.social.tiktok),
     website: s(extras.social.website),
-    taxRegime: company?.taxRegime ?? "reel",
+    taxRegime: countryCode.toUpperCase() === "EG" ? "reel" : company?.taxRegime ?? "reel",
     priceMode: company?.priceMode ?? "ttc",
     defaultDocLang: company?.defaultDocLang ?? "fr",
     receiptHeaderAr: s(company?.receiptHeaderAr),
@@ -188,12 +190,16 @@ export function toExtras(v: ShopForm): ShopExtras {
  * modules, which applies the activity's template (M8): never written from here. */
 export function ShopSettings() {
   const lang = useLang();
+  const datapack = useDatapack();
   const company = useCompany();
   const nin = useSetting("company.nin");
   const social = useSetting("company.social");
-  if ([company, nin, social].some((q) => q.isPending)) return <Splash inline />;
+  if ([datapack, company, nin, social].some((q) => q.isPending)) return <Splash inline />;
+  const countryCode = datapack.data?.countryCode ?? "EG";
+  const isEgypt = countryCode.toUpperCase() === "EG";
+  const legacyIfu = isEgypt && company.data?.taxRegime === "ifu";
   const extras = extrasOf(nin.data, social.data);
-  const initial = toForm(company.data, lang, extras);
+  const initial = toForm(company.data, lang, extras, countryCode);
   return (
     <ShopFormView
       // A save remounts the form with the stored values; a logo change alone keeps unsaved edits.
@@ -201,6 +207,8 @@ export function ShopSettings() {
       initial={initial}
       extras={extras}
       hasLogo={company.data?.hasLogo ?? false}
+      isEgypt={isEgypt}
+      legacyIfu={legacyIfu}
     />
   );
 }
@@ -209,11 +217,15 @@ function ShopFormView({
   initial,
   extras,
   hasLogo,
+  isEgypt,
+  legacyIfu,
 }: {
   initial: ShopForm;
   /** What the backend holds: a setting is saved only when it changed (each save is audited). */
   extras: ShopExtras;
   hasLogo: boolean;
+  isEgypt: boolean;
+  legacyIfu: boolean;
 }) {
   const { t } = useTranslation();
   const lang = useLang();
@@ -312,9 +324,14 @@ function ShopFormView({
             <Field id="shop-regime" label={t("setup:shop.regime")}>
               <NativeSelect id="shop-regime" {...register("taxRegime")}>
                 <option value="reel">{t("setup:shop.regimeReel")}</option>
-                <option value="ifu">{t("setup:shop.regimeIfu")}</option>
+                {!isEgypt ? <option value="ifu">{t("setup:shop.regimeIfu")}</option> : null}
               </NativeSelect>
             </Field>
+            {legacyIfu ? (
+              <p role="alert" className="text-sm text-amber-700 dark:text-amber-300 md:col-span-2">
+                {t("settings:shop.egyptIfuUnsupported")}
+              </p>
+            ) : null}
             <Field
               id="shop-price-mode"
               label={t("setup:shop.priceMode")}
