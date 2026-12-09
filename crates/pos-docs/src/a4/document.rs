@@ -673,6 +673,16 @@ mod tests {
     }
 
     #[test]
+    fn egypt_invoice_printed_at_uses_cairo_daylight_time() {
+        let mut ctx = testdata::invoice();
+        ctx.printed_at = 1_780_315_200_000; // 2026-06-01 12:00 UTC
+        let mut pack = pack();
+        pack.country_code = "EG".into();
+        let model = build_document(&ctx, &pack, None).unwrap();
+        assert_eq!(model.printed_at, "01/06/2026 15:00");
+    }
+
+    #[test]
     fn every_invoice_model_carries_the_mandatory_mentions() {
         let m = model(&testdata::invoice());
         assert_eq!(
