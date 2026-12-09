@@ -58,10 +58,8 @@ pub struct ReceiptLine {
     pub components: Vec<ReceiptComponent>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
 fn is_false(value: &bool) -> bool {
-    !value
+    !*value
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
