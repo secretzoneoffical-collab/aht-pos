@@ -11,7 +11,7 @@ use pos_core::lang::Lang;
 use pos_core::ledger::{EntryKind, LedgerEntry, Statement};
 use pos_core::money::Money;
 use pos_core::payments::PaymentMethod;
-use pos_core::time::algiers_datetime;
+use pos_core::time::{algiers_datetime, cairo_datetime};
 use serde::Serialize;
 use specta::Type;
 
@@ -90,6 +90,7 @@ pub struct SettlementSource<'a> {
     pub terminal_code: &'a str,
     pub lang: Lang,
     pub duplicate: bool,
+    pub country_code: &'a str,
 }
 
 /// A document word in `lang`, else in French, else the key (the parity tests keep them full).
@@ -146,9 +147,13 @@ pub fn build_settlement(src: &SettlementSource<'_>) -> Result<SettlementReceipt,
         lang: src.lang,
         rtl: src.lang.is_rtl(),
         number: e.receipt_number.clone().unwrap_or_default(),
-        local_time: algiers_datetime(e.created_at)
-            .format("%d/%m/%Y %H:%M")
-            .to_string(),
+        local_time: if src.country_code.eq_ignore_ascii_case("EG") {
+            cairo_datetime(e.created_at)
+        } else {
+            algiers_datetime(e.created_at)
+        }
+        .format("%d/%m/%Y %H:%M")
+        .to_string(),
         cashier: src.cashier_name.to_owned(),
         terminal_code: src.terminal_code.to_owned(),
         header: receipt_header(src.company, src.lang),
