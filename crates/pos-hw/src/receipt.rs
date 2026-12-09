@@ -598,7 +598,7 @@ mod tests {
                 .any(|t| t.contains("Ticket d'origine TK2026-C1-000123"))
         );
         assert!(texts.iter().any(|t| t == "Remboursement"));
-        assert!(texts.iter().any(|t| t == "-300,00 DA"));
+        assert!(texts.iter().any(|t| t == "-300,00 EGP"));
     }
 
     /// DOC-015, SAL-037: a ticket sold to a known customer names him under the cashier (name and
