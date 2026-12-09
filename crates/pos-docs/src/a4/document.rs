@@ -80,6 +80,12 @@ pub struct PrintLine {
     pub discount: Money,
     pub discount_bp: Rate,
     pub rate_bp: Rate,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub rate_label: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[specta(optional)]
+    pub rate_label_alt: Option<String>,
     pub total_ht: Money,
     pub total_ttc: Money,
     pub components: Vec<PrintComponent>,
@@ -484,6 +490,13 @@ pub fn build_document(
             discount: l.discount_amount,
             discount_bp: l.discount_bp,
             rate_bp: l.tax_rate_bp,
+            rate_label: (pack.country_code.eq_ignore_ascii_case("EG")
+                && l.tax_rate_bp == Rate::ZERO)
+                .then(|| word(lang, "a4.vatOff")),
+            rate_label_alt: (pack.country_code.eq_ignore_ascii_case("EG")
+                && l.tax_rate_bp == Rate::ZERO)
+                .then(|| ctx.second_lang.map(|second| word(second, "a4.vatOff")))
+                .flatten(),
             total_ht: l.total_ht,
             total_ttc: l.total_ttc,
             components: Vec::new(),
@@ -802,6 +815,7 @@ mod tests {
         assert_eq!(model.totals.taxes.len(), 1);
         assert_eq!(model.totals.taxes[0].rate_bp, Rate::ZERO);
         assert_eq!(model.totals.taxes[0].label, "TVA non appliquée");
+        assert_eq!(model.lines[0].rate_label.as_deref(), Some("TVA non appliquée"));
     }
 
     #[test]
