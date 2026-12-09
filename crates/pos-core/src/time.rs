@@ -52,7 +52,13 @@ pub fn cairo_offset_ms(ms: i64) -> i64 {
     let end_day = last_weekday(10, Weekday::Thu);
     let start_utc = start_day.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp_millis()
         - CAIRO_STANDARD_OFFSET_MS;
-    let end_utc = end_day.and_hms_opt(0, 0, 0).unwrap().and_utc().timestamp_millis()
+    // DST ends at midnight at the end of the last Thursday: clocks move back from
+    // 00:00 Friday to 23:00 Thursday. In UTC that is 21:00 on the Thursday.
+    let end_utc = (end_day + chrono::Duration::days(1))
+        .and_hms_opt(0, 0, 0)
+        .unwrap()
+        .and_utc()
+        .timestamp_millis()
         - CAIRO_DAYLIGHT_OFFSET_MS;
     if ms >= start_utc && ms < end_utc {
         CAIRO_DAYLIGHT_OFFSET_MS
