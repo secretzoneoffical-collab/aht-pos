@@ -72,7 +72,7 @@ describe("SetupWizard", () => {
         lang: "fr",
         shopName: "Supérette El Amel",
         activity: "general",
-        taxRegime: "ifu",
+        taxRegime: "reel",
         priceMode: "ttc",
         wilaya: "16",
         phone: null,
