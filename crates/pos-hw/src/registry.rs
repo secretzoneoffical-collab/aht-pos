@@ -500,7 +500,7 @@ impl Registry {
     }
 
     /// The Z of a closed session; `approver` is the display name of the manager who accepted
-    /// the variance (see [`z_layout`]).
+    /// the variance (see [`z_layout`]). The legacy method keeps the Algiers default.
     pub fn print_z(
         &self,
         z: &ZReport,
@@ -508,7 +508,18 @@ impl Registry {
         lang: Lang,
         approver: Option<&str>,
     ) -> Result<PrintOutcome, HwError> {
-        self.report(&z_layout(z, shop, lang, approver))
+        self.print_z_in_country(z, shop, lang, approver, "DZ")
+    }
+
+    pub fn print_z_in_country(
+        &self,
+        z: &ZReport,
+        shop: &str,
+        lang: Lang,
+        approver: Option<&str>,
+        country_code: &str,
+    ) -> Result<PrintOutcome, HwError> {
+        self.report(&z_layout_in_country(z, shop, lang, approver, country_code))
     }
 
     pub fn print_x(
@@ -518,7 +529,18 @@ impl Registry {
         lang: Lang,
         printed_at: i64,
     ) -> Result<PrintOutcome, HwError> {
-        self.report(&x_layout(summary, shop, lang, printed_at))
+        self.print_x_in_country(summary, shop, lang, printed_at, "DZ")
+    }
+
+    pub fn print_x_in_country(
+        &self,
+        summary: &SessionSummary,
+        shop: &str,
+        lang: Lang,
+        printed_at: i64,
+        country_code: &str,
+    ) -> Result<PrintOutcome, HwError> {
+        self.report(&x_layout_in_country(summary, shop, lang, printed_at, country_code))
     }
 
     /// A test page on `printer`, saved or not yet (the wizard tests before saving).
