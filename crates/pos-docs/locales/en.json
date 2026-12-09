@@ -17,8 +17,8 @@
   },
   "letters": {
     "negative": "minus {{amount}}",
-    "dinarsAndCentimes": "{{dinars}} and {{centimes}}"
-"poundsAndPiastres": "{{pounds}} and {{piastres}}"
+    "dinarsAndCentimes": "{{dinars}} and {{centimes}}",
+    "poundsAndPiastres": "{{pounds}} and {{piastres}}"
   },
   "receipt": {
     "duplicate": "DUPLICATE",
@@ -986,7 +986,7 @@
     "subtotalHt": "Total excl. tax",
     "discountTotal": "Total discounts",
     "vat": "VAT {{rate}}",
-    "vatOff": "No VAT applied to this product",
+    "vatOff": "VAT not applied",
     "totalTtcLabel": "Total incl. tax",
     "stampDuty": "Stamp duty",
     "stampAbsorbed": "Stamp duty paid by the seller",
