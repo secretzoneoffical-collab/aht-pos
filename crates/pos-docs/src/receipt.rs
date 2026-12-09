@@ -60,8 +60,15 @@ pub struct ReceiptLine {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
+fn is_false(value: &bool) -> bool {
+    !value
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
 pub struct ReceiptTax {
     pub rate_bp: Rate,
+    #[serde(default, skip_serializing_if = "is_false")]
     pub vat_off: bool,
     pub base_ht: Money,
     pub tax: Money,
@@ -687,6 +694,7 @@ pub(crate) mod tests {
         assert!(receipt.show_tax);
         assert_eq!(receipt.taxes.len(), 1);
         assert_eq!(receipt.taxes[0].rate_bp, Rate::ZERO);
+        assert!(receipt.taxes[0].vat_off);
         assert_eq!(receipt.taxes[0].tax, Money::ZERO);
     }
 
