@@ -398,12 +398,13 @@ fn intake_request(st: &AppState, ticket: &ServiceTicket) -> Result<PrintRequest,
         .db
         .read(|c| pos_core::settings::get(c, "repairs.conditions"))?;
     let (shop, demo) = slip_shop(st, lang)?;
-    let slip = pos_docs::slips::intake_slip(
+    let slip = pos_docs::slips::intake_slip_for_country(
         ticket,
         &shop,
         conditions.in_lang(lang),
         lang,
         ticket.created_at,
+        &st.datapack.country_code,
     );
     let layout = pos_hw::slips::with_demo(pos_hw::slips::intake_layout(&slip), lang, demo);
     Ok(PrintRequest::layout(
