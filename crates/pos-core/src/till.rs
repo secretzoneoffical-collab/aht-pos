@@ -138,7 +138,7 @@ impl TillContext {
     pub fn business_date(&self) -> NaiveDate {
         self.ticket_day.unwrap_or_else(|| {
             let offset = if self.pack.country_code == "EG" {
-                time::CAIRO_OFFSET_MS
+                time::cairo_offset_ms(self.now)
             } else {
                 time::ALGIERS_OFFSET_MS
             };
