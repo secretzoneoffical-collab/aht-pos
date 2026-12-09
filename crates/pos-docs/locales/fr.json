@@ -17,8 +17,8 @@
   },
   "letters": {
     "negative": "moins {{amount}}",
-    "dinarsAndCentimes": "{{dinars}} et {{centimes}}"
-"poundsAndPiastres": "{{pounds}} et {{piastres}}"
+    "dinarsAndCentimes": "{{dinars}} et {{centimes}}",
+    "poundsAndPiastres": "{{pounds}} et {{piastres}}"
   },
   "receipt": {
     "duplicate": "DUPLICATA",
@@ -986,7 +986,7 @@
     "subtotalHt": "Total HT",
     "discountTotal": "Total des remises",
     "vat": "TVA {{rate}}",
-    "vatOff": "TVA non appliquée à ce produit",
+    "vatOff": "TVA non appliquée",
     "totalTtcLabel": "Total TTC",
     "stampDuty": "Droit de timbre",
     "stampAbsorbed": "Droit de timbre pris en charge par le vendeur",
