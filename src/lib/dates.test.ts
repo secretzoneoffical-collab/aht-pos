@@ -14,6 +14,7 @@ describe("country business dates", () => {
   it("uses Cairo's seasonal clock while keeping Algeria at UTC+1", () => {
     const lateEvening = Date.UTC(2026, 5, 1, 22, 30);
     expect(today(lateEvening, "EG")).toBe("2026-06-02");
+    expect(today(lateEvening)).toBe("2026-06-02");
     expect(today(lateEvening, "DZ")).toBe("2026-06-01");
     expect(today(Date.UTC(2026, 0, 1, 22, 30), "EG")).toBe("2026-01-02");
     expect(today(Date.UTC(2026, 0, 1, 22, 30), "DZ")).toBe("2026-01-01");
