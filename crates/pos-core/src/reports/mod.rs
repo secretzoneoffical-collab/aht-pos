@@ -8,7 +8,7 @@
 //! - a line's cost is its recorded `cost_price × qty`, rounded half away from zero in integer
 //!   SQL (`LINE_COST`); the revenue is HT under the régime réel and TTC under the IFU, per
 //!   document (`REVENUE`);
-//! - days are business days; an instant becomes the Algiers date of its milliseconds;
+//! - days are business days; instants use the selected country's business timezone;
 //! - the permission of a kind is its group's; costs and margins are removed by `hide_costs` for
 //!   viewers without `reports.profit`.
 
@@ -792,6 +792,8 @@ pub(crate) struct Scope<'a> {
     pub to: String,
     pub limit: i64,
     pub lang: Lang,
+    /// Cairo has seasonal UTC+2/UTC+3; all other current packs retain Algiers UTC+1.
+    pub is_egypt: bool,
 }
 
 impl Scope<'_> {
@@ -803,6 +805,7 @@ impl Scope<'_> {
             to,
             limit: self.limit,
             lang: self.lang,
+            is_egypt: self.is_egypt,
         }
     }
 
@@ -905,11 +908,27 @@ pub(crate) fn name_of(alias: &str, lang: Lang) -> String {
     )
 }
 
-/// The Algiers business date of the millisecond instant `column`.
-pub(crate) fn day_of(column: &str) -> String {
+/// The selected country's business date of the millisecond instant `column`.
+/// Egypt's DST boundaries are calculated per timestamp year, so reports spanning April/October
+/// do not apply one fixed offset to the whole range.
+pub(crate) fn day_of(column: &str, scope: &Scope<'_>) -> String {
+    if !scope.is_egypt {
+        return format!(
+            "date(({column} + {}) / 1000, 'unixepoch')",
+            crate::time::ALGIERS_OFFSET_MS
+        );
+    }
+    let year = format!("strftime('%Y', ({column}) / 1000, 'unixepoch')");
+    let start = format!(
+        "unixepoch(date({year} || '-05-01', 'weekday 5', '-7 days')) * 1000 - {}",
+        crate::time::CAIRO_STANDARD_OFFSET_MS
+    );
+    let end = format!(
+        "unixepoch(date({year} || '-11-01', 'weekday 4', '-7 days')) * 1000 - {}",
+        crate::time::CAIRO_DAYLIGHT_OFFSET_MS
+    );
     format!(
-        "date(({column} + {}) / 1000, 'unixepoch')",
-        crate::time::ALGIERS_OFFSET_MS
+        "date(({column}) / 1000, 'unixepoch', CASE WHEN ({column}) >= ({start}) AND ({column}) < ({end}) THEN '+3 hours' ELSE '+2 hours' END)"
     )
 }
 
@@ -1060,6 +1079,7 @@ fn run_limited(
         to,
         limit,
         lang: req.lang.unwrap_or_default(),
+        is_egypt: pack.country_code.eq_ignore_ascii_case("EG"),
     };
     let built = match req.kind {
         ReportKind::SalesSummary => sales::summary(conn, &scope)?,
