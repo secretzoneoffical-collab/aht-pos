@@ -69,8 +69,8 @@ export interface FilterState {
 }
 
 /** The period a link asked for (`?from=…&to=…`, the dashboard's), else this month and today. */
-export function initialFilters(params: URLSearchParams): FilterState {
-  const day = today();
+export function initialFilters(params: URLSearchParams, countryCode = "DZ"): FilterState {
+  const day = today(Date.now(), countryCode);
   const from = params.get("from") ?? "";
   const to = params.get("to") ?? "";
   return {
@@ -97,7 +97,7 @@ function showsAsOf(info: ReportInfo): boolean {
  * days in order or the required filter is missing (the backend would refuse it with
  * `report_filter_required`, which the user never sees).
  */
-export function requestOf(info: ReportInfo, state: FilterState): ReportRequest | null {
+export function requestOf(info: ReportInfo, state: FilterState, countryCode = "DZ"): ReportRequest | null {
   if (missingFilter(info, state)) return null;
   let from = state.asOf;
   let to = state.asOf;
@@ -105,7 +105,7 @@ export function requestOf(info: ReportInfo, state: FilterState): ReportRequest |
     ({ from, to } = state.range);
     if (!isDay(from) || !isDay(to) || from > to) return null;
   } else if (!showsAsOf(info)) {
-    from = today();
+    from = today(Date.now(), countryCode);
     to = from;
   } else if (!isDay(to)) {
     return null;
@@ -129,10 +129,12 @@ export function ReportFilters({
   info,
   value,
   onChange,
+  countryCode = "DZ",
 }: {
   info: ReportInfo;
   value: FilterState;
   onChange: (next: FilterState) => void;
+  countryCode?: string;
 }) {
   const { t } = useTranslation();
   const id = useId();
@@ -154,6 +156,7 @@ export function ReportFilters({
       {required !== null ? field(required) : null}
       {info.dated ? (
         <DateRangePicker
+          countryCode={countryCode}
           value={range}
           onChange={(next) => onChange({ ...value, range: next })}
           error={reversed ? t("validation:rangeOrder") : undefined}
