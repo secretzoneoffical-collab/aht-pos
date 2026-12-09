@@ -190,3 +190,26 @@ pub(super) fn dinars(n: u64) -> String {
 pub(super) fn centimes(n: u64) -> String {
     with_noun(n, &CENTIME)
 }
+
+const POUND: Noun = Noun {
+    singular: "جنيه",
+    dual: "جنيهان",
+    dual_construct: "جنيها",
+    plural: "جنيهات",
+    accusative: "جنيهاً",
+};
+const PIASTRE: Noun = Noun {
+    singular: "قرش",
+    dual: "قرشان",
+    dual_construct: "قرشا",
+    plural: "قروش",
+    accusative: "قرشاً",
+};
+
+pub(super) fn pounds(n: u64) -> String {
+    with_noun(n, &POUND)
+}
+
+pub(super) fn piastres(n: u64) -> String {
+    with_noun(n, &PIASTRE)
+}
