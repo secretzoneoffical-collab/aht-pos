@@ -212,6 +212,16 @@ mod tests {
     }
 
     #[test]
+    fn country_offset_keeps_algeria_fixed_and_uses_cairo_seasonal_time() {
+        let summer = 1_780_315_200_000; // 2026-06-01 12:00 UTC
+        let winter = 1_767_268_800_000; // 2026-01-01 12:00 UTC
+        assert_eq!(country_offset_ms("EG", summer), CAIRO_DAYLIGHT_OFFSET_MS);
+        assert_eq!(country_offset_ms("EG", winter), CAIRO_STANDARD_OFFSET_MS);
+        assert_eq!(country_offset_ms("DZ", summer), ALGIERS_OFFSET_MS);
+        assert_eq!(country_offset_ms("DZ", winter), ALGIERS_OFFSET_MS);
+    }
+
+    #[test]
     fn cairo_business_date_uses_daylight_offset_without_changing_algiers() {
         // 2026-06-15T22:30:00Z is 01:30 on 16 June in Cairo (DST), but 23:30 in Algiers.
         let instant = 1_781_562_600_000;
