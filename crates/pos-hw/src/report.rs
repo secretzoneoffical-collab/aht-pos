@@ -3,7 +3,7 @@
 
 use crate::error::HwError;
 use crate::escpos::{Builder, Justify};
-use crate::fmt::{amount, datetime, rate};
+use crate::fmt::{amount, rate};
 use crate::labels::model::{
     LabelBarcode, LabelData, LabelFields, LabelGroup, LabelLang, LabelSymbology, LabelTemplate,
     SymbologyChoice,
