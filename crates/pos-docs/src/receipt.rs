@@ -99,7 +99,7 @@ pub struct Receipt {
     pub rtl: bool,
     pub doc_type: DocType,
     pub number: String,
-    /// `dd/mm/yyyy HH:MM`, Algiers time of the validation.
+    /// `dd/mm/yyyy HH:MM` in the active country profile at validation time.
     pub local_time: String,
     pub cashier: String,
     pub terminal_code: String,
