@@ -61,8 +61,7 @@
     "logoChoose": "Choose an image",
     "logoRemove": "Remove the logo",
     "logoSaved": "Logo saved.",
-    "logoRemoved": "Logo removed.",
-    "egyptIfuUnsupported": "The IFU regime is specific to Algeria and is not supported in the Egypt profile. Save the shop using the standard VAT regime before issuing documents."
+    "logoRemoved": "Logo removed."
   },
   "salesRules": {
     "payments": "Taking payment",
