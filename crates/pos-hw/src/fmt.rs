@@ -63,10 +63,11 @@ pub fn rate(value: Rate, lang: Lang) -> String {
     }
 }
 
+/// The Egypt pack's currency symbol on thermal documents.
 pub fn currency(lang: Lang) -> &'static str {
     match lang {
-        Lang::Ar => "دج",
-        Lang::Fr | Lang::En => "DA",
+        Lang::Ar => "ج.م",
+        Lang::Fr | Lang::En => "EGP",
     }
 }
 
@@ -127,7 +128,7 @@ mod tests {
         assert_eq!(rate(Rate(950), Lang::Ar), "9,5%");
         assert_eq!(
             (currency(Lang::Fr), currency(Lang::Ar), currency(Lang::En)),
-            ("DA", "دج", "DA")
+            ("EGP", "ج.م", "EGP")
         );
     }
 
