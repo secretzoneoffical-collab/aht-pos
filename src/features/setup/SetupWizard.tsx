@@ -101,7 +101,7 @@ export function SetupWizard() {
   const [shop, setShop] = useState<ShopDraft>({
     shopName: "",
     activity: "general",
-    taxRegime: "ifu",
+    taxRegime: "reel",
     priceMode: "ttc",
     wilaya: "",
     phone: "",
@@ -310,7 +310,6 @@ export function SetupWizard() {
                 value={shop.taxRegime}
                 onChange={(taxRegime) => setShop({ ...shop, taxRegime })}
                 options={[
-                  { value: "ifu", label: t("setup:shop.regimeIfu"), hint: t("setup:shop.regimeIfuHint") },
                   { value: "reel", label: t("setup:shop.regimeReel"), hint: t("setup:shop.regimeReelHint") },
                 ]}
               />
