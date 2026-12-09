@@ -201,8 +201,10 @@ pub fn load_receipt(
     id: &str,
     duplicate: bool,
     lang: Option<Lang>,
+    country_code: &str,
 ) -> Result<(Receipt, Option<Vec<u8>>), AppError> {
     let id = id.to_owned();
+    let country_code = country_code.to_owned();
     db.read(move |conn| {
         let mut document = documents::get(conn, &id)?;
         if let Some(lang) = lang {
@@ -226,6 +228,7 @@ pub fn load_receipt(
             terminal_code: &terminal_code,
             original_number: original.as_deref(),
             duplicate,
+            country_code: &country_code,
         })?;
         receipt.store_url = pos_core::cloud::store::receipt_url(conn)?;
         // M8: a restaurant ticket names its table or takeaway number (RST-009), and a ticket
@@ -393,7 +396,7 @@ impl std::fmt::Debug for PrintQueue {
 
 impl PrintQueue {
     /// One thread prints the jobs in order; it ends when the queue is dropped.
-    pub fn start(db: Db, hw: Arc<Registry>, notify: Notifier) -> PrintQueue {
+    pub fn start(db: Db, hw: Arc<Registry>, notify: Notifier, country_code: String) -> PrintQueue {
         let (sender, receiver) = crossbeam_channel::unbounded::<PrintRequest>();
         let failed: Failed = Arc::new(Mutex::new(HashMap::new()));
         let slips: FailedSlips = Arc::new(Mutex::new(HashMap::new()));
@@ -402,7 +405,7 @@ impl PrintQueue {
             .name("print-queue".into())
             .spawn(move || {
                 for request in receiver {
-                    run(&db, &hw, &notify, (&seen, &seen_slips), request);
+                    run(&db, &hw, &notify, (&seen, &seen_slips), request, &country_code);
                 }
             });
         let worker = match spawned {
@@ -596,6 +599,7 @@ fn run(
     notify: &Notifier,
     (failed, slips): (&Failed, &FailedSlips),
     request: PrintRequest,
+    country_code: &str,
 ) {
     if let Some(layout) = &request.layout {
         let Err(error) = run_layout(hw, &request, layout) else {
@@ -643,7 +647,7 @@ fn run(
     let result = if request.versement {
         run_versement(db, hw, &request)
     } else if request.receipt {
-        load_receipt(db, &request.document_id, false, None).and_then(|(receipt, logo)| {
+        load_receipt(db, &request.document_id, false, None, country_code).and_then(|(receipt, logo)| {
             hw.print_receipt(&receipt, logo.as_deref(), request.cash_moved)
                 .map(|_| ())
                 .map_err(|error| {
