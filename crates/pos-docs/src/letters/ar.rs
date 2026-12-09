@@ -192,18 +192,18 @@ pub(super) fn centimes(n: u64) -> String {
 }
 
 const POUND: Noun = Noun {
-    singular: "جنيه",
-    dual: "جنيهان",
-    dual_construct: "جنيها",
-    plural: "جنيهات",
-    accusative: "جنيهاً",
+    singular: "جنيه مصري",
+    dual: "جنيهان مصريان",
+    dual_construct: "جنيها مصريا",
+    plural: "جنيهات مصرية",
+    accusative: "جنيهاً مصرياً",
 };
 const PIASTRE: Noun = Noun {
-    singular: "قرش",
-    dual: "قرشان",
-    dual_construct: "قرشا",
-    plural: "قروش",
-    accusative: "قرشاً",
+    singular: "قرش مصري",
+    dual: "قرشان مصريان",
+    dual_construct: "قرشا مصريا",
+    plural: "قروش مصرية",
+    accusative: "قرشاً مصرياً",
 };
 
 pub(super) fn pounds(n: u64) -> String {
