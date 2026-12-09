@@ -149,9 +149,13 @@ pub fn build_statement(
         },
         party_labels: document_labels(lang),
         party,
-        printed_at: pos_core::time::algiers_datetime(now)
-            .format("%d/%m/%Y %H:%M")
-            .to_string(),
+        printed_at: if pack.country_code.eq_ignore_ascii_case("EG") {
+            pos_core::time::cairo_datetime(now)
+        } else {
+            pos_core::time::algiers_datetime(now)
+        }
+        .format("%d/%m/%Y %H:%M")
+        .to_string(),
     }
 }
 
@@ -204,6 +208,21 @@ pub(crate) mod tests {
             credits: Money(1_339_150),
             closing: Money(1_090_850),
         }
+    }
+
+    #[test]
+    fn egypt_a4_statement_printed_at_uses_cairo_daylight_time() {
+        let mut pack = pos_core::datapack::bundled().unwrap();
+        pack.country_code = "EG".into();
+        let model = build_statement(
+            &testdata::seller(),
+            &pack,
+            party(),
+            &statement(),
+            Lang::Fr,
+            1_780_315_200_000,
+        );
+        assert_eq!(model.printed_at, "01/06/2026 15:00");
     }
 
     #[test]
