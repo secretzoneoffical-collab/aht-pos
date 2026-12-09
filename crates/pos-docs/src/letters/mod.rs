@@ -219,7 +219,7 @@ mod tests {
         );
         assert_eq!(
             amount_in_letters_for_country(Lang::Ar, amount, "EG"),
-            "أربعة آلاف وخمسمائة جنيهات مصرية وخمسون قرشاً مصرياً"
+            "أربعة آلاف وخمسمائة جنيه مصري وخمسون قرشاً مصرياً"
         );
         assert_eq!(
             amount_in_letters_for_country(Lang::En, amount, "EG"),
