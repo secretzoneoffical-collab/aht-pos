@@ -22,7 +22,6 @@ fn as_of(cache: &str, key: &str) -> String {
                        AND created_at >= unixepoch(:day_to, '+1 day') * 1000 - {offset}
                      GROUP BY {key}, location_id) later
             ON later.{key} = c.{key} AND later.location_id = c.location_id)",
-        offset = crate::time::ALGIERS_OFFSET_MS,
     )
 }
 
@@ -281,7 +280,7 @@ pub(super) fn expiry(conn: &Connection, s: &Scope<'_>) -> Result<Built, AppError
 /// The movement log (STK-021), oldest first, by business day of the movement's instant.
 pub(super) fn movements(conn: &Connection, s: &Scope<'_>) -> Result<Built, AppError> {
     let (name, place) = (name_of("p", s.lang), name_of("loc", s.lang));
-    let moved_on = day_of("m.created_at");
+    let moved_on = day_of("m.created_at", s);
     let sql = format!(
         "SELECT m.created_at, p.reference, {name}, {place}, m.reason, m.qty_delta, m.unit_cost,
                 rd.number, lt.lot_number, COALESCE(u.display_name, m.user_id)
@@ -291,8 +290,8 @@ pub(super) fn movements(conn: &Connection, s: &Scope<'_>) -> Result<Built, AppEr
          LEFT JOIN documents rd ON m.ref_type = 'document' AND rd.id = m.ref_id
          LEFT JOIN lots lt ON lt.id = m.lot_id
          LEFT JOIN users u ON u.id = m.user_id
-         WHERE m.created_at >= unixepoch(:day_from) * 1000 - {offset}
-           AND m.created_at < unixepoch(:day_to, '+1 day') * 1000 - {offset}
+         WHERE m.created_at >= unixepoch(:day_from) * 1000 - 10800000
+           AND m.created_at < unixepoch(:day_to, '+1 day') * 1000 - 7200000
            AND {moved_on} BETWEEN :day_from AND :day_to
            AND (:location_id IS NULL OR m.location_id = :location_id)
            AND (:product_id IS NULL OR m.product_id = :product_id)
