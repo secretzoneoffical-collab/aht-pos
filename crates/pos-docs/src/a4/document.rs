@@ -784,6 +784,7 @@ mod tests {
         assert!(model.exempt_mention.is_none(), "product VAT-off is not buyer exemption");
         assert_eq!(model.totals.taxes.len(), 1);
         assert_eq!(model.totals.taxes[0].rate_bp, Rate::ZERO);
+        assert_eq!(model.totals.taxes[0].label, "TVA non appliquée à ce produit");
     }
 
     #[test]
