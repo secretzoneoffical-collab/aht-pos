@@ -58,7 +58,7 @@ pub struct ReceiptLine {
     pub components: Vec<ReceiptComponent>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
 pub struct ReceiptTax {
     pub rate_bp: Rate,
