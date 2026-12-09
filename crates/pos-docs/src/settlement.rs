@@ -52,7 +52,7 @@ pub struct SettlementReceipt {
     pub lang: Lang,
     pub rtl: bool,
     pub number: String,
-    /// `dd/mm/yyyy HH:MM`, Algiers time of the versement.
+    /// `dd/mm/yyyy HH:MM` in the active country profile at the versement.
     pub local_time: String,
     pub cashier: String,
     pub terminal_code: String,
@@ -206,7 +206,7 @@ pub struct StatementPrint {
     pub lines: Vec<StatementLine>,
     pub closing_label: String,
     pub closing: Money,
-    /// `dd/mm/yyyy HH:MM`, Algiers time.
+    /// `dd/mm/yyyy HH:MM` in the active country profile.
     pub printed_at: String,
 }
 
